@@ -38,6 +38,17 @@ def checked_rate(tokens, rate):
     return float(rate)
 
 
+def document_metrics(folder, value):
+    path = folder / ('0-'+value.replace(':','-')) / 'window.json'
+    trial = json.loads(path.read_text())
+    tokens = trial['usage']['prompt_tokens']
+    seconds = trial['seconds']
+    if (trial['ok'] is not True or trial['choices'][0]['finish_reason'] != 'stop'
+            or tokens < 60000 or not 0 < seconds < float('inf') or trial['peak_mib'] > 15850):
+        raise ValueError('Long-document recall, timing or VRAM check failed')
+    return dict(prompt_tokens=tokens, seconds=seconds, peak_mib=trial['peak_mib'])
+
+
 def measure(model, env, value, log):
     def run(script, *args):
         result = subprocess.run([sys.executable, script, *args], env=env, text=True,
@@ -95,9 +106,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
+    parser.add_argument('--documents', action='store_true', help='Glimmer: optimize time to a correct 60K recall answer')
     args = parser.parse_args()
+    if args.documents and args.model != 'glimmer':
+        parser.error('--documents requires glimmer')
     key, control, candidate = PROFILES[args.model]
     print(f'{args.model}: {key}={control} vs {candidate}; order A/B/B/A', flush=True)
+    if args.documents:
+        print('Score: inverse wall time for verified long-document recall', flush=True)
     if not args.run:
         return
     os.chdir(ROOT)
@@ -109,12 +125,19 @@ def main():
     for i, value in enumerate((control,candidate,candidate,control)):
         if int((gpu/'mem_info_vram_used').read_text()) > 1536*2**20:
             raise SystemExit('GPU busy; stop other inference jobs before tuning')
+        env = {**os.environ,key:value}
+        if args.documents:
+            env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            tokens, rate, path = measure(args.model, {**os.environ,key:value}, value, log)
+            tokens, rate, path = measure(args.model, env, value, log)
         rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
+        if args.documents:
+            rows[-1].update(document_metrics(path, value))
+            if rows[-1]['prompt_tokens'] != rows[0]['prompt_tokens']:
+                raise ValueError('Long-document prompt lengths differ; no recommendation')
         print(rows[-1], flush=True)
         (folder/'results.json').write_text(json.dumps(rows,indent=2))
-    result = recommend([r['decode_tok_s'] for r in rows])
+    result = recommend([1/r['seconds'] if args.documents else r['decode_tok_s'] for r in rows])
     if result == 'unstable':
         print('Unstable comparison; repeat with the machine idle.')
     else:

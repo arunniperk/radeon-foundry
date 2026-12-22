@@ -154,6 +154,8 @@ Stop other inference jobs and leave the desktop idle. Pick one installed model. 
 ```bash
 tools/native-python/bin/python tune.py gemma
 tools/native-python/bin/python tune.py gemma --run
+# Glimmer: compare end-to-end time for recall from a long document
+tools/native-python/bin/python tune.py glimmer --documents --run
 ```
 
 | Model | Setting | Control → candidate |
@@ -166,6 +168,8 @@ tools/native-python/bin/python tune.py gemma --run
 | `glimmer` | Prefill chunk size | 512 → 1024 |
 
 The tuner runs control, candidate, candidate, control. Each run must pass its short checks and generate 1,024 tokens on the same coding prompt. The tuner compares engine decode rates, including reasoning. It withholds a recommendation if repeated rates for either setting differ by more than 5%. The candidate must beat the control by more than 2% in both pairs. The printed launch command is optional. Defaults stay unchanged. Other environment overrides remain active, so start from a clean shell for a baseline. Inkling uses greedy generation here; its interactive sampling preset is separate.
+
+For Glimmer, `--documents` ranks settings by the inverse of wall time for a correct recall answer from the same 60,000+ token prompt. It records peak board memory and still checks the 1,024-token generation. The larger chunk can use more VRAM. This test measures the entire request, including processing the prompt and generating the answer.
 
 ### Offline checks
 

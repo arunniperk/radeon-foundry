@@ -14,3 +14,9 @@ The repository contains local orchestration and tuning scripts. The installer re
 `engines.tsv` and `models.tsv` contain tab-separated profile names, SHA-256, destination and URL. The Qwen4 pack matches the benchmarked bytes; another pack with the same filename has a different digest. GitHub can regenerate archives. Investigate mismatches before changing any digest. The manifests verify downloaded bytes, not later edits or generated binaries.
 
 Default package sources are PyPI, [AMD TheRock](https://rocm.nightlies.amd.com/v2/gfx120X-all/) and [PyTorch ROCm](https://download.pytorch.org/whl/rocm7.2). The Python requirements pin versions, not wheel hashes. Network availability and package retention can change.
+
+## Optimization references
+
+Strata provides Compact’s [expert cache and transfer streams](https://github.com/Niko1221/Strata/blob/1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2/engine/src/nemochonk/ncx/ncx_main.cu) and [adaptive speculation](https://github.com/Niko1221/Strata/blob/1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2/engine/src/nemochonk/ncx/ncx_spec2.inc). Foundry’s local experiments evaluate draft costs, pinned-memory budgets and transfer ordering on the RX 9070 XT. Experimental changes to NCX are outside the standard installation.
+
+[Magnitude](https://github.com/magnitudedev/magnitude) informed the investigation of three-tier expert residency and predictive prefetch. [llama-smie](https://github.com/MontyMcK/llama-smie) informed the investigation of overlapping resident GPU work with expert misses. Both are design references. The installer includes no code from either project.

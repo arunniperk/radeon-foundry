@@ -1,9 +1,27 @@
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
-from tune import checked_rate, recommend
+from tune import checked_rate, document_metrics, recommend
 
 
 class TuneTests(unittest.TestCase):
+    def test_document_recall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            path = folder/'0-64-15-512-q6'/'window.json'
+            path.parent.mkdir()
+            valid = dict(usage={'prompt_tokens':60584}, seconds=38.55, ok=True,
+                         choices=[{'finish_reason':'stop'}], peak_mib=14427)
+            path.write_text(json.dumps(valid))
+            self.assertEqual(document_metrics(folder, '64:15:512:q6')['seconds'], 38.55)
+            for change in [dict(usage={'prompt_tokens':1024}), dict(ok=False), dict(seconds=0),
+                           dict(choices=[{'finish_reason':'length'}]), dict(peak_mib=15851)]:
+                path.write_text(json.dumps({**valid, **change}))
+                with self.assertRaises(ValueError):
+                    document_metrics(folder, '64:15:512:q6')
+
     def test_incomplete(self):
         self.assertEqual(checked_rate(1024, 70), 70.0)
         for tokens, rate in [(1023, 75), (0, 10), (1024, None), (1024, float('inf')), (1024, -1)]:
