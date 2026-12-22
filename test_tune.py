@@ -3,10 +3,16 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tune import checked_rate, document_metrics, recommend, wait_for_vram
+from tune import cache_choices, checked_rate, document_metrics, recommend, wait_for_vram
 
 
 class TuneTests(unittest.TestCase):
+    def test_cache_tradeoff(self):
+        rows = [dict(decode_tok_s=t, seconds=s) for t,s in
+                [(119,55.13),(154.2,81.51),(153.9,81.52),(119,55.14)]]
+        self.assertEqual(cache_choices(rows), {'Short-prompt decode':'candidate',
+                                               'Long-document recall':'control'})
+
     def test_vram_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             gpu = Path(tmp)

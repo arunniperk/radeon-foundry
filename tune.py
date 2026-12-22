@@ -116,6 +116,11 @@ def measure(model, env, value, log):
         proc.wait()
 
 
+def cache_choices(rows):
+    return {'Short-prompt decode': recommend([r['decode_tok_s'] for r in rows]),
+            'Long-document recall': recommend([1/r['seconds'] for r in rows])}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
@@ -157,6 +162,14 @@ def main():
                 raise ValueError('Long-document prompt lengths differ; no recommendation')
         print(rows[-1], flush=True)
         (folder/'results.json').write_text(json.dumps(rows,indent=2))
+    if args.expert_cache:
+        for label, decision in cache_choices(rows).items():
+            if decision == 'unstable':
+                print(f'{label}: unstable; repeat with the machine idle.')
+                continue
+            selected = (candidate if decision=='candidate' else control).removesuffix(':verify')
+            print(f'{label}: {key}={selected} ./run.sh {args.model}')
+        return
     result = recommend([1/r['seconds'] if args.documents else r['decode_tok_s'] for r in rows])
     if result == 'unstable':
         print('Unstable comparison; repeat with the machine idle.')
