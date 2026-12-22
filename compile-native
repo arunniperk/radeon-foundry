@@ -11,10 +11,15 @@ bitcode=$root/lib/llvm/amdgcn/bitcode
 [[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
 clang=$root/lib/llvm/bin/clang++
 [[ -x $clang ]] || clang=$root/llvm/bin/clang++
-cmake -G Ninja -S src/strata-current/engine/src/nemochonk/hip -B build/ncx \
+case ${1:-stock} in
+    stock) engine=src/strata-current/engine; out=build/ncx ;;
+    pool) engine=build/pool-src; out=build/ncx-pool ;;
+    *) exit 2 ;;
+esac
+cmake -G Ninja -S "$engine/src/nemochonk/hip" -B "$out" \
     -DCMAKE_BUILD_TYPE=Release -DNC_HIP_ARCH=gfx1201 -DCMAKE_HIP_COMPILER="$clang" \
     -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" -DCMAKE_PREFIX_PATH="$root;${libs[0]}" \
     -DCMAKE_BUILD_RPATH="$root/lib;${libs[0]}/lib" \
     -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode"
-cmake --build build/ncx --target ncx -j 3
-build/ncx/strata-nemochonk --version
+cmake --build "$out" --target ncx -j 3
+"$out/strata-nemochonk" --version

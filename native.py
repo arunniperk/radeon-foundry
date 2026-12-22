@@ -24,6 +24,12 @@ if mount := os.getenv('NCX_OFFLOAD'):
     from offload import select
     config['args'][1] = str(select(Path(mount), model='compact', fallback=os.getenv('NCX_FALLBACK')=='1'))
 if sys.argv[1]=='compact-dmtp':
+    if os.getenv('RF_MTP_POOL') == '1':
+        binary = root/'build/ncx-pool/strata-nemochonk'
+        if not binary.is_file():
+            sys.exit('Run python3 build-compact-pool.py first')
+        config['exe'] = str(binary)
+        os.environ.update(NCX_PP_CHUNK='2048', NCX_PP_FRAC='0.5')
     if os.getenv('STRATA_COMPACT_GREEDY')=='1': config['sampling']={'temperature':0}
     config['nemochonk_dmtp5'] = str(pack)+'-DMTP5.strata'
     config['args'] += ['--spec','1']
