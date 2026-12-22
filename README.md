@@ -1,6 +1,6 @@
-![Radeon Foundry v0.1 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
+![Radeon Foundry v0.2 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
 
-# Radeon Foundry v0.1
+# Radeon Foundry v0.2
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
@@ -160,7 +160,7 @@ python3 glimmer-report.py logs/glimmer-*
 
 The default Inkling **server** uses low reasoning effort and sampling for completed answers. The table uses the greedy **benchmark** preset above. Earlier model variants are historical references; the installer only fetches the six selected profiles.
 
-## 5. Compare local settings (v0.2 development)
+## 5. Compare local settings
 
 Stop other inference jobs and leave the desktop idle. Pick one installed model. The first command previews the comparison. The second launches four benchmarks and saves results under `logs/tune-*`.
 
@@ -211,7 +211,7 @@ We also thank the teams who trained, quantized and published the models and assi
 - **NemoChonk Compact:** [Mistral AI](https://huggingface.co/mistralai) and [strata-engine](https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata).
 - **Muse Glimmer:** [Honkware](https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw) and [aktor-lab](https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed).
 
-Thanks also to [magnitudedev/Magnitude](https://github.com/magnitudedev/magnitude) and [MontyMcK/llama-smie](https://github.com/MontyMcK/llama-smie) for ideas behind our expert caching and transfer experiments. Neither project is installed by v0.1. See [SOURCES.md](SOURCES.md) for release links and redistribution guidance.
+Thanks also to [magnitudedev/Magnitude](https://github.com/magnitudedev/magnitude) and [MontyMcK/llama-smie](https://github.com/MontyMcK/llama-smie) for ideas behind our expert caching and transfer experiments. Neither project is installed by Radeon Foundry. See [SOURCES.md](SOURCES.md) for release links and redistribution guidance.
 
 ## Project layout
 
