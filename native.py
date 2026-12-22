@@ -16,6 +16,9 @@ config = dict(exe=str(root/'build/ncx/strata-nemochonk'), arch='nemochonk', back
               model_name='nemochonk-compact', tokenizer=str(root/'build/tekken'),
               args=['--model',str(pack)+'-Compact.strata','--ctx',str(int(os.getenv('CONTEXT','8192'))),'--vram-reserve-mib','1536'],
               log=str(root/'logs'/('engine-'+sys.argv[1]+'.log')),host='127.0.0.1',port=8081,open_browser=False)
+if mount := os.getenv('NCX_OFFLOAD'):
+    from offload import select
+    config['args'][1] = str(select(Path(mount), model='compact', fallback=os.getenv('NCX_FALLBACK')=='1'))
 if sys.argv[1]=='compact-dmtp':
     if os.getenv('STRATA_COMPACT_GREEDY')=='1': config['sampling']={'temperature':0}
     config['nemochonk_dmtp5'] = str(pack)+'-DMTP5.strata'

@@ -1,0 +1,128 @@
+"""Compare two settings twice on the local RX 9070 XT. Never modify defaults."""
+import argparse
+import json
+import os
+from pathlib import Path
+import signal
+import socket
+import subprocess
+import sys
+import time
+
+from benchmark import request
+from gpu_devices import primary
+
+ROOT = Path(__file__).resolve().parent
+PROFILES = {
+    'qwen4': ('WIDTH', '8', '6'),
+    'qwen38': ('QWEN38_PMIN', '0.5', '0.4'),
+    'gemma': ('GEMMA_MTP', '4', '3'),
+    'compact': ('NCX_SCRATCH_MAX', '64', '32'),
+    'inkling': ('INK_SPEC', '32:5:p0.7', '32:5:p0.6'),
+    'glimmer': ('GLIMMER_SPEC', '64:15:512:q6', '64:15:1024:q6'),
+}
+
+
+def recommend(rates):
+    if len(rates) != 4 or not all(0 < r < float('inf') for r in rates):
+        raise ValueError('Expected four positive throughput measurements')
+    a, b, c, d = rates
+    if any(max(x,y) > 1.05*min(x,y) for x,y in ((a,d),(b,c))):
+        return 'unstable'
+    return 'candidate' if b > a*1.02 and c > d*1.02 else 'control'
+
+
+def checked_rate(tokens, rate):
+    if tokens != 1024 or not isinstance(rate, (int, float)) or not 0 < rate < float('inf'):
+        raise ValueError('Incomplete decode or invalid engine timings; no recommendation')
+    return float(rate)
+
+
+def measure(model, env, value, log):
+    def run(script, *args):
+        result = subprocess.run([sys.executable, script, *args], env=env, text=True,
+                                stdout=subprocess.PIPE, stderr=log)
+        print(result.stdout, file=log, flush=True)
+        if result.returncode:
+            raise RuntimeError(f'{script} failed; see {log.name}')
+        return result.stdout.splitlines()
+
+    if model == 'inkling':
+        folder = Path(run('ie-bench.py', value)[0])
+        trial = json.loads((folder/f'00-{value}.json').read_text())
+        usage = next(a['usage'] for a in trial['answers'] if a['task']=='code')
+        return usage['completion_tokens'], usage['response_token/s'], folder
+    if model == 'glimmer':
+        folder = Path(run('glimmer-bench.py', value)[0])
+        trial = json.loads((folder/('0-'+value.replace(':','-'))/'code.json').read_text())
+        usage = trial['usage']
+        return usage['completion_tokens'], usage['completion_tokens_per_sec'], folder
+
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind(('127.0.0.1', 8081))
+    proc = subprocess.Popen(['./run.sh', model], env=env, stdout=log,
+                            stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        deadline = time.monotonic()+480
+        while proc.poll() is None and time.monotonic() < deadline:
+            try:
+                if model != 'qwen4' or request('health', timeout=5)['loaded']:
+                    if request('models', timeout=5)['data']:
+                        break
+            except (OSError, ValueError, KeyError):
+                pass
+            time.sleep(1)
+        else:
+            raise RuntimeError('Model failed to start; see '+log.name)
+        path = Path(run('benchmark.py')[-1])
+        row = json.loads(path.read_text())['results'][-1]
+        return row['tokens'], row['decode_tok_s'], path
+    finally:
+        try:
+            os.killpg(proc.pid, signal.SIGTERM)
+            proc.wait(timeout=20)
+        except (subprocess.TimeoutExpired, ProcessLookupError):
+            pass
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        proc.wait()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('model', choices=PROFILES)
+    parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
+    args = parser.parse_args()
+    key, control, candidate = PROFILES[args.model]
+    print(f'{args.model}: {key}={control} vs {candidate}; order A/B/B/A', flush=True)
+    if not args.run:
+        return
+    os.chdir(ROOT)
+    gpu = primary()
+    folder = ROOT/'logs'/f'tune-{args.model}-{time.time_ns()}'
+    folder.mkdir(mode=0o700, parents=True)
+    print(folder, flush=True)
+    rows = []
+    for i, value in enumerate((control,candidate,candidate,control)):
+        if int((gpu/'mem_info_vram_used').read_text()) > 1536*2**20:
+            raise SystemExit('GPU busy; stop other inference jobs before tuning')
+        with (folder/f'{i}.log').open('x') as log:
+            tokens, rate, path = measure(args.model, {**os.environ,key:value}, value, log)
+        rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
+        print(rows[-1], flush=True)
+        (folder/'results.json').write_text(json.dumps(rows,indent=2))
+    result = recommend([r['decode_tok_s'] for r in rows])
+    if result == 'unstable':
+        print('Unstable comparison; repeat with the machine idle.')
+    else:
+        print(f"{key}={candidate if result=='candidate' else control} ./run.sh {args.model}")
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (ValueError, RuntimeError, OSError) as error:
+        raise SystemExit(str(error)) from error

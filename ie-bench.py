@@ -99,6 +99,8 @@ def trial(spec):
                 row['answers'].append(dict(task=task,ok=ok if expected else None,seconds=elapsed,reply=c,usage=u))
                 save()
                 print(spec,task,u['completion_tokens'],u.get('response_token/s'),round(u['completion_tokens']/elapsed,1),row['peak'],ok if expected else '-',text[:36].replace('\n',' '),flush=True)
+            if row.get('guard') or any(a['ok'] is False for a in row['answers']):
+                raise RuntimeError('Answer check or desktop memory guard failed')
         finally:
             stop.set(); thread.join(); proc.terminate()
             try: proc.wait(5)
@@ -107,10 +109,13 @@ def trial(spec):
 
 specs = sys.argv[2:] if serving else sys.argv[1:]
 if serving and len(specs)!=1: raise SystemExit('Usage: python3 ie-bench.py --serve 32:5')
+failed=[]
 for spec in specs:
     if not re.fullmatch(r'[0-9a-z:.]+',spec): raise ValueError(spec)
     try: trial(spec)
-    except KeyboardInterrupt: break
+    except KeyboardInterrupt: raise SystemExit(130)
     except (OSError,RuntimeError) as error:
         print(spec,error,flush=True)
         if serving: raise
+        failed.append(spec)
+if failed: raise SystemExit('Failed trials: '+', '.join(failed))

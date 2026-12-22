@@ -6,7 +6,7 @@
 
 Build and run six local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. Choose a model and the installer fetches the matching engine, weights and draft model, then prepares a tuned HIP server. All servers listen on localhost.
 
-The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. No dedicated streaming SSD was used. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
+The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.2 storage comparison](#v02-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
 
 ## Original vs. optimized performance
 
@@ -79,6 +79,44 @@ The installer checks permissions, installs local Python environments, downloads 
 
 If interrupted, rerun the same command. Downloads resume from `.part` files. A hash mismatch stops setup. Check the upstream source before moving a corrupt file aside. The downloader uses public HTTPS URLs. If access requires approval, follow the model publisher's terms and place the authorized file at the manifest destination; rerun setup to verify it. Keep credentials out of the checkout.
 
+### v0.2 benchmark: Qwen4 on Gen4 and Gen3 NVMe
+
+The dedicated Gen3 drive delivered nearly the same sustained decode speed as the Gen4 system drive. The Gen4 drive started about three seconds faster. If space on the system drive is tight, the dedicated drive is a good option for this workload.
+
+| Qwen4 35B-A3B STQ, direct PLE | Samsung PM9C1b 1 TB · system | GIGABYTE G325E500G 500 GB · dedicated |
+|---|---:|---:|
+| Negotiated PCIe link | Gen4 ×4 | Gen3 ×4 |
+| Sequential read, 1 MiB blocks, four readers | 5,295 MiB/s | 3,017 MiB/s |
+| Random read, 4 KiB blocks, four readers | 149 MiB/s | 200 MiB/s |
+| Mean startup | 66.37 s | 69.37 s |
+| Mean sustained decode | 165.60 tok/s | 165.15 tok/s |
+| Short answer checks | 10/10 | 10/10 |
+| Vision checks | 2/2 | 2/2 |
+
+We tested the same local uncensored 3-bit Basalt variant on both drives with an RX 9070 XT, DFlash2-8, NVFP4 KV cache, dynamic vision and 128K context capacity. The installer supplies the standard variant. Each inference run used a short prompt and generated 1,024 tokens. In run order (system, dedicated, dedicated, system), decode rates were 165.7, 163.9, 166.4 and 165.5 tok/s. The 0.27% difference between means was smaller than run-to-run variation. Full-context decode was not tested here.
+
+Startup timings used previously verified files and exclude the launcher's checksum pass. The read figures come from a separate direct I/O probe. These results compare two installed drives; they do not isolate the effect of PCIe generation.
+
+### Optional: stage Qwen4 or Compact on a dedicated Linux drive
+
+Use a mounted filesystem that supports hard links, with about 27 GiB free. Replace `/mnt/offload` with your mount point. These commands leave the original model in place. They do not format or mount drives.
+
+```bash
+tools/native-python/bin/python offload.py /mnt/offload --stage
+STQ_OFFLOAD=/mnt/offload STQ_PLE=direct ./run.sh qwen4
+```
+
+Staging and each offload launch verify the entire copy against `models.tsv`. This adds startup I/O and can warm the page cache. Set `STQ_FALLBACK=1` to use the local file if the drive or copy is missing. Checksum failures always stop startup. Omit `STQ_OFFLOAD` for the original behavior. This option selects the Basalt file and lets Caldera read PLE rows on demand. Expert placement remains under engine control.
+
+For Compact, stage the main pack with about 36 GiB free. The DMTP-5 draft and tokenizer stay in the original installation. Set `NCX_FALLBACK=1` to allow local fallback when the copy is absent.
+
+```bash
+tools/native-python/bin/python offload.py /mnt/offload --stage --model compact
+NCX_OFFLOAD=/mnt/offload ./run.sh compact
+```
+
+To compare drives, run `python3 storage_probe.py /path/to/local.basalt /path/to/copy.basalt` while idle. The read-only probe prints JSON lines with MiB/s and latency in microseconds. Direct mode requires Linux direct I/O support. Buffered and mapped tests reuse the same offsets and can hit RAM. Reader counts indicate concurrent threads; the probe includes software overhead. Use the inference benchmark to decide which drive to use.
+
 ## 3. Start one server
 
 ```bash
@@ -108,6 +146,30 @@ python3 glimmer-report.py logs/glimmer-*
 ```
 
 The default Inkling **server** uses low reasoning effort and sampling for completed answers. The table uses the greedy **benchmark** preset above. Earlier model variants are historical references; the installer only fetches the six selected profiles.
+
+## 5. Compare local settings (v0.2 development)
+
+Stop other inference jobs and leave the desktop idle. Pick one installed model. The first command previews the comparison. The second launches four benchmarks and saves results under `logs/tune-*`.
+
+```bash
+tools/native-python/bin/python tune.py gemma
+tools/native-python/bin/python tune.py gemma --run
+```
+
+| Model | Setting | Control → candidate |
+|---|---|---|
+| `qwen4` | DFlash2 depth | 8 → 6 |
+| `qwen38` | MTP minimum probability | 0.5 → 0.4 |
+| `gemma` | MTP depth | 4 → 3 |
+| `compact` | Expert scratch slots | 64 → 32 |
+| `inkling` | DSpark minimum probability, greedy benchmark | 0.7 → 0.6 |
+| `glimmer` | Prefill chunk size | 512 → 1024 |
+
+The tuner runs control, candidate, candidate, control. Each run must pass its short checks and generate 1,024 tokens on the same coding prompt. The tuner compares engine decode rates, including reasoning. It withholds a recommendation if repeated rates for either setting differ by more than 5%. The candidate must beat the control by more than 2% in both pairs. The printed launch command is optional. Defaults stay unchanged. Other environment overrides remain active, so start from a clean shell for a baseline. Inkling uses greedy generation here; its interactive sampling preset is separate.
+
+### Offline checks
+
+Run `python3 -B -m unittest discover` from the checkout with Python 3.11 or later. These tests cover manifest selection, interrupted setup, checksum failures, SSD staging and tuner decisions. They use temporary files and require no downloads, GPU or second drive. Use `./setup.sh MODEL --verify` to check actual downloads and the benchmark commands above to test inference.
 
 ## Acknowledgments
 

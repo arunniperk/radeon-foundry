@@ -98,6 +98,7 @@ def trial(spec, folder):
             r['peak_mib']=max(samples)
             (folder/(name+'.json')).write_text(json.dumps(r,indent=2))
             print(spec,name,r['ok'],u['completion_tokens'],u.get('completion_tokens_per_sec'),round(u['completion_tokens']/r['seconds'],2),max(samples),flush=True)
+            if r['ok'] is False: raise RuntimeError('Failed check: '+name)
         ask('warmup','Say hello',96)
         ask('math','Compute 19 times 6 minus 2. Reply with only the integer.',512,'112')
         ask('count','Count from 1 to 20. Output only comma-separated integers without spaces.',512,','.join(map(str,range(1,21))))

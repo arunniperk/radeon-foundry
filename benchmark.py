@@ -6,11 +6,12 @@ import urllib.request
 from prompts import tasks
 
 
-def request(endpoint, body=None):
+def request(endpoint, body=None, timeout=600):
     data = None if body is None else json.dumps(body).encode()
-    req = urllib.request.Request('http://127.0.0.1:8081/v1/' + endpoint, data,
+    path = '/health' if endpoint == 'health' else '/v1/' + endpoint
+    req = urllib.request.Request('http://127.0.0.1:8081' + path, data,
                                  {'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=600) as response:
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.load(response)
 
 

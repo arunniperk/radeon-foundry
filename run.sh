@@ -21,13 +21,19 @@ case $1 in
         export HOME="$PWD/build/caldera/home"
         mkdir -p "$HOME"
         stq_opts=()
+        model="$PWD/models/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"
+        if [[ -n ${STQ_OFFLOAD:-} ]]; then
+            fallback=()
+            if [[ ${STQ_FALLBACK:-0} == 1 ]]; then fallback=(--fallback); fi
+            model=$(python3 offload.py "$STQ_OFFLOAD" "${fallback[@]}")
+        fi
         if [[ -n ${STQ_PREFILL:-} ]]; then stq_opts+=(--prefill "$STQ_PREFILL"); fi
         if [[ -n ${STQ_SWAPS:-} ]]; then stq_opts+=(--adapt-swaps "$STQ_SWAPS"); fi
         if [[ ${STQ_VISION:-0} == 1 ]]; then stq_opts+=(--vision dynamic); fi
         if [[ -n ${STQ_KV:-} ]]; then stq_opts+=(--kv "$STQ_KV"); fi
         if [[ -n ${STQ_PLE:-} ]]; then stq_opts+=(--ple-io "$STQ_PLE"); fi
         exec tools/native-python/bin/python -m serve.server --engine-bin "$PYTHONPATH/bin/basalt" \
-            --model "$PWD/models/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt" --host 127.0.0.1 --port 8081 \
+            --model "$model" --host 127.0.0.1 --port 8081 \
             --max-context "${STQ_CTX:-32768}" --drafter "${DRAFTER:-dflash2}" --spec "${WIDTH:-8}" --vram-reserve-mib "${STQ_RESERVE:-1024}" "${stq_opts[@]}" ;;
     gemma)
         export GEMMA_MTP=${GEMMA_MTP:-4} GEMMA_KV=${GEMMA_KV:-f16} GEMMA_WAVES=${GEMMA_WAVES:-moe}
