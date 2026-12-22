@@ -184,6 +184,8 @@ The tuner runs control, candidate, candidate, control. Each run must pass its sh
 
 For Glimmer, `--documents` ranks settings by the inverse of wall time for a correct recall answer from the same 60,000+ token prompt. It records peak board memory and still checks the 1,024-token generation. The larger chunk can use more VRAM. This test measures the entire request, including processing the prompt and generating the answer.
 
+**Glimmer long-document preset:** `GLIMMER_SPEC=64:15:1024:q6 ./run.sh glimmer`. On the RX 9070 XT, increasing the prefill chunk from 512 to 1,024 reduced mean time to a correct answer on a 60,584-token synthetic recall prompt from 38.42 to 33.45 seconds (12.9% less time). All four trials passed. Peak board usage increased from 14,484 to 15,064 MiB. Keep the default 512 for more desktop headroom; both settings decoded at about 108 tok/s on the separate generation test.
+
 ### Offline checks
 
 Run `python3 -B -m unittest discover` from the checkout with Python 3.11 or later. These tests cover manifest selection, interrupted setup, checksum failures, SSD staging and tuner decisions. They use temporary files and require no downloads, GPU or second drive. Use `./setup.sh MODEL --verify` to check actual downloads and the benchmark commands above to test inference.
