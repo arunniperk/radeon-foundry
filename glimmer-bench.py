@@ -103,13 +103,15 @@ def trial(spec, folder):
     monitor.start()
     try:
         deadline=time.monotonic()+480
+        model=None
         while time.monotonic()<deadline and proc.poll() is None:
             try:
-                model=api('models')['data'][0]['id']
-                if expected.lower() in model.lower(): break
+                # /models may list every installed pack, in directory order.
+                model=api('model')['id']
+                if expected.casefold()==model.casefold(): break
             except (OSError,IndexError): pass
             time.sleep(1)
-        else: raise RuntimeError((folder/'server.log').read_text()[-1100:])
+        else: raise RuntimeError(f'Expected active model {expected!r}, got {model!r}; exit={proc.poll()}\n'+(folder/'server.log').read_text()[-1100:])
         def ask(name,text,limit,answer=None):
             start=time.monotonic()
             index=len(watts)
