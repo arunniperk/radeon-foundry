@@ -76,8 +76,10 @@ confirm '3/5 Download and verify selected GitHub sources and/or the Strata relea
 if selected glimmer; then
     confirm 'Glimmer: install the isolated PyTorch ROCm stack from PyPI and download.pytorch.org.'
     venv glimmer
-    tools/glimmer/bin/python -m pip install -r glimmer.txt
-    tools/glimmer/bin/python -m pip install --index-url https://download.pytorch.org/whl/rocm7.2 -r src/exl3-rdna4-recipes-*/setup/requirements-torch.txt
+    # Ignore tools/python so pip installs Ninja into the EXL3 environment itself.
+    tools/glimmer/bin/python -I -m pip install -r glimmer.txt
+    tools/glimmer/bin/python -I -m pip install --index-url https://download.pytorch.org/whl/rocm7.2 -r src/exl3-rdna4-recipes-*/setup/requirements-torch.txt
+    tools/glimmer/bin/python -I -m pip check
 fi
 confirm '4/5 Download selected Hugging Face weights under models/. Qwen3.8 also runs the Strata MTP range downloader. Proceed only if you accept the applicable model terms.'
 "$python_bin" fetch.py "$target" models
