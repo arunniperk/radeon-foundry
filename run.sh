@@ -49,6 +49,17 @@ case $1 in
             *) echo 'GEMMA_MTP must be 0 through 6' >&2; exit 2 ;;
         esac
         server=build/nemo-hip/bin/llama-server
+        case ${GEMMA_ENGINE:-default} in
+            default) ;;
+            boosts|boosts-adaptive)
+                server=build/boost-hip/bin/llama-server
+                [[ -x $server ]] || { echo 'Build the optional RDNA Boosts engine first' >&2; exit 2; }
+                GEMMA_WAVES=8
+                if [[ $GEMMA_ENGINE == boosts-adaptive && $GEMMA_MTP != 0 ]]; then
+                    spec[1]=draft-mtp-adaptive
+                fi ;;
+            *) exit 2 ;;
+        esac
         if [[ ${GEMMA_WAVES:-8} == auto ]]; then
             GEMMA_WAVES=8
             if [[ ${GEMMA_MTP:-0} != 0 && -s build/gemma-moe/libggml-hip.so.1 && build/gemma-moe/libggml-hip.so.1 -nt build/nemo-hip/bin/libggml-hip.so.1 ]]; then

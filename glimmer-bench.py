@@ -4,11 +4,18 @@ from pathlib import Path
 from gpu_devices import primary, hip_id
 
 root = Path(__file__).resolve().parent
-recipe = next(root.glob('src/exl3-rdna4-recipes-*/serve/config.glimmer.yml'))
+profile = os.getenv('RF_EXL_PROFILE', 'glimmer')
+recipe_name = {'glimmer':'glimmer', 'compact':'nemochonk', 'qwen4':'qwen4'}[profile]
+recipe = next(root.glob(f'src/exl3-rdna4-recipes-*/serve/config.{recipe_name}.yml'))
 tabby = next(root.glob('src/tabbyAPI-*'))
 exl = next(root.glob('src/exllamav3-*'))
 models = root/'models/glimmer-exl3'
-directory = root/'logs'/f'glimmer-{time.time_ns()}'
+if profile != 'glimmer':
+    mount=Path(os.environ['RF_EXL_MOUNT']).resolve()
+    if not mount.is_mount() or mount==Path('/'):
+        raise SystemExit('EXL3 mount unavailable')
+    models=mount/'radeon-foundry/exl3'
+directory = root/'logs'/f'{recipe_name}-{time.time_ns()}'
 directory.mkdir()
 print(directory, flush=True)
 gpu = primary()
@@ -24,13 +31,29 @@ def trial(spec, folder):
     tuning = opts[1] if len(opts)>1 else 'tuned'
     if tuning not in ('stock','tuned','dynamic','adaptive','q6','q8','packed','group0','xhigh'): raise ValueError(tuning)
     size = int(ctx)*1024
-    changes = dict(model_dir=models/'models', draft_model_dir=models/'drafts', max_seq_len=size-256,
-                   cache_size=size, max_batch_size=1, chunk_size=int(chunk), disable_auth='true',
+    slots=int(os.getenv('RF_EXL_SLOTS','1'))
+    if slots not in (1,2): raise ValueError('Expected one or two slots')
+    changes = dict(model_dir=json.dumps(str(models/'models')), draft_model_dir=json.dumps(str(models/'drafts')), max_seq_len=size-256,
+                   cache_size=size, max_batch_size=slots, chunk_size=int(chunk), disable_auth='true',
                    draft_mode='model' if int(depth) else 'disabled', draft_num_tokens=int(depth) or 15,
                    draft_max_rows=int(depth)+1 if int(depth) else 16)
     config = recipe.read_text().replace('network:\n','network:\n  allowed_origins: []\n')
+    expected = re.search(r'^  model_name: (.+)$',config,re.M).group(1).strip()
+    if profile!='glimmer':
+        split=int(os.getenv('RF_EXL_SPLIT','400' if profile=='compact' else '160'))
+        if not 0<split<(512 if profile=='compact' else 256): raise ValueError('Invalid expert split')
+        changes.update(cpu_moe_split_experts=split,draft_max_rows=16)
+        template=re.search(r'^  prompt_template: (\S+)',config,re.M).group(1)+'.jinja'
+        source=recipe.parent/'templates'/template
+        dest=tabby/'templates'/template
+        if not dest.exists(): dest.write_bytes(source.read_bytes())
+        if dest.read_bytes()!=source.read_bytes(): raise ValueError('Template differs from pinned recipe')
+        if profile=='compact':
+            changes.update(draft_mode='mtp' if int(depth) else 'disabled',
+                           dynamic_draft='false' if tuning=='stock' else 'true',
+                           draft_confidence=float(os.getenv('RF_EXL_CONFIDENCE','0.55')))
     if serve: changes['disable_auth']='false'
-    if tuning in ('dynamic','adaptive'):
+    if tuning in ('dynamic','adaptive') and profile!='compact':
         confidence=.25 if tuning=='adaptive' else .4
         config=config.replace('draft_model:\n',f'draft_model:\n  dynamic_draft: true\n  draft_confidence: {confidence}\n')
     if tuning in ('q6','q8'): changes['cache_mode']=tuning.upper()
@@ -49,7 +72,10 @@ def trial(spec, folder):
                EXL3_DEC_Q4W='1', EXL3_DEC_STAGES='2', HF_HUB_OFFLINE='1')
     if tuning=='packed': env['EXL3_DEC_Q4W']='0'
     if tuning=='group0': env['EXL3_DEC_GROUP']='0'
-    if tuning=='stock':
+    if profile!='glimmer':
+        env.update(EXL3_DEC_Q4W='0',EXL3_MOE_CPU_SWAP=os.getenv('RF_EXL_SWAP','0'),
+                   EXL3_MOE_SPLIT_BALANCE=os.getenv('RF_EXL_BALANCE','1'),XDG_CACHE_HOME=str(models/'cache'))
+    elif tuning=='stock':
         for key in ['EXL3_DEC_WARPS','EXL3_DEC_BLOCK_N','EXL3_DEC_STAGES']: env.pop(key)
         env.update(EXL3_GEMV_WMMA='0',EXL3_GEMV_MAX_M='8',EXL3_BC_MLP_MAX_ROWS='8',EXL3_DEC_GROUP='0',EXL3_DEC_Q4W='0')
     with socket.socket() as sock:
@@ -80,7 +106,7 @@ def trial(spec, folder):
         while time.monotonic()<deadline and proc.poll() is None:
             try:
                 model=api('models')['data'][0]['id']
-                if 'Glimmer' in model: break
+                if expected.lower() in model.lower(): break
             except (OSError,IndexError): pass
             time.sleep(1)
         else: raise RuntimeError((folder/'server.log').read_text()[-1100:])
@@ -99,11 +125,26 @@ def trial(spec, folder):
             (folder/(name+'.json')).write_text(json.dumps(r,indent=2))
             print(spec,name,r['ok'],u['completion_tokens'],u.get('completion_tokens_per_sec'),round(u['completion_tokens']/r['seconds'],2),max(samples),flush=True)
             if r['ok'] is False: raise RuntimeError('Failed check: '+name)
+            return u['completion_tokens']
         ask('warmup','Say hello',96)
         ask('math','Compute 19 times 6 minus 2. Reply with only the integer.',512,'112')
         ask('count','Count from 1 to 20. Output only comma-separated integers without spaces.',512,','.join(map(str,range(1,21))))
         ask('code','Write a self-contained Python implementation of a text adventure game with at least 12 rooms, an inventory, NPC dialogue, puzzles, and save/load. Include the complete runnable code and unit tests.',1024)
         ask('recall','The reference code is XR-59271.\n'+'This line contains no code.\n'*960+'Reply with only the reference code.',512,'XR-59271')
+        if os.getenv('RF_EXL_PAIR')=='1':
+            prompts=['Implement a complete chess engine in Python with tests.',
+                     'Implement a Python ray tracer with reflections, shadows, and tests.']
+            results=[]
+            def worker(i):
+                results.append(ask(f'pair{i}',prompts[i],512))
+            threads=[threading.Thread(target=worker,args=(i,)) for i in range(2)]
+            start=time.monotonic()
+            for thread in threads: thread.start()
+            for thread in threads: thread.join()
+            elapsed=time.monotonic()-start
+            if results!=[512,512]: raise RuntimeError('Incomplete simultaneous responses')
+            (folder/'pair.json').write_text(json.dumps(dict(seconds=elapsed,slots=slots,aggregate_tps=sum(results)/elapsed)))
+            print(spec,'paired wall tok/s',sum(results)/elapsed,flush=True)
         if os.getenv('GLIMMER_VERIFY')=='1':
             ask('second','Write the complete Python source for a small SQLite library management application with a command line interface, book checkout and return, and extensive unit tests.',1024)
             ask('fixed','Count from 1 to 150 inclusive. Output only the comma-separated integers on one line, without spaces or commentary.',2048,','.join(map(str,range(1,151))))
@@ -136,4 +177,8 @@ for i,spec in enumerate(args or ['64:15:512:q6']):
         (folder/'error.txt').write_text(str(exc))
         print(spec,exc,flush=True)
         if vram()>15850: break
+    if i+1<len(args):
+        deadline=time.monotonic()+20
+        while vram()>4096 and time.monotonic()<deadline: time.sleep(.25)
+        if vram()>4096: raise RuntimeError('GPU memory still occupied')
 if failed: raise SystemExit('Failed trials: '+', '.join(failed))

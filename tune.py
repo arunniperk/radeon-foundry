@@ -128,10 +128,16 @@ def main():
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument('--documents', action='store_true', help='Glimmer or Inkling: optimize long-context recall latency')
     workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 120-slot decode with recall checks')
+    workload.add_argument('--boosts', action='store_true', help='Gemma: compare the local MoE overlay with the isolated RDNA Boosts engine')
+    workload.add_argument('--adaptive', action='store_true', help='Gemma: compare fixed floor versus adaptive depth in RDNA Boosts')
     args = parser.parse_args()
     if args.documents and args.model not in ('glimmer','inkling'):
         parser.error('--documents requires glimmer or inkling')
     key, control, candidate = PROFILES[args.model]
+    if args.boosts or args.adaptive:
+        if args.model!='gemma': parser.error('RDNA Boosts trials require gemma')
+        key='GEMMA_ENGINE'
+        control,candidate=('boosts','boosts-adaptive') if args.adaptive else ('default','boosts')
     if args.expert_cache:
         if args.model != 'inkling': parser.error('--expert-cache requires inkling')
         control,candidate='128:5:p0.7:verify','128:5:p0.7:slots120:verify'
