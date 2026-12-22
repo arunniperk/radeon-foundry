@@ -2,7 +2,7 @@
 
 Use one profile at a time. The reference setup shared 16 GB of VRAM with the desktop. All figures below are decode tokens/s unless indicated otherwise.
 
-## v0.2 follow-up trials
+## v0.1 follow-up trials
 
 Each row compares two runs per setting on the same 1,024-token generation task, in A/B/B/A order. The tuner requires a gain above 2% in both pairs and rejects runs with more than 5% drift within either setting. These are short screening trials on one machine. The Qwen4, Gemma, Glimmer and Compact comparisons overlapped host compilation.
 

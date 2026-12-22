@@ -39,8 +39,14 @@ def checked_rate(tokens, rate):
 
 
 def document_metrics(folder, value):
-    path = folder / ('0-'+value.replace(':','-')) / 'window.json'
-    trial = json.loads(path.read_text())
+    if value.endswith(':verify'):
+        trial=json.loads((folder/f'00-{value}.json').read_text())
+        answer=next(a for a in trial['answers'] if a['task']=='context')
+        trial=dict(ok=answer['ok'], choices=[answer['reply']], usage=answer['usage'],
+                   seconds=answer['seconds'], peak_mib=trial['peak'])
+    else:
+        path = folder / ('0-'+value.replace(':','-')) / 'window.json'
+        trial = json.loads(path.read_text())
     tokens = trial['usage']['prompt_tokens']
     seconds = trial['seconds']
     if (trial['ok'] is not True or trial['choices'][0]['finish_reason'] != 'stop'
@@ -114,11 +120,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
-    parser.add_argument('--documents', action='store_true', help='Glimmer: optimize time to a correct 60K recall answer')
+    workload = parser.add_mutually_exclusive_group()
+    workload.add_argument('--documents', action='store_true', help='Glimmer or Inkling: optimize long-context recall latency')
+    workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 112-slot decode with recall checks')
     args = parser.parse_args()
-    if args.documents and args.model != 'glimmer':
-        parser.error('--documents requires glimmer')
+    if args.documents and args.model not in ('glimmer','inkling'):
+        parser.error('--documents requires glimmer or inkling')
     key, control, candidate = PROFILES[args.model]
+    if args.expert_cache:
+        if args.model != 'inkling': parser.error('--expert-cache requires inkling')
+        control,candidate='128:5:p0.7:verify','128:5:p0.7:slots112:verify'
+    if args.documents and args.model == 'inkling':
+        control,candidate='96:5:rot:p0.7:verify','96:5:rot:p0.7:c512:verify'
     print(f'{args.model}: {key}={control} vs {candidate}; order A/B/B/A', flush=True)
     if args.documents:
         print('Score: inverse wall time for verified long-document recall', flush=True)
@@ -131,14 +144,14 @@ def main():
     print(folder, flush=True)
     rows = []
     for i, value in enumerate((control,candidate,candidate,control)):
-        wait_for_vram(gpu, timeout=20 if i else 0)
+        wait_for_vram(gpu, timeout=20)
         env = {**os.environ,key:value}
-        if args.documents:
+        if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
             tokens, rate, path = measure(args.model, env, value, log)
         rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
-        if args.documents:
+        if args.documents or args.expert_cache:
             rows[-1].update(document_metrics(path, value))
             if rows[-1]['prompt_tokens'] != rows[0]['prompt_tokens']:
                 raise ValueError('Long-document prompt lengths differ; no recommendation')
@@ -148,7 +161,8 @@ def main():
     if result == 'unstable':
         print('Unstable comparison; repeat with the machine idle.')
     else:
-        print(f"{key}={candidate if result=='candidate' else control} ./run.sh {args.model}")
+        selected=(candidate if result=='candidate' else control).removesuffix(':verify')
+        print(f"{key}={selected} ./run.sh {args.model}")
 
 
 if __name__ == '__main__':
