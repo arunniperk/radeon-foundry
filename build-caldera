@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="$PWD/tools/python/cmake/data/bin:$PWD/tools/python/bin:$PWD/tools/hip/bin:$PATH" PYTHONPATH="$PWD/tools/python"
+root=$(rocm-sdk path --root)
+libs=("$PWD"/tools/hip/lib/python*/site-packages/_rocm_sdk_libraries_*)
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+export ROCM_PATH="$root"
+cmake -G Ninja -S src/caldera-f2e975e75c55c5888cceed6604e79fa7086ad757 -B build/caldera \
+    -DCMAKE_BUILD_TYPE=Release -DBASALT_BACKEND=HIP -DBASALT_MODELS=qwen4exp -DBASALT_HIP_ARCHES=gfx1201 \
+    -DCMAKE_HIP_COMPILER="$root/lib/llvm/bin/clang++" -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" \
+    -DCMAKE_PREFIX_PATH="$root;${libs[0]}" -DCMAKE_BUILD_RPATH="$root/lib;${libs[0]}/lib" \
+    -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode"
+cmake --build build/caldera --target basalt basalt-bench -j 5 >logs/caldera-build.log 2>&1 || { tail -14 logs/caldera-build.log; exit 1; }

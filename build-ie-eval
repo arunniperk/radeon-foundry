@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+rev=48cd5b2c4e0cc53e7346201190dbc90d6caebe8d
+dir=build/rdna4-amd-infer-$rev
+llvm=$(tools/hip/bin/rocm-sdk path --root)/lib/llvm/bin
+make -C "$dir/engine" GPU_CC="$llvm/clang" GPU_LD="$llvm/ld.lld" -j4 build/ie-serve build/ie_inkling_kernels.hsaco build/ie_mk_inkling.hsaco build/ie_mk_inkling_ver.hsaco build/ie_kernels.hsaco
+if [[ ! -s build/ie-dspark.gguf ]]; then
+    tools/native-python/bin/python "$dir/scripts/inkling2_dspark_convert.py" models/inkling-dspark/mtp.safetensors models/inkling-dspark/config.json build/ie-dspark.part.gguf --ggml-dir build/nemo-hip/bin --threads 5
+    mv build/ie-dspark.part.gguf build/ie-dspark.gguf
+fi
+if [[ ! -s build/ie-fast.gguf ]]; then
+    tools/native-python/bin/python "$dir/scripts/inkling2_requant.py" models/Inkling-2-Mini-AD-IQ3_XXS.gguf --plan '^output\.weight$=Q4_K' --ggml-dir build/nemo-hip/bin --out build/ie-fast.part.gguf --threads 5
+    mv build/ie-fast.part.gguf build/ie-fast.gguf
+fi

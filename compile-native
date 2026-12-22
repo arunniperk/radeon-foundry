@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PATH="$PWD/tools/python/cmake/data/bin:$PWD/tools/python/bin:$PWD/tools/hip/bin:$PATH"
+[[ -x tools/hip/bin/rocm-sdk ]] || { echo 'Install the local ROCm SDK in tools/hip first.' >&2; exit 1; }
+rocm-sdk init
+root=$(rocm-sdk path --root)
+libs=("$PWD"/tools/hip/lib/python*/site-packages/_rocm_sdk_libraries_*)
+[[ -d ${libs[0]}/lib ]] || { echo 'Missing ROCm family libraries' >&2; exit 1; }
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+clang=$root/lib/llvm/bin/clang++
+[[ -x $clang ]] || clang=$root/llvm/bin/clang++
+cmake -G Ninja -S src/strata-current/engine/src/nemochonk/hip -B build/ncx \
+    -DCMAKE_BUILD_TYPE=Release -DNC_HIP_ARCH=gfx1201 -DCMAKE_HIP_COMPILER="$clang" \
+    -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" -DCMAKE_PREFIX_PATH="$root;${libs[0]}" \
+    -DCMAKE_BUILD_RPATH="$root/lib;${libs[0]}/lib" \
+    -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode"
+cmake --build build/ncx --target ncx -j 3
+build/ncx/strata-nemochonk --version

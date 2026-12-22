@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+root=$PWD
+recipe=$root/src/exl3-rdna4-recipes-d6d4d91359ca92866cc34b3f6d33dc23f370c805
+exl=$root/src/exllamav3-603c31c4bc6c209b9893dbdfcbaebba8753c3807
+export ROCR_VISIBLE_DEVICES=$(python3 gpu_devices.py --hip)
+[[ $ROCR_VISIBLE_DEVICES == GPU-?* ]]
+export ROCM_PATH=$(tools/hip/bin/rocm-sdk path --root)
+export PATH="$root/tools/glimmer/bin:$ROCM_PATH/bin:$PATH" PYTORCH_ROCM_ARCH=gfx1201
+export CC="$ROCM_PATH/lib/llvm/bin/clang" CXX="$ROCM_PATH/lib/llvm/bin/clang++" MAX_JOBS=${MAX_JOBS:-5}
+cd "$exl"
+if [[ ! -f .strata-patched ]]; then
+    patch --dry-run --batch --forward -s -p1 -F0 < "$recipe/patches/exllamav3-rdna4.patch"
+    patch --batch --forward -s -p1 -F0 < "$recipe/patches/exllamav3-rdna4.patch"
+    touch .strata-patched
+fi
+PYTHONPATH="$root" python -c 'import torch,gpu_devices; p=torch.cuda.get_device_properties(0); print(torch.__version__,p); assert torch.version.hip and torch.cuda.device_count()==1 and p.gcnArchName.split(":")[0]=="gfx1201" and gpu_devices.primary().name==f"{p.pci_domain_id:04x}:{p.pci_bus_id:02x}:{p.pci_device_id:02x}.0"'
+python setup.py build_ext --inplace > "$root/logs/glimmer-build.log" 2>&1 || {
+    grep -m6 -E 'error:|Error:|FAILED:' "$root/logs/glimmer-build.log" | cut -c1-240
+    exit 1
+}
+EXLLAMA_NOCOMPILE=1 python -m pip install -q -e . --no-deps --no-build-isolation
+python -c 'from exllamav3.ext import exllamav3_ext; print(exllamav3_ext.__file__)'

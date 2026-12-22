@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+set -- nemo-hip
+rev=18e1bd7e513971330432b4d0f5b217cf5237dbc1
+    root=$(tools/hip/bin/rocm-sdk path --root)
+    export ROCM_PATH="$root"
+    clang=$root/lib/llvm/bin/clang++
+    [[ -x $clang ]] || clang=$root/llvm/bin/clang++
+    bitcode=$root/lib/llvm/amdgcn/bitcode
+    [[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+    flags=(-DGGML_HIP=ON -DGGML_VULKAN=OFF -DCMAKE_HIP_ARCHITECTURES=gfx1201
+        -DCMAKE_HIP_COMPILER="$clang" -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root"
+        -DCMAKE_PREFIX_PATH="$root" -DCMAKE_BUILD_RPATH="$root/lib"
+        -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode")
+exec >"logs/build-$1.log" 2>&1
+cmake -S "src/llama.cpp-$rev" -B "build/$1" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    "${flags[@]}" \
+    -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_BORINGSSL=OFF \
+    -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF
+cmake --build "build/$1" --target llama-server -j "${JOBS:-6}"
+"build/$1/bin/llama-server" --list-devices

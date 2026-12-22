@@ -1,0 +1,29 @@
+"""Run the upstream text server with isolated storage and the local HIP build."""
+import json, os, sys
+from pathlib import Path
+from gpu_devices import hip_id
+os.environ['ROCR_VISIBLE_DEVICES']=hip_id()
+
+root = Path(__file__).resolve().parent
+if len(sys.argv)!=2 or sys.argv[1] not in ('compact','compact-dmtp'):
+    sys.exit('Usage: ./run.sh compact')
+os.environ['PYTHONPATH'] = str(root/'src/strata-current/terminal')
+home = root/'build/native-home'
+home.mkdir(parents=True, exist_ok=True)
+os.environ.update(HOME=str(home), XDG_DATA_HOME=str(home/'data'), XDG_CONFIG_HOME=str(home/'config'), XDG_CACHE_HOME=str(home/'cache'))
+pack = root/'models/compact/NemoChonk-Nano-95B-A7B'
+config = dict(exe=str(root/'build/ncx/strata-nemochonk'), arch='nemochonk', backend='hip',
+              model_name='nemochonk-compact', tokenizer=str(root/'build/tekken'),
+              args=['--model',str(pack)+'-Compact.strata','--ctx',str(int(os.getenv('CONTEXT','8192'))),'--vram-reserve-mib','1536'],
+              log=str(root/'logs'/('engine-'+sys.argv[1]+'.log')),host='127.0.0.1',port=8081,open_browser=False)
+if sys.argv[1]=='compact-dmtp':
+    if os.getenv('STRATA_COMPACT_GREEDY')=='1': config['sampling']={'temperature':0}
+    config['nemochonk_dmtp5'] = str(pack)+'-DMTP5.strata'
+    config['args'] += ['--spec','1']
+    os.environ['NCX_SPEC_MTP']='1'
+else:
+    config['args'] += ['--spec','1' if os.getenv('NCX_LOOKUP_ONLY')=='1' else '0']
+path = home/(sys.argv[1]+'.json')
+path.write_text(json.dumps(config,indent=2))
+server = root/'src/strata-current/terminal/serve/server.py'
+os.execv(sys.executable,[sys.executable,str(server),'--engine','strata','--config',str(path),'--host','127.0.0.1','--port','8081'])

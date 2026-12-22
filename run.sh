@@ -1,0 +1,69 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+[[ $# == 1 ]] || { echo 'Usage: ./run.sh qwen4|inkling|gemma|qwen38|compact|glimmer'; exit 2; }
+scripts=$PWD
+case $1 in qwen4|inkling|gemma|qwen38|compact|glimmer) ;; *) exit 2 ;; esac
+[[ -x tools/native-python/bin/python ]] || { echo "Run ./setup.sh $1 first"; exit 1; }
+export PATH="$PWD/tools/native-python/bin:$PATH"
+ROCR_VISIBLE_DEVICES=$(python3 "$scripts/gpu_devices.py" --hip)
+export ROCR_VISIBLE_DEVICES
+case $1 in
+    inkling) exec python3 "$scripts/ie-bench.py" --serve "${INK_SPEC:-32:5:p0.7:t1:low}" ;;
+    glimmer) exec python3 "$scripts/glimmer-bench.py" --serve "${GLIMMER_SPEC:-64:15:512:q6}" ;;
+    compact)
+        export NCX_POOL_HEAT=0 STRATA_COMPACT_GREEDY=1 NCX_EARLY=${NCX_EARLY:-1} NCX_SCRATCH_MAX=${NCX_SCRATCH_MAX:-64} CONTEXT=8192
+        exec python3 "$scripts/native.py" compact-dmtp ;;
+    qwen38) exec python3 "$scripts/qwen38.py" 32 "${DEPTH:-3}" ;;
+    qwen4)
+        export PYTHONPATH="$PWD/src/caldera-f2e975e75c55c5888cceed6604e79fa7086ad757"
+        export HOME="$PWD/build/caldera/home"
+        mkdir -p "$HOME"
+        stq_opts=()
+        if [[ -n ${STQ_PREFILL:-} ]]; then stq_opts+=(--prefill "$STQ_PREFILL"); fi
+        if [[ -n ${STQ_SWAPS:-} ]]; then stq_opts+=(--adapt-swaps "$STQ_SWAPS"); fi
+        if [[ ${STQ_VISION:-0} == 1 ]]; then stq_opts+=(--vision dynamic); fi
+        if [[ -n ${STQ_KV:-} ]]; then stq_opts+=(--kv "$STQ_KV"); fi
+        if [[ -n ${STQ_PLE:-} ]]; then stq_opts+=(--ple-io "$STQ_PLE"); fi
+        exec tools/native-python/bin/python -m serve.server --engine-bin "$PYTHONPATH/bin/basalt" \
+            --model "$PWD/models/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt" --host 127.0.0.1 --port 8081 \
+            --max-context "${STQ_CTX:-32768}" --drafter "${DRAFTER:-dflash2}" --spec "${WIDTH:-8}" --vram-reserve-mib "${STQ_RESERVE:-1024}" "${stq_opts[@]}" ;;
+    gemma)
+        export GEMMA_MTP=${GEMMA_MTP:-4} GEMMA_KV=${GEMMA_KV:-f16} GEMMA_WAVES=${GEMMA_WAVES:-moe}
+        model=$PWD/models/gemma/gemma-4-26B_q4_0-it.gguf
+        spec=()
+        case ${GEMMA_MTP:-0} in
+            0) ;;
+            [1-6])
+                assistant=${model%/*}/gemma-4-26b-A4B-it-assistant-Q4_0-q4emb.gguf
+                [[ -s $assistant ]] || { echo "Missing $assistant" >&2; exit 1; }
+                spec=(--spec-type draft-mtp --spec-draft-model "$assistant" --spec-draft-n-max "$GEMMA_MTP" --spec-draft-p-min "${GEMMA_PMIN:-0}" --spec-draft-ngl all)
+                if [[ ${GEMMA_SAMPLE:-0} == 1 ]]; then spec+=(--spec-draft-backend-sampling); fi ;;
+            *) echo 'GEMMA_MTP must be 0 through 6' >&2; exit 2 ;;
+        esac
+        server=build/nemo-hip/bin/llama-server
+        if [[ ${GEMMA_WAVES:-8} == auto ]]; then
+            GEMMA_WAVES=8
+            if [[ ${GEMMA_MTP:-0} != 0 && -s build/gemma-moe/libggml-hip.so.1 && build/gemma-moe/libggml-hip.so.1 -nt build/nemo-hip/bin/libggml-hip.so.1 ]]; then
+                GEMMA_WAVES=moe
+            elif [[ -s build/gemma-w1/libggml-hip.so.1 && build/gemma-w1/libggml-hip.so.1 -nt build/nemo-hip/bin/libggml-hip.so.1 ]]; then
+                GEMMA_WAVES=1
+            fi
+        fi
+        case ${GEMMA_WAVES:-8} in
+            8) ;;
+            1|2|4|moe)
+                overlay=$PWD/build/gemma-w$GEMMA_WAVES
+                if [[ $GEMMA_WAVES == moe ]]; then overlay=$PWD/build/gemma-moe; fi
+                [[ -s $overlay/libggml-hip.so.1 ]] || { echo 'Missing RDNA4 kernel build' >&2; exit 1; }
+                export LD_LIBRARY_PATH="$overlay${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
+            *) exit 2 ;;
+        esac
+        listing=$("$server" --list-devices 2>&1)
+        [[ $listing == *'ROCm0: AMD Radeon RX 9070 XT'* && $listing != *ROCm1:* ]] || { echo 'Cannot isolate RX 9070 XT' >&2; exit 1; }
+        exec "$server" -m "$model" --device ROCm0 --host 127.0.0.1 --port 8081 --parallel 1 \
+            -c "${GEMMA_CTX:-8192}" -t 8 --fit-target 1536 --reasoning "${GEMMA_REASONING:-on}" -fa on -ub "${UBATCH:-256}" "${spec[@]}" \
+            --reasoning-budget "${GEMMA_BUDGET:-768}" -ctk "${GEMMA_KV:-q8_0}" -ctv "${GEMMA_KV:-q8_0}" ;;
+    *) echo "Unknown model: $1" >&2; exit 2 ;;
+esac

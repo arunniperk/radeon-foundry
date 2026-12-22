@@ -1,0 +1,147 @@
+![Radeon Foundry v0.1 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
+
+# Radeon Foundry v0.1
+
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+Build and run six local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. Choose a model and the installer fetches the matching engine, weights and draft model, then prepares a tuned HIP server. All servers listen on localhost.
+
+The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. No dedicated streaming SSD was used. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
+
+## Original vs. optimized performance
+
+**Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
+
+| Model | Original configuration | Original tok/s | Selected configuration | Final tok/s |
+|---|---|---:|---|---:|
+| Qwen4 35B-A3B | Uncensored variant · Strata UD-Q4_K_XL · MTP-4 · 128K | 129.20 | Caldera STQ 3-bit · DFlash2-8 · 32K | **172.20** |
+| Inkling 2 Mini | Strata SQ-15 · DFlash2 · 128K | 51.10 | SaloQT IQ3_XXS · Q4_K output · DSpark-5 · 32K | **171.50** |
+| Gemma 4 26B-A4B | llama.cpp QAT Q4_0 · Q8 KV · no draft · 8K | 108.03 | RDNA 4 kernel · MTP-4 · F16 KV · 8K | **191.44** |
+| Qwen3.8 Flash Next 122B | Strata IQ2_XS · MTP-3 · 32K | 78.70 | Same engine · MTP-3 · minimum probability 0.5 · 32K | **82.30** |
+| Mistral 5 Nano 95B / NemoChonk Compact | NCX DMTP-5 + lookup · 8K | 66.00 | Early GPU launch · 64 scratch slots · DMTP-5 + lookup · 8K | **69.20** |
+| Muse Glimmer 1.5 30B | llama.cpp UD-Q4_K_XL · DFlash2 · 8K | 7.48 | ExLlamaV3 EXL3 3.0 bpw · DFlash2-15 · Q6 KV · 64K | **108.25** |
+
+These are historical measurements from individual runs and repeat averages. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing conventions, quantization, draft models and context changed for several rows. The Qwen3.8 final setting was retained after retesting; the difference from the original run may reflect normal variation.
+
+For more comparable measurements, **Qwen4 STQ at 32K** went from 135.5 with MTP-4 to 171.8 with DFlash2-8. **Glimmer EXL3 at 64K** went from 98.82 at depth 7 to 108.25 at depth 15. [Tuning notes](TUNING.md) explain the selected settings, rejected alternatives and Inkling’s separate long-answer test.
+
+## 1. Prepare Linux
+
+Use a Linux x86-64 machine with a working AMDGPU driver, KFD, and an RX 9070 XT (`gfx1201`). The scripts expect one AMD PCI device with ID `0x7550` and a readable GPU unique ID. This PCI ID alone does not distinguish every card variant. The scripts do not change display selection, clocks, drivers, firmware or kernel settings.
+
+Example for Ubuntu 24.04 with Python 3.12:
+
+```bash
+sudo apt update
+sudo apt install git curl ca-certificates build-essential patch python3.12 python3.12-dev python3.12-venv libnuma-dev
+id
+ls -l /dev/kfd /dev/dri/renderD*
+```
+
+Only if the current user lacks read/write access and the devices belong to `render` or `video`, grant the appropriate group membership. These groups grant hardware access. Sign out and back in before continuing.
+
+```bash
+sudo usermod -aG render,video "$USER"
+```
+
+Use a writable directory without spaces. Clone your copy of this repository or extract its ZIP. Run the remaining commands **without sudo**, from the project root:
+
+```bash
+cd radeon-foundry
+chmod +x setup.sh run.sh
+./setup.sh --help
+```
+
+## 2. Choose a model and review downloads
+
+| Setup name | Engine | Approx. model storage including prepared copies | Local port |
+|---|---|---:|---:|
+| `qwen4` | Caldera | 27 GiB | 8081 |
+| `inkling` | rdna4-amd-infer | 25 GiB | 8097 |
+| `gemma` | llama.cpp + custom HIP overlay | 14 GiB | 8081 |
+| `qwen38` | Strata HIP + native packer | 107 GiB | 8081 |
+| `compact` | Strata NCX | 37 GiB | 8081 |
+| `glimmer` | ExLlamaV3 + TabbyAPI | 16 GiB | 8096 |
+
+Allow additional space for compilers, environments, downloaded archives, build products and caches. For all six, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
+
+```bash
+./setup.sh qwen4 --plan    # print manifest URLs and destinations, no downloads
+./setup.sh qwen4           # confirm each installation stage
+./setup.sh qwen4 --verify  # rehash the cached archives and model files
+```
+
+Replace `qwen4` with any setup name. Use `./setup.sh all` for the entire collection. `--yes` approves all prompts for the selected installation, including execution of third-party build and conversion code. Review [sources and terms](SOURCES.md) first. If Python 3.12 is outside PATH, use `PYTHON=/path/to/python3.12 ./setup.sh gemma`. Plan and verify use `python3` (3.11+).
+
+The installer checks permissions, installs local Python environments, downloads and verifies archives, downloads weights, then builds or prepares the selected engines. `--plan` lists the two TSV manifests. Additional downloads include Python packages, the AMD SDK for compiled engines, PyTorch for Glimmer, and selected Qwen3.8 MTP tensors via Strata's pinned range downloader. `--verify` covers the TSV files only. Strata verifies MTP tensors separately during preparation.
+
+If interrupted, rerun the same command. Downloads resume from `.part` files. A hash mismatch stops setup. Check the upstream source before moving a corrupt file aside. The downloader uses public HTTPS URLs. If access requires approval, follow the model publisher's terms and place the authorized file at the manifest destination; rerun setup to verify it. Keep credentials out of the checkout.
+
+## 3. Start one server
+
+```bash
+./run.sh qwen4
+```
+
+Replace `qwen4` with the selected name. Wait for the server to load, then open a second terminal. For servers on port 8081:
+
+```bash
+curl -fsS http://127.0.0.1:8081/v1/models
+python3 benchmark.py
+```
+
+The benchmark discovers the loaded model, runs five short checks, and reports engine decode and wall-clock rates separately. It stores a summary in `logs/`. The checks look for expected text and a normal stop. The long response is timed only. Stop the server with **Ctrl+C** before starting another model.
+
+Inkling uses `http://127.0.0.1:8097/v1`. Glimmer uses `http://127.0.0.1:8096/v1` with TabbyAPI authentication; keep its generated `src/tabbyAPI-*/api_tokens.yml` private. Treat the other local endpoints as unauthenticated. Do not expose them to a network.
+
+## 4. Benchmark Inkling and Glimmer
+
+With no other server running, these clients start and stop their own temporary loopback servers. The Glimmer benchmark disables authentication for the trial. Results can include generated text; keep `logs/` private.
+
+```bash
+python3 ie-bench.py 32:5:p0.7
+python3 ie-report.py logs/ie-*
+python3 glimmer-bench.py 64:7:512:q6 64:15:512:q6
+python3 glimmer-report.py logs/glimmer-*
+```
+
+The default Inkling **server** uses low reasoning effort and sampling for completed answers. The table uses the greedy **benchmark** preset above. Earlier model variants are historical references; the installer only fetches the six selected profiles.
+
+## Acknowledgments
+
+Thank you to the original authors, maintainers and contributors who made these six profiles possible. Radeon Foundry began with experiments on [Niko1221/Strata](https://github.com/Niko1221/Strata). Special thanks to the Strata team for the HIP engines, expert caching and model preparation tools used for Qwen3.8 and NemoChonk Compact.
+
+| Project | What we use |
+|---|---|
+| [yassinsolim/Caldera](https://github.com/yassinsolim/caldera) | Qwen4 STQ inference, DFlash2 drafting and vision support |
+| [SaloQT/rdna4-amd-infer](https://github.com/SaloQT/rdna4-amd-infer) | Inkling’s RDNA 4 kernels, conversion tools and speculative decoding |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | Gemma’s HIP server and the kernels we tuned, plus GGUF tools for Inkling |
+| [parth-thakre/exl3-rdna4-recipes](https://github.com/parth-thakre/exl3-rdna4-recipes) | The RDNA 4 build and configuration recipes for Muse Glimmer |
+| [turboderp-org/ExLlamaV3](https://github.com/turboderp-org/exllamav3) and [theroyallab/TabbyAPI](https://github.com/theroyallab/tabbyAPI) | Glimmer’s EXL3 inference engine and API server |
+| [AMD ROCm](https://github.com/ROCm/ROCm), [TheRock](https://github.com/ROCm/TheRock) and [PyTorch](https://github.com/pytorch/pytorch) | GPU runtimes, build tools and tensor operations |
+
+We also thank the teams who trained, quantized and published the models and assistants:
+
+- **Qwen4 and Qwen3.8:** [Qwen](https://huggingface.co/Qwen/Qwen3.8-Flash-Next), [florian862-art](https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt) and [ISTA-DASLab](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF).
+- **Inkling:** [Thinking Machines](https://huggingface.co/thinkingmachines/Inkling-2-Mini) and [AtomicChat](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF).
+- **Gemma:** [Google](https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf) and [RachidAR](https://huggingface.co/RachidAR/gemma-4-26B-A4B-it-qat-assistant-q4_0-gguf).
+- **NemoChonk Compact:** [Mistral AI](https://huggingface.co/mistralai) and [strata-engine](https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata).
+- **Muse Glimmer:** [Honkware](https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw) and [aktor-lab](https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed).
+
+Thanks also to [magnitudedev/Magnitude](https://github.com/magnitudedev/magnitude) and [MontyMcK/llama-smie](https://github.com/MontyMcK/llama-smie) for ideas behind our expert caching and transfer experiments. Neither project is installed by v0.1. See [SOURCES.md](SOURCES.md) for release links and redistribution guidance.
+
+## Project layout
+
+- `setup.sh`, `fetch.py`, `engines.tsv`, `models.tsv`: installation and integrity checks.
+- `run.sh`, `native.py`, `qwen38.py`, `gpu_devices.py`: launch profiles and device selection.
+- `build-*`, `compile-native`, `prepare-qwen38`: local builds, kernel overlay and model conversion.
+- `benchmark.py`, `*-bench.py`, `*-report.py`: local measurements.
+- `tools/`, `build/`, `src/`, `.cache/`, `models/`, `logs/`: generated, excluded from Git. Keep the checkout in place after setup; environments and build files can contain absolute paths.
+
+The individual engines and settings were benchmarked on the reference machine. The combined installer has not been validated end to end on a fresh Linux installation.
+
+## License
+
+Radeon Foundry’s original code, documentation, configurations and benchmarks are available under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). This source-available license excludes Anthropic and the other parties defined in Section 2. Redistributors must preserve the required notices and exclusion.
+
+Third-party engines, model weights and other dependencies retain their own licenses and terms. See [SOURCES.md](SOURCES.md) for the upstream projects.
