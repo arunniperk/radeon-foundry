@@ -10,6 +10,8 @@ The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT runn
 
 ## Original vs. optimized performance
 
+![Original and optimized decode speeds for six models on the RX 9070 XT. Gemma 4 reached 191.44 tokens per second, and Muse Glimmer had the largest relative gain at 14.47×.](./assets/decode-speed.svg)
+
 **Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
 
 | Model | Original configuration | Original tok/s | Selected configuration | Final tok/s |
