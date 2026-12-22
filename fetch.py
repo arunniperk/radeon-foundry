@@ -48,10 +48,22 @@ def download(path, digest, url):
     part.replace(path)
 
 
+def ensure_strata_link(dest):
+    if not dest.name.startswith('Strata-'):
+        return
+    link = dest.parent / 'strata-current'
+    if link.is_symlink() and link.resolve() == dest.resolve():
+        return
+    if link.exists() or link.is_symlink():
+        raise SystemExit(f'Refusing to replace {link}; check its target before retrying.')
+    link.symlink_to(dest.name, target_is_directory=True)
+
+
 def unpack(archive, dest, digest):
     marker = '.foundry-source'
     if dest.exists():
         if (dest / marker).is_file() and (dest / marker).read_text() == digest:
+            ensure_strata_link(dest)
             return
         raise SystemExit(f'Refusing to overwrite {dest}; move it aside first.')
     dest.parent.mkdir(exist_ok=True)
@@ -64,8 +76,7 @@ def unpack(archive, dest, digest):
             raise SystemExit('Unexpected Strata engine archive layout')
         (root / marker).write_text(digest)
         root.rename(dest)
-    if dest.name.startswith('Strata-'):
-        (dest.parent / 'strata-current').symlink_to(dest.name, target_is_directory=True)
+    ensure_strata_link(dest)
 
 
 def main():
