@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="714" viewBox="0 0 1120 714" role="img" aria-labelledby="title description">
 <title id="title">Original and optimized decode speeds on the Radeon RX 9070 XT</title>
-<desc id="description">Each pair shows original and optimized tokens per second on a linear scale. Configuration details follow in the README.</desc>
+<desc id="description">Each pair shows original and optimized tokens per second on a linear scale.</desc>
 <defs>
   <linearGradient id="heat"><stop stop-color="#fa4225"/><stop offset="1" stop-color="#ff8a42"/></linearGradient>
   <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#191b20"/><stop offset="1" stop-color="#0d0e12"/></linearGradient>
@@ -66,5 +66,5 @@
 <rect x="986" y="592" width="100" height="38" rx="10" fill="#33221e"/><text x="1036" y="618" text-anchor="middle" font-weight="700" font-size="21" fill="#ff995c">14.47×</text></g>
 <path stroke="#383b43" d="M34 651H1086"/>
 <text x="34" y="690" font-size="18" fill="#c7cdd6">Tokens per second · Higher is faster</text>
-<text x="1086" y="690" text-anchor="end" font-size="17" fill="#b4bac6">Configurations vary by model. See table below.</text>
+<text x="1086" y="690" text-anchor="end" font-size="17" fill="#b4bac6">Configurations vary by model.</text>
 </g></svg>

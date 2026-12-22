@@ -14,14 +14,14 @@ The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT runn
 
 **Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
 
-| Model | Original configuration | Original tok/s | Selected configuration | Final tok/s |
-|---|---|---:|---|---:|
-| Qwen4 35B-A3B | Uncensored variant · Strata UD-Q4_K_XL · MTP-4 · 128K | 129.20 | Caldera STQ 3-bit · DFlash2-8 · 32K | **172.20** |
-| Inkling 2 Mini | Strata SQ-15 · DFlash2 · 128K | 51.10 | SaloQT IQ3_XXS · Q4_K output · DSpark-5 · 32K | **171.50** |
-| Gemma 4 26B-A4B | llama.cpp QAT Q4_0 · Q8 KV · no draft · 8K | 108.03 | RDNA 4 kernel · MTP-4 · F16 KV · 8K | **191.44** |
-| Qwen3.8 Flash Next 122B | Strata IQ2_XS · MTP-3 · 32K | 78.70 | Same engine · MTP-3 · minimum probability 0.5 · 32K | **82.30** |
-| Mistral 5 Nano 95B / NemoChonk Compact | NCX DMTP-5 + lookup · 8K | 66.00 | Early GPU launch · 64 scratch slots · DMTP-5 + lookup · 8K | **69.20** |
-| Muse Glimmer 1.5 30B | llama.cpp UD-Q4_K_XL · DFlash2 · 8K | 7.48 | ExLlamaV3 EXL3 3.0 bpw · DFlash2-15 · Q6 KV · 64K | **108.25** |
+| Model | Original tok/s | Final tok/s |
+|---|---:|---:|
+| Qwen4 35B-A3B | 129.20 | **172.20** |
+| Inkling 2 Mini | 51.10 | **171.50** |
+| Gemma 4 26B-A4B | 108.03 | **191.44** |
+| Qwen3.8 Flash Next 122B | 78.70 | **82.30** |
+| Mistral 5 Nano 95B / NemoChonk Compact | 66.00 | **69.20** |
+| Muse Glimmer 1.5 30B | 7.48 | **108.25** |
 
 These are historical measurements from individual runs and repeat averages. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing conventions, quantization, draft models and context changed for several rows. The Qwen3.8 final setting was retained after retesting; the difference from the original run may reflect normal variation.
 
