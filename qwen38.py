@@ -21,6 +21,9 @@ def config(ctx,depth):
         args+=['--spec',str(depth),'--spec-min-p',pmin,'--mtp',str(data/'mtp/rt')]
     else: args+=['--spec','2','--suffix-draft','0']
     interval=os.getenv('QWEN38_CHECKPOINT')
+    chunk=os.getenv('QWEN38_CHUNK','auto')
+    if chunk not in ('auto','2048','4096','8192'): raise ValueError('Unsupported prefill chunk')
+    args[args.index('--prefill')+1]=chunk
     if interval:
         if interval not in ('2048','4096','8192','16384'): raise ValueError('Unsupported checkpoint interval')
         args.extend(['--prompt-cache-every',interval])
