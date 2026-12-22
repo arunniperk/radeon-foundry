@@ -126,6 +126,7 @@ def main():
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
     workload = parser.add_mutually_exclusive_group()
+    workload.add_argument('--concurrent', action='store_true', help='Glimmer: score two simultaneous requests at 128K Q6')
     workload.add_argument('--documents', action='store_true', help='Glimmer or Inkling: optimize long-context recall latency')
     workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 120-slot decode with recall checks')
     workload.add_argument('--boosts', action='store_true', help='Gemma: compare the local MoE overlay with the isolated RDNA Boosts engine')
@@ -134,6 +135,11 @@ def main():
     if args.documents and args.model not in ('glimmer','inkling'):
         parser.error('--documents requires glimmer or inkling')
     key, control, candidate = PROFILES[args.model]
+    if args.concurrent:
+        if args.model!='glimmer': parser.error('--concurrent requires glimmer')
+        key,control,candidate='RF_EXL_SLOTS','1','2'
+        spec='128:15:1024:q6'
+        print(f'GLIMMER_SPEC={spec}; score: aggregate wall tok/s across two requests')
     if args.boosts or args.adaptive:
         if args.model!='gemma': parser.error('RDNA Boosts trials require gemma')
         key='GEMMA_ENGINE'
@@ -157,11 +163,16 @@ def main():
     for i, value in enumerate((control,candidate,candidate,control)):
         wait_for_vram(gpu, timeout=20)
         env = {**os.environ,key:value}
+        if args.concurrent: env.update(RF_EXL_PAIR='1',GLIMMER_SPEC=spec)
         if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            tokens, rate, path = measure(args.model, env, value, log)
+            tokens, rate, path = measure(args.model, env, spec if args.concurrent else value, log)
         rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
+        if args.concurrent:
+            pair=json.loads((path/('0-'+spec.replace(':','-'))/'pair.json').read_text())
+            if pair['slots']!=int(value): raise ValueError('Unexpected slot count')
+            rows[-1]['aggregate_tps']=pair['aggregate_tps']
         if args.documents or args.expert_cache:
             rows[-1].update(document_metrics(path, value))
             if rows[-1]['prompt_tokens'] != rows[0]['prompt_tokens']:
@@ -176,12 +187,14 @@ def main():
             selected = (candidate if decision=='candidate' else control).removesuffix(':verify')
             print(f'{label}: {key}={selected} ./run.sh {args.model}')
         return
-    result = recommend([1/r['seconds'] if args.documents else r['decode_tok_s'] for r in rows])
+    metric='aggregate_tps' if args.concurrent else 'decode_tok_s'
+    result = recommend([1/r['seconds'] if args.documents else r[metric] for r in rows])
     if result == 'unstable':
         print('Unstable comparison; repeat with the machine idle.')
     else:
         selected=(candidate if result=='candidate' else control).removesuffix(':verify')
-        print(f"{key}={selected} ./run.sh {args.model}")
+        prefix=f'GLIMMER_SPEC={spec} ' if args.concurrent else ''
+        print(f"{prefix}{key}={selected} ./run.sh {args.model}")
 
 
 if __name__ == '__main__':
