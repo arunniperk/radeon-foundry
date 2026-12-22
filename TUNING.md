@@ -2,6 +2,21 @@
 
 Use one profile at a time. The reference setup shared 16 GB of VRAM with the desktop. All figures below are decode tokens/s unless indicated otherwise.
 
+## v0.2 follow-up trials
+
+Each row compares two runs per setting on the same 1,024-token generation task, in A/B/B/A order. The tuner requires a gain above 2% in both pairs and rejects runs with more than 5% drift within either setting. These are short screening trials on one machine. The Qwen4, Gemma, Glimmer and Compact comparisons overlapped host compilation.
+
+| Model | A / B | A → B | B → A | Decision |
+|---|---|---:|---:|---|
+| Qwen4 | DFlash2 width 8 / 6 | 170.3 → 170.8 | 173.8 → 168.8 | Keep 8; first pair below threshold |
+| Inkling | Greedy DSpark pmin 0.7 / 0.6 | 172.0 → 164.6 | 164.7 → 171.9 | Keep 0.7 |
+| Gemma | MTP 4 / 3 | 190.52 → 180.04 | 182.10 → 189.29 | Keep 4 |
+| Qwen3.8 | Standard / HIP adaptive kernel copy | 79.4 → 84.3 | 79.1 → 84.3 | Unstable; keep standard |
+| Compact | Scratch slots 64 / 32 | 69.0 → 68.7 | 68.7 → 69.5 | Keep 64 |
+| Glimmer | Chunk 512 / 1,024 | 108.51 → 108.11 | 107.99 → 107.91 | Keep 512 for generation |
+
+Glimmer's 1,024-token chunks reduced **long-document** response time by 12.9% in a separate recall test. See the README for the preset and Compact's pinned-memory tradeoffs.
+
 ### Qwen4 35B-A3B
 
 Caldera uses the STQ 3.000 bpw 16 GB pack with built-in drafting. DFlash2 adapts its window up to eight tokens. Automatic prefill reached about 5,550 prompt tokens/s, compared with 3,614 at a fixed 4,096 chunk, so automatic prefill stayed enabled. The 32K profile peaked near 15,880 MiB of board memory.
