@@ -3,10 +3,20 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tune import checked_rate, document_metrics, recommend
+from tune import checked_rate, document_metrics, recommend, wait_for_vram
 
 
 class TuneTests(unittest.TestCase):
+    def test_vram_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            gpu = Path(tmp)
+            used = gpu/'mem_info_vram_used'
+            used.write_text(str(1537*2**20))
+            with self.assertRaises(SystemExit):
+                wait_for_vram(gpu, timeout=0)
+            used.write_text(str(1536*2**20))
+            wait_for_vram(gpu, timeout=0)
+
     def test_document_recall(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)

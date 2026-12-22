@@ -49,6 +49,14 @@ def document_metrics(folder, value):
     return dict(prompt_tokens=tokens, seconds=seconds, peak_mib=trial['peak_mib'])
 
 
+def wait_for_vram(gpu, timeout=20):
+    deadline = time.monotonic() + timeout
+    while int((gpu/'mem_info_vram_used').read_text()) > 1536*2**20:
+        if time.monotonic() >= deadline:
+            raise SystemExit('GPU busy; stop other inference jobs before tuning')
+        time.sleep(0.25)
+
+
 def measure(model, env, value, log):
     def run(script, *args):
         result = subprocess.run([sys.executable, script, *args], env=env, text=True,
@@ -123,8 +131,7 @@ def main():
     print(folder, flush=True)
     rows = []
     for i, value in enumerate((control,candidate,candidate,control)):
-        if int((gpu/'mem_info_vram_used').read_text()) > 1536*2**20:
-            raise SystemExit('GPU busy; stop other inference jobs before tuning')
+        wait_for_vram(gpu, timeout=20 if i else 0)
         env = {**os.environ,key:value}
         if args.documents:
             env['GLIMMER_WINDOW'] = '1'
