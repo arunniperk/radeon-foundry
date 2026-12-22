@@ -157,7 +157,9 @@ def trial(spec, folder):
             uri='data:image/png;base64,'+base64.b64encode(icon.read_bytes()).decode()
             ask('vision',[dict(type='image_url',image_url=dict(url=uri)),dict(type='text',text='Which web browser does this icon represent? Answer only with its name.')],512,'Chrome')
         if os.getenv('GLIMMER_WINDOW')=='1':
-            ask('window','The shipment code is MAPLE-614.\n'+'No information is recorded on this line.\n'*(int(ctx)*118)+'Reply with only the shipment code.',512,'MAPLE-614')
+            # This line costs nine tokens on Qwen4 and eight on the other packs.
+            repeats=int(ctx)*(105 if profile=='qwen4' else 118)
+            ask('window','The shipment code is MAPLE-614.\n'+'No information is recorded on this line.\n'*repeats+'Reply with only the shipment code.',512,'MAPLE-614')
     finally:
         stop.set()
         monitor.join()

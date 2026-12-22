@@ -7,6 +7,11 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_native_tuner_rejects_exl3(self):
+        from tune import measure
+        with self.assertRaisesRegex(ValueError, 'COMPACT_ENGINE=ncx'):
+            measure('compact', {'COMPACT_ENGINE':'exl3'}, '64', None)
+
     def test_native_documents(self):
         samples = [dict(ok=True,wall_s=t,usage=dict(prompt_tokens=12340)) for t in (15,1,2,7)]
         self.assertEqual(native_metrics('qwen38',samples)['seconds'],9)

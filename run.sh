@@ -13,6 +13,15 @@ case $1 in
     inkling) exec python3 "$scripts/ie-bench.py" --serve "${INK_SPEC:-32:5:p0.7:t1:low}" ;;
     glimmer) exec python3 "$scripts/glimmer-bench.py" --serve "${GLIMMER_SPEC:-64:15:512:q6}" ;;
     compact)
+        case ${COMPACT_ENGINE:-ncx} in
+            ncx) ;;
+            exl3)
+                : "${RF_EXL_MOUNT:?Set RF_EXL_MOUNT to the mounted SSD containing the Compact EXL3 pack}"
+                [[ -x tools/glimmer/bin/python ]] || { echo 'The Glimmer EXL3 runtime is required' >&2; exit 1; }
+                export RF_EXL_PROFILE=compact RF_EXL_SWAP=${RF_EXL_SWAP:-1}
+                exec python3 "$scripts/glimmer-bench.py" --serve "${COMPACT_EXL_SPEC:-128:0:1024:stock}" ;;
+            *) echo 'COMPACT_ENGINE must be ncx or exl3' >&2; exit 2 ;;
+        esac
         export NCX_POOL_HEAT=0 STRATA_COMPACT_GREEDY=1 NCX_EARLY=${NCX_EARLY:-1} NCX_SCRATCH_MAX=${NCX_SCRATCH_MAX:-64} CONTEXT=8192
         exec python3 "$scripts/native.py" compact-dmtp ;;
     qwen38) exec python3 "$scripts/qwen38.py" 32 "${DEPTH:-3}" ;;

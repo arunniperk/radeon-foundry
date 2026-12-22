@@ -88,6 +88,8 @@ def compact_documents():
 
 
 def measure(model, env, value, log, documents=False):
+    if model == 'compact' and env.get('COMPACT_ENGINE','ncx') != 'ncx':
+        raise ValueError('Compact tuning and regression require COMPACT_ENGINE=ncx')
     def run(script, *args):
         result = subprocess.run([sys.executable, script, *args], env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=log)
