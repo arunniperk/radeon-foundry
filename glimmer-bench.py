@@ -19,6 +19,7 @@ directory = root/'logs'/f'{recipe_name}-{time.time_ns()}'
 directory.mkdir()
 print(directory, flush=True)
 gpu = primary()
+VRAM_LIMIT_MIB = 15850
 def vram(): return int((gpu/'mem_info_vram_used').read_text())//1048576
 url = 'http://127.0.0.1:8096/v1/'
 def api(path, data=None, timeout=300):
@@ -92,7 +93,7 @@ def trial(spec, folder):
     def sample():
         while not stop.wait(.15):
             samples.append(vram())
-            if samples[-1]>15850:
+            if samples[-1]>VRAM_LIMIT_MIB:
                 print(spec,'desktop VRAM reserve reached',flush=True)
                 proc.terminate()
                 return
@@ -167,6 +168,11 @@ def trial(spec, folder):
         try: proc.wait(timeout=20)
         except subprocess.TimeoutExpired:
             proc.kill();proc.wait()
+        # A server can finish an in-flight request while handling SIGTERM.
+        if max(samples)>VRAM_LIMIT_MIB:
+            (folder/'guard.json').write_text(json.dumps(dict(peak_mib=max(samples), limit_mib=VRAM_LIMIT_MIB)))
+    if (folder/'guard.json').exists():
+        raise RuntimeError(f'Desktop VRAM limit exceeded: {max(samples)} MiB')
 
 serve=sys.argv[1:2]==['--serve']
 args=sys.argv[2:] if serve else sys.argv[1:]
@@ -181,7 +187,7 @@ for i,spec in enumerate(args or ['64:15:512:q6']):
         failed.append(spec)
         (folder/'error.txt').write_text(str(exc))
         print(spec,exc,flush=True)
-        if vram()>15850: break
+        if (folder/'guard.json').exists() or vram()>VRAM_LIMIT_MIB: break
     if i+1<len(args):
         deadline=time.monotonic()+20
         while vram()>4096 and time.monotonic()<deadline: time.sleep(.25)
