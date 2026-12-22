@@ -56,7 +56,7 @@ chmod +x setup.sh run.sh
 
 ## 2. Choose a model and review downloads
 
-| Setup name | Engine | Approx. model storage including prepared copies | Local port |
+| Setup name | Engine | Approx. model storage | Local port |
 |---|---|---:|---:|
 | `qwen4` | Caldera | 27 GiB | 8081 |
 | `inkling` | rdna4-amd-infer | 25 GiB | 8097 |
