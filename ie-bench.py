@@ -41,7 +41,7 @@ def trial(spec):
     k = int(ctx)
     chunk = next((s[1:] for s in flags if re.fullmatch(r'c[0-9]+',s)), '1024')
     pmin = next((s[1:] for s in flags if s.startswith('p')), '0.6')
-    temp = float(next((s[1:] for s in flags if s.startswith('t')), '0'))
+    temp = float(next((s[1:] for s in flags if s.startswith('t') and s != 'trace'), '0'))
     effort = next((s for s in flags if s in ('low','minimal','none')),None)
     seed = next((int(s[1:]) for s in flags if re.fullmatch(r's[0-9]+',s)),42)
     model = 'models/Inkling-2-Mini-AD-IQ3_XXS.gguf' if 'original' in flags else 'build/ie-fast.gguf'
