@@ -1,0 +1,45 @@
+"""Run the six local benchmark profiles sequentially and retain per-model evidence."""
+import argparse
+import json
+import os
+import time
+
+from tune import PROFILES, ROOT, checked_rate, measure, primary, wait_for_vram
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('models', nargs='*', metavar='MODEL', help=', '.join(PROFILES))
+    parser.add_argument('--run', action='store_true', help='Load models and issue requests')
+    args = parser.parse_args()
+    models = args.models or list(PROFILES)
+    if len(set(models)) != len(models) or set(models) - PROFILES.keys():
+        parser.error('Choose each supported model at most once')
+    print('Sequential regression:', ', '.join(models), flush=True)
+    if not args.run:
+        return
+    os.chdir(ROOT)
+    gpu = primary()
+    folder = ROOT/'logs'/f'regression-{time.time_ns()}'
+    folder.mkdir(mode=0o700, parents=True)
+    print(folder, flush=True)
+    results = {}
+    failed = False
+    for model in models:
+        wait_for_vram(gpu, timeout=40)
+        key, value, _ = PROFILES[model]
+        env = {**os.environ, key:value, 'RF_EXL_PROFILE':'glimmer'}
+        try:
+            with (folder/f'{model}.log').open('x') as log:
+                tokens, rate, path = measure(model, env, value, log)
+            results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path))
+        except (OSError, RuntimeError, ValueError, KeyError, IndexError, StopIteration) as error:
+            failed = True
+            results[model] = dict(error=f'{type(error).__name__}: {error}')
+        print(model, results[model], flush=True)
+        (folder/'results.json').write_text(json.dumps(results, indent=2))
+    return int(failed)
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

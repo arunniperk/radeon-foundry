@@ -63,7 +63,31 @@ def wait_for_vram(gpu, timeout=20):
         time.sleep(0.25)
 
 
-def measure(model, env, value, log):
+def native_metrics(model, samples):
+    expected = 4 if model == 'qwen38' else 3
+    if len(samples) != expected or any(s['ok'] is not True or not 0 < s['wall_s'] < float('inf') for s in samples):
+        raise ValueError('Incomplete document trial')
+    lengths = [s['usage']['prompt_tokens'] for s in samples]
+    if min(lengths) < (12000 if model == 'qwen38' else 3800):
+        raise ValueError('Unexpectedly short document')
+    return dict(prompt_tokens=lengths, seconds=sum(s['wall_s'] for s in samples[2 if model=='qwen38' else 1:]),
+                cold_seconds=samples[0]['wall_s'])
+
+
+def compact_documents():
+    model = request('models')['data'][0]['id']
+    for n in (480,790,480):
+        code = f'MAPLE-{n}'
+        text = f'The shipment code is {code}.\n' + 'No information is recorded on this line.\n'*n + 'Reply with only the shipment code.'
+        start = time.monotonic()
+        reply = request('chat/completions', dict(model=model, temperature=0, seed=42, max_tokens=512,
+                                                messages=[dict(role='user',content=text)]))
+        choice = reply['choices'][0]
+        yield dict(ok=choice['finish_reason']=='stop' and (choice['message']['content'] or '').strip()==code,
+                   wall_s=time.monotonic()-start, usage=reply['usage'])
+
+
+def measure(model, env, value, log, documents=False):
     def run(script, *args):
         result = subprocess.run([sys.executable, script, *args], env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=log)
@@ -100,6 +124,10 @@ def measure(model, env, value, log):
             time.sleep(1)
         else:
             raise RuntimeError('Model failed to start; see '+log.name)
+        if documents:
+            samples = (list(compact_documents()) if model=='compact' else
+                       [json.loads(line) for line in run('prefix_bench.py','--half','6144')])
+            Path(log.name).with_suffix('.documents.json').write_text(json.dumps(samples,indent=2))
         path = Path(run('benchmark.py')[-1])
         row = json.loads(path.read_text())['results'][-1]
         return row['tokens'], row['decode_tok_s'], path
@@ -125,16 +153,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
+    parser.add_argument('--interval', choices=('2048','4096'), help='Qwen3.8 documents: checkpoint and prefill chunk size (default 4096)')
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument('--concurrent', action='store_true', help='Glimmer: score two simultaneous requests at 128K Q6')
-    workload.add_argument('--documents', action='store_true', help='Glimmer or Inkling: optimize long-context recall latency')
+    workload.add_argument('--documents', action='store_true', help='Glimmer, Inkling, Compact or Qwen3.8: optimize document response time')
     workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 120-slot decode with recall checks')
     workload.add_argument('--boosts', action='store_true', help='Gemma: compare the local MoE overlay with the isolated RDNA Boosts engine')
     workload.add_argument('--adaptive', action='store_true', help='Gemma: compare fixed floor versus adaptive depth in RDNA Boosts')
     args = parser.parse_args()
-    if args.documents and args.model not in ('glimmer','inkling'):
-        parser.error('--documents requires glimmer or inkling')
+    if args.interval and not (args.documents and args.model=='qwen38'):
+        parser.error('--interval requires qwen38 --documents')
+    native_docs = args.documents and args.model in ('compact','qwen38')
+    if args.documents and not native_docs and args.model not in ('glimmer','inkling'):
+        parser.error('--documents requires glimmer, inkling, compact or qwen38')
     key, control, candidate = PROFILES[args.model]
+    if native_docs:
+        if args.model == 'compact':
+            key,control,candidate='RF_MTP_POOL','0','1'
+        else:
+            key,control,candidate='QWEN38_CHUNK','auto',args.interval or '4096'
     if args.concurrent:
         if args.model!='glimmer': parser.error('--concurrent requires glimmer')
         key,control,candidate='RF_EXL_SLOTS','1','2'
@@ -163,18 +200,24 @@ def main():
     for i, value in enumerate((control,candidate,candidate,control)):
         wait_for_vram(gpu, timeout=20)
         env = {**os.environ,key:value}
+        if native_docs and args.model=='qwen38':
+            env.update(QWEN38_CHECKPOINT='' if value=='auto' else value, QWEN38_TAIL='0')
         if args.concurrent: env.update(RF_EXL_PAIR='1',GLIMMER_SPEC=spec)
         if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            tokens, rate, path = measure(args.model, env, spec if args.concurrent else value, log)
+            tokens, rate, path = measure(args.model, env, spec if args.concurrent else value, log, native_docs)
         rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
         if args.concurrent:
             pair=json.loads((path/('0-'+spec.replace(':','-'))/'pair.json').read_text())
             if pair['slots']!=int(value): raise ValueError('Unexpected slot count')
             rows[-1]['aggregate_tps']=pair['aggregate_tps']
         if args.documents or args.expert_cache:
-            rows[-1].update(document_metrics(path, value))
+            if native_docs:
+                samples=json.loads((folder/f'{i}.documents.json').read_text())
+                rows[-1].update(native_metrics(args.model, samples))
+            else:
+                rows[-1].update(document_metrics(path, value))
             if rows[-1]['prompt_tokens'] != rows[0]['prompt_tokens']:
                 raise ValueError('Long-document prompt lengths differ; no recommendation')
         print(rows[-1], flush=True)
@@ -194,6 +237,8 @@ def main():
     else:
         selected=(candidate if result=='candidate' else control).removesuffix(':verify')
         prefix=f'GLIMMER_SPEC={spec} ' if args.concurrent else ''
+        if native_docs and args.model=='qwen38':
+            prefix='QWEN38_TAIL=0 QWEN38_CHECKPOINT='+('' if selected=='auto' else selected)+' '
         print(f"{prefix}{key}={selected} ./run.sh {args.model}")
 
 
