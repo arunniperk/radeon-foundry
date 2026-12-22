@@ -113,7 +113,20 @@ For Compact, stage the main pack with about 36 GiB free. The DMTP-5 draft and to
 ```bash
 tools/native-python/bin/python offload.py /mnt/offload --stage --model compact
 NCX_OFFLOAD=/mnt/offload ./run.sh compact
+# Optional: release 2.48 GiB of pinned memory on the reference machine
+NCX_OFFLOAD=/mnt/offload NCX_PIN_GIB=28 ./run.sh compact
 ```
+
+Keep automatic sizing for speed. `NCX_PIN_GIB` limits the expert pool in pinned host memory, not total RAM usage. With a 64 GiB host and the dedicated Gen3 ×4 SSD, two runs per setting gave:
+
+| Pinned expert pool | Decode (tok/s, mean) | SSD reads during 1,024-token request (MiB, range) |
+|---|---:|---:|
+| Automatic (30.48 GiB here) | 67.0 | 13–17 |
+| 28 GiB | 66.3 | 240–621 |
+| 24 GiB | 57.7 | 518–1,003 |
+| 16 GiB | 52.1 | 846–1,351 |
+
+All 40 short checks passed. The two sweeps ran in opposite order with the same 8K DMTP-5 profile. Reads are device-wide counters; filesystem caching and other activity can affect them. These trials used a preverified copy. The launcher's checksum pass can change cache behavior. Unset `NCX_PIN_GIB` to restore automatic sizing.
 
 To compare drives, run `python3 storage_probe.py /path/to/local.basalt /path/to/copy.basalt` while idle. The read-only probe prints JSON lines with MiB/s and latency in microseconds. Direct mode requires Linux direct I/O support. Buffered and mapped tests reuse the same offsets and can hit RAM. Reader counts indicate concurrent threads; the probe includes software overhead. Use the inference benchmark to decide which drive to use.
 

@@ -16,6 +16,10 @@ config = dict(exe=str(root/'build/ncx/strata-nemochonk'), arch='nemochonk', back
               model_name='nemochonk-compact', tokenizer=str(root/'build/tekken'),
               args=['--model',str(pack)+'-Compact.strata','--ctx',str(int(os.getenv('CONTEXT','8192'))),'--vram-reserve-mib','1536'],
               log=str(root/'logs'/('engine-'+sys.argv[1]+'.log')),host='127.0.0.1',port=8081,open_browser=False)
+if budget := os.getenv('NCX_PIN_GIB'):
+    if budget not in ('16','24','28'):
+        sys.exit('NCX_PIN_GIB must be 16, 24 or 28; unset for automatic sizing')
+    config['user_args'] = ['--ram-gib', budget]
 if mount := os.getenv('NCX_OFFLOAD'):
     from offload import select
     config['args'][1] = str(select(Path(mount), model='compact', fallback=os.getenv('NCX_FALLBACK')=='1'))
