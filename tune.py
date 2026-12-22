@@ -122,14 +122,14 @@ def main():
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument('--documents', action='store_true', help='Glimmer or Inkling: optimize long-context recall latency')
-    workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 112-slot decode with recall checks')
+    workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 120-slot decode with recall checks')
     args = parser.parse_args()
     if args.documents and args.model not in ('glimmer','inkling'):
         parser.error('--documents requires glimmer or inkling')
     key, control, candidate = PROFILES[args.model]
     if args.expert_cache:
         if args.model != 'inkling': parser.error('--expert-cache requires inkling')
-        control,candidate='128:5:p0.7:verify','128:5:p0.7:slots112:verify'
+        control,candidate='128:5:p0.7:verify','128:5:p0.7:slots120:verify'
     if args.documents and args.model == 'inkling':
         control,candidate='96:5:rot:p0.7:verify','96:5:rot:p0.7:c512:verify'
     print(f'{args.model}: {key}={control} vs {candidate}; order A/B/B/A', flush=True)
