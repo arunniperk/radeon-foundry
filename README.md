@@ -1,12 +1,12 @@
-![Radeon Foundry v0.2 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
+![Radeon Foundry v0.1 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
 
-# Radeon Foundry v0.2
+# Radeon Foundry v0.1
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 Build and run six local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. Choose a model and the installer fetches the matching engine, weights and draft model, then prepares a tuned HIP server. All servers listen on localhost.
 
-The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.2 storage comparison](#v02-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
+The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.1 storage comparison](#v01-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
 
 ## Original vs. optimized performance
 
@@ -79,7 +79,7 @@ The installer checks permissions, installs local Python environments, downloads 
 
 If interrupted, rerun the same command. Downloads resume from `.part` files. A hash mismatch stops setup. Check the upstream source before moving a corrupt file aside. The downloader uses public HTTPS URLs. If access requires approval, follow the model publisher's terms and place the authorized file at the manifest destination; rerun setup to verify it. Keep credentials out of the checkout.
 
-### v0.2 benchmark: Qwen4 on Gen4 and Gen3 NVMe
+### v0.1 benchmark: Qwen4 on Gen4 and Gen3 NVMe
 
 The dedicated Gen3 drive delivered nearly the same sustained decode speed as the Gen4 system drive. The Gen4 drive started about three seconds faster. If space on the system drive is tight, the dedicated drive is a good option for this workload.
 

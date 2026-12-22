@@ -1,4 +1,4 @@
-# Radeon Foundry v0.2
+# Radeon Foundry v0.1
 
 - Compare two settings on any of the six HIP profiles with `tune.py`. Four trials alternate the starting order. The tool prints a launch command and leaves your defaults unchanged.
 - For Glimmer long documents, `GLIMMER_SPEC=64:15:1024:q6 ./run.sh glimmer` cut mean response time from 38.42 to 33.45 seconds on a 60,584-token synthetic recall test. Peak board memory increased by 580 MiB.
