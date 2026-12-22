@@ -18,7 +18,7 @@ def place(counts, sizes, budget, policy):
     return chosen
 
 
-def replay(lines,budget):
+def replay(lines,budget,profile=None):
     sizes=list(map(int,next(lines).split()))
     if not sizes or len(sizes)%512: raise ValueError('Invalid expert sizes')
     totals={name:Counter() for name in ('uniform','frequency','reuse_per_byte','recorded')}
@@ -42,6 +42,9 @@ def replay(lines,budget):
                 resident=(data[e//32]>>(e%32))&1 if name=='recorded' else i in placements[name]
                 total.update(accesses=1,misses=int(not resident),missing_bytes=0 if resident else sizes[i])
     if requests<2: raise ValueError('Need training and evaluation requests')
+    if profile:
+        with open(profile,'x') as out:
+            for i,size in enumerate(sizes): print(size,history[i],file=out)
     return dict(requests_scored=requests-1,static_budget_bytes=budget,policies=totals)
 
 
@@ -49,5 +52,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trace')
     parser.add_argument('--mib',type=int,required=True)
+    parser.add_argument('--export-histogram',help='Write size/count pairs for a future run; never overwrite')
     args=parser.parse_args()
-    with open(args.trace) as f: print(json.dumps(replay(f,args.mib*2**20),indent=2))
+    with open(args.trace) as f: print(json.dumps(replay(f,args.mib*2**20,args.export_histogram),indent=2))
