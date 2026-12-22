@@ -21,9 +21,9 @@ print(directory, flush=True)
 gpu = primary()
 def vram(): return int((gpu/'mem_info_vram_used').read_text())//1048576
 url = 'http://127.0.0.1:8096/v1/'
-def api(path, data=None):
+def api(path, data=None, timeout=300):
     req = urllib.request.Request(url+path, None if data is None else json.dumps(data).encode(), {'Content-Type':'application/json'})
-    with urllib.request.urlopen(req,timeout=300) as response: return json.load(response)
+    with urllib.request.urlopen(req,timeout=timeout) as response: return json.load(response)
 
 def trial(spec, folder):
     ctx, depth, *opts = spec.split(':')
@@ -116,7 +116,8 @@ def trial(spec, folder):
             start=time.monotonic()
             index=len(watts)
             effort='xhigh' if tuning=='xhigh' and name=='code' else 'low'
-            r=api('chat/completions',dict(model=model,messages=[dict(role='user',content=text)],max_tokens=limit,temperature=0,reasoning_effort=effort))
+            r=api('chat/completions',dict(model=model,messages=[dict(role='user',content=text)],max_tokens=limit,temperature=0,reasoning_effort=effort),
+                  timeout=1200 if name=='window' and profile!='glimmer' else 300)
             r['seconds']=time.monotonic()-start
             power=watts[index:]
             if power: r['board_w']=round(sum(power)/len(power),2)
