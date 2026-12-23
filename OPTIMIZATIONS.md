@@ -21,6 +21,7 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | Adaptive DMTP-5, lookup, early GPU launch, 64 scratch slots | ✓ | Default | `run.sh compact`; 67.2 → 69.2 tok/s in scratch comparison |
+| NCX expert rows and passes, GEMV rows, output head split, 48 scratch slots | ✓ | No | `rf-compact-speed-round.log`: 80/80 short checks and 16 complete 1,024-token runs. Two W2 passes averaged 67.85 vs 68.50 tok/s for four. With 48 vs 64 scratch slots, 68.75 vs 68.50 (+0.36%), below the 2% threshold. |
 | Speculation pricing, retry intervals, gate and margin changes | ✓ | No | Retry means 68.45–68.55 tok/s; retained stock policy |
 | Indexed LRU, reuse bonus, warm expert histogram | ✓ | No | Fewer initial misses did not translate into sustained gains |
 | GPU L2 prefetch modes and CPU expert arithmetic | ✓ | No | No stable win; CPU arithmetic measured in plain mode only |
@@ -90,8 +91,8 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.
 
 - [x] Qwen3.8 Flash Next 122B — retain 32K MTP-3, pmin 0.5, 1,536 MiB reserve. At a private 2,304 MiB reserve, MTP-3 vs MTP-4 averaged 78.70 vs 76.90 tok/s on adventure and 80.90 vs 81.05 on SQLite. All four runs passed five short checks, exact counting and 12,369-token recall; highest peak 15,481 MiB. The two long prompts measure throughput, not code correctness. Evidence: `rf-q38-speed-round.log`, `rf-q38-confirm.log`, `rf-q38-confirm-reserve.log`.
-- [ ] Mistral 5 Nano 95B — NCX HIP kernel sweep
-- [ ] Qwen4 35B-A3B STQ
+- [x] Mistral 5 Nano 95B — retain NCX DMTP-5, 64 scratch slots. At 64 vs 48 slots, adventure averaged 68.50 vs 68.35 and SQLite 69.10 vs 69.20 tok/s. Four runs passed short checks, exact counting and context recall. Peak 15,667 MiB. Evidence: `rf-compact-confirm.log`.
+- [ ] Qwen4 35B-A3B STQ — draft width, KV and expert swaps
 - [ ] Muse Glimmer 1.5 30B
 - [ ] Inkling 2 Mini
 - [ ] Gemma 4 26B-A4B
