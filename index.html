@@ -15,150 +15,222 @@
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" href="space.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="site.css?v=bolt" />
-    <script src="site.js?v=bolt" defer></script>
+    <link rel="stylesheet" href="site.css?v=guides1" />
+    <link rel="stylesheet" href="guides.css?v=1" />
+    <script src="site.js?v=guides1" defer></script>
+    <script src="guides.js?v=1" defer></script>
   </head>
   <body>
     <header>
       <div class="wrap nav">
         <a class="brand" href="#home"><img src="mark.svg" width="37" height="35" alt="" />Radeon Foundry</a>
-        <nav aria-label="Main">
-          <a href="#benchmarks">Benchmarks</a><a href="#setup">Quick start</a
-          ><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/TUNING.md">Tuning guide</a>
+        <nav aria-label="Main" id="navigation">
+          <a href="#home" class="mobile">Home</a><a href="#benchmarks">Benchmarks</a
+          ><a href="#models">Models</a><a href="#setup">Installation</a>
+          <button id="more" aria-expanded="false" aria-controls="library">Guides ⌄</button>
+          <div id="library">
+            <a href="#optimizations">Optimizations</a><a href="#hardware">Hardware</a
+            ><a href="#releases">Releases</a><a href="#troubleshooting">Troubleshooting</a>
+          </div>
         </nav>
-        <a class="github" href="https://github.com/arunniperk/radeon-foundry"
-          ><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-            <path
-              d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6V21c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.8 1.4 3.5 1.1.1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.7 8.5a4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.2a4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"
-            /></svg
-          >GitHub <span>↗</span></a
-        >
+        <div class="tools">
+          <button id="search" aria-label="Search site" title="Search (Ctrl or ⌘ + K)">
+            <svg viewBox="0 0 24 24">
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+          </button>
+          <button id="theme" aria-label="Light theme" aria-pressed="false" title="Change theme">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </svg>
+          </button>
+          <button
+            class="mobile"
+            id="menu"
+            aria-label="Navigation menu"
+            aria-expanded="false"
+            aria-controls="navigation"
+          >
+            <svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20" /></svg>
+          </button>
+          <a class="github" href="https://github.com/arunniperk/radeon-foundry"
+            ><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6V21c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.8 1.4 3.5 1.1.1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.3-5.5-6A4.7 4.7 0 0 1 5.7 8.5a4.4 4.4 0 0 1 .1-3.2s1-.3 3.3 1.2a11 11 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.2a4.7 4.7 0 0 1 1.3 3.3c0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.4c0 .3.2.7.8.6A12 12 0 0 0 12 .5Z"
+              /></svg
+            >GitHub <span>↗</span></a
+          >
+        </div>
       </div>
     </header>
+    <dialog id="finder" aria-label="Search Radeon Foundry">
+      <form method="dialog">
+        <input
+          type="search"
+          id="query"
+          autofocus
+          placeholder="Search profiles, guides and fixes"
+          aria-label="Search profiles, guides and fixes"
+        /><button>Close</button>
+      </form>
+      <div id="hits"></div>
+    </dialog>
     <main id="home">
-      <div class="stage">
-        <div class="wrap hero">
-          <div class="intro">
-            <a class="version" href="https://github.com/arunniperk/radeon-foundry/releases/tag/v0.2"
-              ><i></i>v0.2 released <span>View changes ↗</span></a
-            >
-            <h1>Local AI on<br /><em>AMD Radeon.</em></h1>
-            <p>
-              Choose from seven models tested on one 16 GB RX&nbsp;9070&nbsp;XT. Install a profile and tune
-              inference for your Linux desktop.
-            </p>
-            <div class="actions">
-              <a class="primary" href="#setup">Get started <span>→</span></a
-              ><a class="outline" href="#benchmarks"
-                ><svg
-                  width="19"
-                  height="19"
-                  viewBox="0 0 20 20"
-                  stroke="currentColor"
-                  stroke-width="2.5"
-                  aria-hidden="true"
+      <div id="landing">
+        <div class="stage">
+          <div class="wrap hero">
+            <div class="intro">
+              <a class="version" href="#releases"><i></i>v0.2 released <span>View changes ↗</span></a>
+              <h1>Local AI on<br /><em>AMD Radeon.</em></h1>
+              <p>
+                Choose from seven models tested on one 16 GB RX&nbsp;9070&nbsp;XT. Install a profile and tune
+                inference for your Linux desktop.
+              </p>
+              <div class="actions">
+                <a class="primary" href="#setup">Get started <span>→</span></a
+                ><a class="outline" href="#benchmarks"
+                  ><svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 20 20"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 17V9m7 8V3m7 14V6" /></svg
+                  >Benchmarks</a
                 >
-                  <path d="M3 17V9m7 8V3m7 14V6" /></svg
-                >Benchmarks</a
+              </div>
+              <a class="highlight" href="#models/gemma"
+                >Gemma 4 reached 211.01 tok/s in an 8K tuned trial ↗</a
               >
             </div>
+            <figure>
+              <img
+                src="card.svg"
+                width="820"
+                height="580"
+                alt="Illustration of a triple-fan Radeon graphics card with an orange light strip"
+                fetchpriority="high"
+              />
+              <figcaption>RX 9070 XT <span>gfx1201</span></figcaption>
+            </figure>
           </div>
-          <figure>
-            <img
-              src="card.svg"
-              width="820"
-              height="580"
-              alt="Illustration of a triple-fan Radeon graphics card with an orange light strip"
-              fetchpriority="high"
-            />
-            <figcaption>RX 9070 XT <span>gfx1201</span></figcaption>
-          </figure>
-        </div>
-        <div class="wrap specs" aria-label="Reference system">
-          <div>
-            <svg viewBox="0 0 32 32">
-              <rect x="2" y="7" width="28" height="17" rx="2" />
-              <circle cx="10" cy="15.5" r="5" />
-              <circle cx="22" cy="15.5" r="5" />
-              <path d="M6 27h12" /></svg
-            ><span>Graphics<b>16 GB VRAM</b></span>
-          </div>
-          <div>
-            <svg viewBox="0 0 32 32">
-              <rect x="6" y="6" width="20" height="20" rx="4" />
-              <path
-                d="M12 12h8v8h-8zM11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"
-              /></svg
-            ><span>Processor<b>Ryzen 7 5800X</b></span>
-          </div>
-          <div>
-            <svg viewBox="0 0 32 32">
-              <path
-                d="M2 8h28v15H2zM6 13h4v5H6zm8 0h4v5h-4zm8 0h4v5h-4zM6 23v3m5-3v3m5-3v3m5-3v3m5-3v3"
-              /></svg
-            ><span>System memory<b>64 GB RAM</b></span>
-          </div>
-          <div>
-            <svg viewBox="0 0 32 32"><path d="m16 3 14 7-14 7L2 10zm-14 13 14 7 14-7M2 22l14 7 14-7" /></svg
-            ><span>Linux stack<b>ROCm + HIP</b></span>
-          </div>
-        </div>
-      </div>
-      <section id="benchmarks" class="wrap">
-        <div class="title">
-          <h2>Model benchmarks</h2>
-          <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/OPTIMIZATIONS.md"
-            >Test methodology ↗</a
-          >
-        </div>
-        <p>Decode speed on the same coding prompt, capped at 1,024 tokens. Higher is faster.</p>
-        <div class="panel">
-          <div class="chart-head">
-            <div class="tabs" role="group" aria-label="Comparison">
-              <button aria-pressed="true">Default vs Tuned</button>
-              <button aria-pressed="false">Default vs v0.2 Final</button>
-              <button aria-pressed="false">v0.1 vs v0.2 Tuned</button>
-              <button aria-pressed="false">v0.1 vs v0.2 Final</button>
+          <div class="wrap specs" aria-label="Reference system">
+            <div>
+              <svg viewBox="0 0 32 32">
+                <rect x="2" y="7" width="28" height="17" rx="2" />
+                <circle cx="10" cy="15.5" r="5" />
+                <circle cx="22" cy="15.5" r="5" />
+                <path d="M6 27h12" /></svg
+              ><span>Graphics<b>16 GB VRAM</b></span>
             </div>
-            <div class="legend"><span>Default</span><span>Tuned</span></div>
+            <div>
+              <svg viewBox="0 0 32 32">
+                <rect x="6" y="6" width="20" height="20" rx="4" />
+                <path
+                  d="M12 12h8v8h-8zM11 2v4m5-4v4m5-4v4M11 26v4m5-4v4m5-4v4M2 11h4m-4 5h4m-4 5h4m20-10h4m-4 5h4m-4 5h4"
+                /></svg
+              ><span>Processor<b>Ryzen 7 5800X</b></span>
+            </div>
+            <div>
+              <svg viewBox="0 0 32 32">
+                <path
+                  d="M2 8h28v15H2zM6 13h4v5H6zm8 0h4v5h-4zm8 0h4v5h-4zM6 23v3m5-3v3m5-3v3m5-3v3m5-3v3"
+                /></svg
+              ><span>System memory<b>64 GB RAM</b></span>
+            </div>
+            <div>
+              <svg viewBox="0 0 32 32"><path d="m16 3 14 7-14 7L2 10zm-14 13 14 7 14-7M2 22l14 7 14-7" /></svg
+              ><span>Linux stack<b>ROCm + HIP</b></span>
+            </div>
           </div>
-          <div class="labels"><span>Model</span><span>Decode speed</span><span>Tokens/s</span></div>
-          <div id="rows">
-            <a
-              href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#decode-tokens-per-second-original-through-v02"
-              >See the seven-model benchmark table on GitHub</a
+        </div>
+        <section id="benchmarks" class="wrap">
+          <div class="title">
+            <h2>Model benchmarks</h2>
+            <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/OPTIMIZATIONS.md"
+              >Test methodology ↗</a
             >
           </div>
-          <p id="note" aria-live="polite"></p>
-        </div>
-        <p class="small">
-          Select any model for its engine and tuning details. Decode excludes prompt processing and can
-          include reasoning. Generated text varies; these rates measure speed, not answer quality.
-        </p>
-      </section>
-      <section id="setup" class="wrap">
-        <div>
-          <h2>Start with one model</h2>
           <p>
-            Use Linux x86-64 with a working AMDGPU driver, KFD access and Python 3.12. Check available disk
-            space before downloading weights.
+            Final v0.2 performance uses the tuned profile for each model. Same coding prompt, capped at 1,024
+            tokens.
           </p>
-          <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#1-prepare-linux"
-            >Linux prerequisites ↗</a
-          >
-          <label for="model">Model profile</label
-          ><select id="model"></select>
-          <p id="size" aria-live="polite"></p>
-        </div>
-        <div class="shell panel">
-          <div class="terminal">
-            <span>›_ &nbsp; Bash</span><button id="copy" aria-live="polite">Copy commands</button>
+          <div class="filters">
+            <input
+              id="filter"
+              type="search"
+              placeholder="Filter by model or engine"
+              aria-label="Filter by model or engine"
+            /><select id="sort" aria-label="Sort results">
+              <option value="index">Profile order</option>
+              <option value="rate">Fastest first</option>
+              <option value="gain">Largest gain</option>
+              <option value="memory">Lowest board peak</option>
+              <option value="power">Lowest board power</option>
+            </select>
           </div>
-          <pre><code id="commands">git clone --branch v0.2 https://github.com/arunniperk/radeon-foundry.git
+          <div class="panel">
+            <div class="chart-head">
+              <div class="tabs" role="group" aria-label="Comparison">
+                <button aria-pressed="true">Default vs v0.2</button>
+                <button aria-pressed="false">v0.1 vs v0.2</button>
+              </div>
+              <div class="legend"><span>Default</span><span>Tuned</span></div>
+            </div>
+            <div class="labels">
+              <span>Model</span><span>Decode speed</span><span>Tokens/s · Change</span>
+            </div>
+            <p id="empty" hidden>No matching profiles. Clear the filter to see all seven.</p>
+            <div id="rows">
+              <a
+                href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#decode-tokens-per-second-original-through-v02"
+                >See the seven-model benchmark table on GitHub</a
+              >
+            </div>
+            <p id="note" aria-live="polite"></p>
+          </div>
+          <p class="small">
+            Select any model for its engine and tuning details. Decode excludes prompt processing and can
+            include reasoning. Percentage change uses the first number as baseline. Board peaks and mean power
+            refer only to the separate desktop checks, including startup and cleanup.
+            <a href="#hardware">Reference hardware →</a>
+          </p>
+        </section>
+        <section id="setup" class="wrap">
+          <div>
+            <h2>Installation</h2>
+            <p>
+              Use Linux x86-64 with a working AMDGPU driver, KFD access and Python 3.12. Check available disk
+              space before downloading weights.
+            </p>
+            <a href="#troubleshooting">Installation problems? →</a>
+            <label for="model">Model profile</label
+            ><select id="model"></select>
+            <p id="size" aria-live="polite"></p>
+          </div>
+          <div class="shell panel">
+            <div id="steps" role="group" aria-label="Installation steps"></div>
+            <div class="terminal">
+              <span>›_ &nbsp; Bash</span><button id="copy" aria-live="polite">Copy commands</button>
+            </div>
+            <pre><code id="commands">git clone --branch v0.2 https://github.com/arunniperk/radeon-foundry.git
 cd radeon-foundry</code></pre>
-          <p id="hint"></p>
-        </div>
-      </section>
+            <p id="hint"></p>
+            <div class="step-controls">
+              <button id="back">← Back</button><button id="next">Next →</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="guide" class="wrap" hidden></section>
+      <div class="wrap links">
+        <a href="#models">Models</a><a href="#optimizations">Optimizations</a><a href="#hardware">Hardware</a
+        ><a href="#releases">Releases</a><a href="#troubleshooting">Troubleshooting</a>
+      </div>
       <div class="wrap links">
         <a href="https://github.com/arunniperk/radeon-foundry/releases/tag/v0.2"
           >Release ZIP &amp; checksum ↗</a
