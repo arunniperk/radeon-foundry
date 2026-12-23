@@ -162,6 +162,7 @@ def main():
     workload.add_argument('--expert-cache', action='store_true', help='Inkling 128K: compare automatic and 120-slot decode with recall checks')
     workload.add_argument('--boosts', action='store_true', help='Gemma: compare the local MoE overlay with the isolated RDNA Boosts engine')
     workload.add_argument('--adaptive', action='store_true', help='Gemma: compare fixed floor versus adaptive depth in RDNA Boosts')
+    workload.add_argument('--boosts-adaptive', action='store_true', help='Gemma: compare the default MoE overlay directly with adaptive RDNA Boosts')
     args = parser.parse_args()
     if args.interval and not (args.documents and args.model=='qwen38'):
         parser.error('--interval requires qwen38 --documents')
@@ -179,10 +180,11 @@ def main():
         key,control,candidate='RF_EXL_SLOTS','1','2'
         spec='128:15:1024:q6'
         print(f'GLIMMER_SPEC={spec}; score: aggregate wall tok/s across two requests')
-    if args.boosts or args.adaptive:
+    if args.boosts or args.adaptive or args.boosts_adaptive:
         if args.model!='gemma': parser.error('RDNA Boosts trials require gemma')
         key='GEMMA_ENGINE'
-        control,candidate=('boosts','boosts-adaptive') if args.adaptive else ('default','boosts')
+        control='boosts' if args.adaptive else 'default'
+        candidate='boosts' if args.boosts else 'boosts-adaptive'
     if args.expert_cache:
         if args.model != 'inkling': parser.error('--expert-cache requires inkling')
         control,candidate='128:5:p0.7:verify','128:5:p0.7:slots120:verify'

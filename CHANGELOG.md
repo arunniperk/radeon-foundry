@@ -2,6 +2,13 @@
 
 ## v0.2 — Unreleased
 
+### Follow-up speed tests
+
+- **Inkling:** `python3 tune.py inkling --run` now compares greedy DSpark depths 5 and 6 at the same 0.7 threshold. Depth 6 gained 4.0% and 10.0% on two 1,024-token reasoning workloads. Keep depth 5 for the default sampled server; the sampled comparison did not reproduce both gains.
+- **Gemma:** the optional RDNA Boosts adaptive profile with a four-token draft ceiling averaged 211.01 vs 193.56 tok/s (+9.0%) in a repeat comparison. A six-token ceiling averaged 210.98. These runs used the adventure prompt and 8K F16 KV. The earlier comparison below is a separate session.
+- **Gemma extended confirmation:** adventure improved from 192.60 to 207.33 tok/s and SQLite from 193.24 to 215.55. Peak board memory rose by 153 MiB. After `bash build-llama boosts`, use `python3 tune.py gemma --boosts-adaptive --run` to compare the two engines on the standard adventure benchmark.
+- **Qwen3.8, Mistral, Qwen4 and Glimmer:** retained existing generation settings. See the [optimization checklist](OPTIMIZATIONS.md) for paired results, memory limits and trade-offs.
+
 ### Generation speed compared with v0.1
 
 RX 9070 XT 16 GB, Ryzen 7 5800X, 64 GB RAM, Linux. Rates are engine decode tokens/s for 1,024 generated tokens including reasoning. The published and development columns come from different benchmark sessions. Use the paired tests below to judge individual optimizations.
