@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radeon Foundry — Local LLMs on a 16 GB RX 9070 XT</title>
+<meta name="description" content="Compare seven Linux inference profiles on a single Radeon RX 9070 XT. Explore desktop benchmarks, HIP tuning and installation steps.">
+<meta property="og:image" content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png">
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1180px,90%);font:17px/1.5 'Segoe UI',system-ui,sans-serif;color:#142036;background:#f4f7ff}a{color:#213db2;text-underline-offset:4px}a:hover{color:#ac350d}a:focus-visible,input:focus-visible+label{outline:3px solid #ac350d;outline-offset:3px}header,footer{display:flex;align-items:center;gap:1.3em;flex-wrap:wrap;padding:1.5em 0}header strong{margin-right:auto;letter-spacing:-.04em;font-size:1.2em}strong:before{content:'';display:inline-block;width:1em;height:.8em;transform:skew(-23deg);background:repeating-linear-gradient(90deg,#213db2 0 22%,transparent 22% 34%);margin-right:.55em}
+main{display:grid;grid-template-columns:4fr 6fr;gap:6%;align-items:center;padding:5vw 0}h1,h2{line-height:1.03;letter-spacing:-.055em;margin:0}h1{font-size:clamp(2.7rem,5vw,4.6rem)}h2{font-size:1.8rem}p{max-width:62ch}section{padding:2em;background:white;border-radius:22px;box-shadow:0 20px 70px #213db210}fieldset{margin:1em 0;padding:0;border:0;min-width:0;font-size:.92rem}legend{padding:0;margin-bottom:.6em}input{position:absolute;opacity:0;width:1px}label,.cta{display:inline-block;padding:.55em 1em;border-radius:2em;cursor:pointer;background:#e6edff;color:#213db2;font-weight:600}input:checked+label,.cta{background:#213db2;color:white}.cta{text-decoration:none;margin:.6em 0}.cta:hover{background:#142036;color:white}
+dl{font-variant-numeric:tabular-nums}dt{font-weight:550}dd{margin:0 0 .65em;display:flex;gap:.7em;align-items:center}dd:before{content:'';height:.75em;background:repeating-linear-gradient(115deg,#213db2 0 7px,#3955cc 7px 10px);width:calc(var(--desktop) * .4%);border-radius:2px}dd span{display:none}#t:checked~dl dd:before{width:calc(var(--tuned) * .4%);background:repeating-linear-gradient(115deg,#ac350d 0 7px,#d94b1a 7px 10px)}#t:checked~dl span{display:inline}#t:checked~dl b,#t:checked~.desktop,#d:checked~.tuned{display:none}fieldset p{min-height:4.5em;color:#465571}article{background:#142036;color:white;padding:clamp(1.4em,4vw,4em);border-radius:22px}article a{color:#bed4ff}article a:hover{color:white}code{overflow-wrap:anywhere}footer{font-size:.88em}footer a{margin-left:auto}@media(max-width:860px){main{display:block}section{margin:2em 0 0;padding:1.2em}header{font-size:.85em;gap:.8em}dd:before{max-width:70%}dd{display:grid;grid-template-columns:1fr auto}dd:before{max-width:none}header strong{width:100%}footer a{margin:0}}
+</style>
+<header><strong>Radeon Foundry</strong><a href="#setup">Linux setup</a><a href="https://github.com/arunniperk/radeon-foundry">GitHub</a></header>
+<main><div><h1>Seven local LLMs. One 16 GB Radeon.</h1>
+<p>Run one model at a time on Linux with ROCm and HIP. Compare how fast each profile generated tokens while the same RX 9070 XT powered the desktop.</p>
+<p>The test machine paired a Ryzen 7 5800X with 64 GB of RAM. Expert offloading let it run Qwen3.8 Flash Next 122B.</p>
+<a class="cta" href="https://github.com/arunniperk/radeon-foundry/releases/tag/v0.2">Download v0.2</a></div>
+<section><h2>Decode speed</h2><fieldset><legend>Tokens per second · 1,024-token coding test</legend>
+<input type="radio" name="mode" id="d" checked><label for="d">Desktop runs</label>
+<input type="radio" name="mode" id="t"><label for="t">Tuned trials</label>
+<dl>
+<dt>Inkling 2 Mini</dt><dd style="--desktop:164.80;--tuned:174.95"><b>164.80</b><span>174.95</span></dd>
+<dt>Qwen4 35B-A3B</dt><dd style="--desktop:148.90;--tuned:178.10"><b>148.90</b><span>178.10</span></dd>
+<dt>Gemma 4 26B-A4B</dt><dd style="--desktop:110.35;--tuned:211.01"><b>110.35</b><span>211.01</span></dd>
+<dt>Muse Glimmer 1.5 30B</dt><dd style="--desktop:97;--tuned:101.52"><b>97.00</b><span>101.52</span></dd>
+<dt>Qwen3.8 Flash Next 122B</dt><dd style="--desktop:73.8;--tuned:82.75"><b>73.80</b><span>82.75</span></dd>
+<dt>Nemotron 3.5 Bolt REAP50</dt><dd style="--desktop:62.27;--tuned:95.22"><b>62.27</b><span>95.22</span></dd>
+<dt>Mistral 5 Nano 95B Compact</dt><dd style="--desktop:62.10;--tuned:69.3"><b>62.10</b><span>69.30</span></dd>
+</dl>
+<p class="desktop">Final regression runs. Gemma reserved more VRAM and Bolt ran more experts on the CPU to keep memory available for the desktop.</p>
+<p class="tuned">Selected experiments with different settings and memory use. The prompt was the same, but generated text varied. Rates exclude prompt processing.</p>
+</fieldset><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#decode-tokens-per-second-original-through-v02">Compare settings and earlier releases</a></section></main>
+<article id="setup"><h2>Try one profile on Linux</h2><p>Check the <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#1-prepare-linux">hardware, permissions and disk requirements</a>. Extract the release ZIP and preview the Qwen4 downloads from the project directory:</p>
+<code>./setup.sh qwen4 --plan</code>
+<p>Review the <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/SOURCES.md">sources and terms</a>. Run <code>./setup.sh qwen4</code> as a regular user, then start the local server with <code>./run.sh qwen4</code>. The installer supports six profiles. <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/BOLT.md">Bolt requires your own files.</a></p></article>
+<footer>Independent project. Unaffiliated with AMD and upstream developers. <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/LICENSE">MITNC-1.0 license</a></footer></html>
