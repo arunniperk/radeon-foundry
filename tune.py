@@ -196,6 +196,7 @@ def main():
     workload.add_argument('--adaptive', action='store_true', help='Gemma: compare fixed floor versus adaptive depth in RDNA Boosts')
     workload.add_argument('--boosts-adaptive', action='store_true', help='Gemma: compare the default MoE overlay directly with adaptive RDNA Boosts')
     workload.add_argument('--cache-interval', action='store_true', help='Qwen4: update expert placement every one or two decode windows')
+    workload.add_argument('--learned-profile', action='store_true', help='Qwen4: compare an existing local ranking against normal placement')
     args = parser.parse_args()
     if args.interval and not (args.documents and args.model=='qwen38'):
         parser.error('--interval requires qwen38 --documents')
@@ -203,6 +204,17 @@ def main():
     if args.documents and not native_docs and args.model not in ('glimmer','inkling'):
         parser.error('--documents requires glimmer, inkling, compact or qwen38')
     key, control, candidate = PROFILES[args.model]
+    if args.learned_profile:
+        if args.model != 'qwen4': parser.error('--learned-profile requires qwen4')
+        key,control,candidate='STQ_PROFILE','off','use'
+        profile=ROOT/'build/caldera/home/qwen4-stq-experts.bin'
+        if args.run and (profile.is_symlink() or not profile.is_file() or not profile.stat().st_size):
+            parser.error('First learn a ranking with STQ_PROFILE=learn ./run.sh qwen4')
+    if args.model=='qwen4' and (args.learned_profile or args.cache_interval):
+        reserve=os.getenv('STQ_RESERVE') or '1536'
+        if not reserve.isdecimal() or int(reserve)<1536:
+            parser.error('Use at least 1536 MiB of reserve for expert placement tests')
+        print(f'STQ_RESERVE={reserve} for both settings')
     if args.cache_interval:
         if args.model != 'qwen4': parser.error('--cache-interval requires qwen4')
         key,control,candidate='STQ_EVERY','1','2'
@@ -240,6 +252,9 @@ def main():
     for i, value in enumerate((control,candidate,candidate,control)):
         wait_for_vram(gpu, timeout=20)
         env = {**os.environ,key:value}
+        if args.learned_profile or args.cache_interval:
+            env['STQ_RESERVE']=reserve
+            env.pop('STQ_EVERY' if args.learned_profile else 'STQ_PROFILE',None)
         if native_docs and args.model=='qwen38':
             env.update(QWEN38_CHECKPOINT='' if value=='auto' else value, QWEN38_TAIL='0')
         if args.concurrent: env.update(RF_EXL_PAIR='1',GLIMMER_SPEC=spec)

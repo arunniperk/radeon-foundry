@@ -30,6 +30,20 @@ case $1 in
         export HOME="$PWD/build/caldera/home"
         mkdir -p "$HOME"
         stq_opts=()
+        profile="$HOME/qwen4-stq-experts.bin"
+        case ${STQ_PROFILE:-off} in
+            off) ;;
+            learn|use)
+                if [[ -z ${STQ_RESERVE:-} ]]; then STQ_RESERVE=1536; fi
+                if [[ $STQ_PROFILE == learn ]]; then
+                    [[ ! -e $profile && ! -L $profile ]] || { echo "Move the existing profile before learning: $profile" >&2; exit 2; }
+                    stq_opts+=(--expert-profile-save "$profile")
+                else
+                    [[ -f $profile && ! -L $profile && -s $profile ]] || { echo 'Learn a profile first with STQ_PROFILE=learn' >&2; exit 2; }
+                    stq_opts+=(--expert-profile "$profile")
+                fi ;;
+            *) echo 'STQ_PROFILE must be off, learn or use' >&2; exit 2 ;;
+        esac
         model="$PWD/models/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"
         if [[ -n ${STQ_OFFLOAD:-} ]]; then
             fallback=()
