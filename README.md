@@ -4,6 +4,8 @@
 
 [Website](https://arunniperk.github.io/radeon-foundry/) · [Benchmarks](https://arunniperk.github.io/radeon-foundry/#benchmarks) · [Reddit: u/radeonfoundry](https://www.reddit.com/user/radeonfoundry/)
 
+[Community leaderboard](LEADERBOARD.md) · [Submit a result](CONTRIBUTING.md) · [Discussions](https://github.com/arunniperk/radeon-foundry/discussions) · [How 122B runs on a 16 GB GPU](https://github.com/arunniperk/radeon-foundry/discussions/1)
+
 [![Tested GPU: AMD Radeon RX 9070 XT](https://img.shields.io/badge/AMD_Radeon-RX_9070_XT-c33320)](#decode-tokens-per-second-original-through-v02)
 [![Linux ROCm HIP](https://img.shields.io/badge/Linux-ROCm_%2F_HIP-353941)](#1-prepare-linux)
 [![RDNA 4 gfx1201](https://img.shields.io/badge/RDNA_4-gfx1201-353941)](OPTIMIZATIONS.md)
