@@ -21,11 +21,15 @@ Status: learned rankings verified on held-out prompts, available by opt-in. Inte
 
 ## 2. Qwen3.8 Flash Next 122B — Strata IQ2_XS
 
+Status: middle-window analysis isolated mapped reads (42.07% of summed kernel time). Tested admission, adaptation warmup, pinning, worker balance, PCIe split and staging controls. None qualified for a default change. See the evidence checklist for the individual comparisons.
+
 - [x] Initial trace `1798022695587763975`: five mapped-row copy geometries sum to 60.54% of kernel time from first `native_gu_fused_kernel`. Includes non-steady work. Isolate decode before drawing bandwidth conclusions.
 - [ ] Test mid-coverage admission, adaptive warm interval, pinned hot fraction, PCIe share and CPU worker balance. Compare batched rows, event-driven staging and double buffering. Measure CPU waits and hit rate. Avoid expert skipping.
 - [ ] Profile IQ sign unpack, IQ4_XS multi-column projections, recurrent operations and MTP verification; check checkpoint reuse after changed facts. Caldera's hc8 and agent-scope fixes concern its own 122B path; its UD-IQ1_S result is a different quantization.
 
 ## 3. Mistral 5 Nano — Compact NCX
+
+Status: a private Linux reader passed byte comparisons against synchronous reads from both Compact packs. Engine measurements are separate from these reader checks. Keep the synchronous path as the reference.
 
 - [ ] Study [HermesVC's feature branch](https://github.com/HermesVC/Strata-nemochonk-r9700/tree/3a828708b182872ed21827667fa0b90592640362) independently of its main branch. Test mapped small transfers, event submits, staged windows, exclusive elastic cache, gfx12 WMMA indexer, row top-k, dense FP8 fidelity, prompt rendering parity and cheaper draft scoring with full verification. Its Windows 32 GB official safetensors engine differs from Linux NCX Compact. Check prompt-pool restore on interruption and reset.
 - [ ] Combine Hipfire's cold-slot borrowing and separate prefill/decode rankings with the existing MTP pool. Measure restoration cost, second-token stalls and held-out reuse. Compare [Magnitude](https://github.com/magnitudedev/magnitude) deadline-aware prefetch and [llama-smie](https://github.com/MontyMcK/llama-smie) CPU misses concurrent with GPU hits. Preserve speculative correctness.

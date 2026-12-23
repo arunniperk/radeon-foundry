@@ -115,6 +115,10 @@ See [the next optimization pass](PLAN.md) for source-specific experiments and ad
 
 ## Sequential speed review
 
+Qwen3.8 cache pinning (`rf-q38-pin.log`, 32K MTP-3, 2,304 MiB reserve): both `STRATA_CACHE_PIN_FRAC=0.25` launches confirmed 1,623 of 6,495 profile experts protected from eviction. Compared with zero pinning, mean reported hits across the four long requests per setting fell from 83.60% to 82.48%. Adventure dropped from 79.90 to 76.15 tok/s, SQLite from 82.25 to 80.35, and short wall throughput from 38.46 to 37.40. All 28 checked responses matched, capped coding outputs varied, peak 14,839 MiB. Leave pinning unforced.
+
+Qwen3.8 `STRATA_HIP_MMVQ_IL` 0 → 1 at the same settings (`rf-q38-il.log`): adventure 78.30 → 75.30, SQLite 83.05 → 81.65, short wall 35.07 → 38.15 tok/s. All 28 checked answers matched; four distinct generations for each coding prompt. Peak 14,840 MiB. Do not force this flag. Different cache hit rates and outputs prevent attributing the difference solely to the kernel.
+
 Qwen3.8 staging (`rf-q38-staging.log`, 32K MTP-3, 2,304 MiB reserve): 12 launches, 84 checked answers matched within comparisons. The capped coding outputs varied. Peak 14,838 MiB. These are requested settings; the engine did not confirm dispatch for every switch. No change cleared 2% on both prompts. Keep the existing settings.
 
 | Requested setting | Adventure tok/s | SQLite tok/s |
@@ -163,6 +167,8 @@ Qwen3.8 trace `1798022695587763975`: `trace_report.py TRACE --first 40000 --stop
 Inkling (`rf-ink-speed-round.log`, `rf-ink-speed-confirm.log`): 32K, 1,024 generated tokens, seed 42. Greedy depth 5 → 6: adventure 168.20 → 174.95, SQLite 156.60 → 172.30 tok/s. Both greedy requests spent the token budget on reasoning. Sampled low-effort depth 5 → 6: 172.35 → 148.60 and 163.60 → 162.90 tok/s. Text differed by depth. All 56 confirmation checks passed, including eight 30,120-token recall requests. Peak 15,028 MiB.
 
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.
+
+Compact Linux storage experiment (`rf-ring-test.cpp`, private): a bounded io_uring reader issued 31 one-MiB reads at depths 1, 2, 4, 8 and 16 per drive. Every byte matched `pread` on both the system Gen4 and dedicated Gen3 pack. A 17th simultaneous request was rejected. A final two-read batch correctly flagged a deliberate short read five bytes from EOF and accepted its valid neighbor. The engine prototype drains submissions before reusing the staging slots and retries short completions synchronously. Setup failure falls back to the ordinary loader; fatal submission or completion-queue failures terminate the experimental process. These buffered checks include page-cache hits and do not measure physical SSD speed.
 
 - [x] Qwen3.8 Flash Next 122B — retain 32K MTP-3, pmin 0.5, 1,536 MiB reserve. At a private 2,304 MiB reserve, MTP-3 vs MTP-4 averaged 78.70 vs 76.90 tok/s on adventure and 80.90 vs 81.05 on SQLite. All four runs passed five short checks, exact counting and 12,369-token recall; highest peak 15,481 MiB. The two long prompts measure throughput, not code correctness. Evidence: `rf-q38-speed-round.log`, `rf-q38-confirm.log`, `rf-q38-confirm-reserve.log`.
 - [x] Mistral 5 Nano 95B — retain NCX DMTP-5, 64 scratch slots. At 64 vs 48 slots, adventure averaged 68.50 vs 68.35 and SQLite 69.10 vs 69.20 tok/s. Four runs passed short checks, exact counting and context recall. Peak 15,667 MiB. Evidence: `rf-compact-confirm.log`.
