@@ -170,6 +170,18 @@ Compact trace `1798027036531660206` (56 prompt, 192 generated, 191 reasoning): d
 
 Compact desktop headroom: one draft top-k 6 trial peaked at 15,973 MiB. A separate prefill cancellation test also crossed the board limit before cancellation. Both used a 1,536 MiB reserve and were rejected. `RF_COMPACT_RESERVE=2304 ./run.sh compact` requests a larger NCX reserve, reducing expert capacity. Allowed values in MiB: 1536 (unchanged default), 2048, 2304 and 3072. Keep the reserve identical for both arms. The engine's planning reserve does not guarantee that much unused VRAM during requests.
 
+Compact 8K DMTP5, 2,304 MiB reserve, candidate/control/control/candidate. Rates are mean decode tok/s for two capped 1,024-token outputs per setting and prompt. The private wave overlay changes only K=3072, M=1 launch width and corresponding row indexing. The shared-memory test uses the stock binary.
+
+| Trial | Adventure control → trial | SQLite control → trial | Decision |
+|---|---:|---:|---|
+| 8 → 4 waves | 64.40 → 41.55 | 63.15 → 43.35 | Unstable: first trial 19.1/22.5, second 64.0/64.2; cause unknown |
+| 8 → 2 waves | 62.05 → 64.05 | 62.70 → 63.75 | Adventure control drift above 5%; first pair tied at 64.1 |
+| `NCX_DM_SMEM=0` → `1` | 64.40 → 63.40 | 63.00 → 64.85 | SQLite improved, adventure and short wall rate fell |
+
+Keep the stock 8-wave global-memory path. Peak 15,078 MiB. All 84 short/count/recall checks passed with matching visible answers within each series. Some coding outputs differed. Evidence: `compact-confirm-1798027905482404810`, `1798028430077161170`, `1798028845195867259`.
+
+At the same 2,304 MiB reserve, `NCX_MTP_TOPK=10` → `6` averaged 63.45 → 63.85 adventure and 64.05 → 64.90 SQLite tok/s. Neither reached 2%. All 28 short/count/recall checks matched; peak 15,044 MiB. Keep 10. The `NCX_SPIN=0` vs `1` series stopped after three launches: the second control reached 15,857 MiB, above the 15,850 MiB guard. Discard the incomplete comparison and leave spin unchanged. Evidence: `compact-confirm-1798029258745438670`, `1798029668118500169`.
+
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.
 
 Compact Linux storage experiment (`rf-ring-test.cpp`, private): a bounded io_uring reader issued 31 one-MiB reads at depths 1, 2, 4, 8 and 16 per drive. Every byte matched `pread` on both the system Gen4 and dedicated Gen3 pack. A 17th simultaneous request was rejected. A final two-read batch correctly flagged a deliberate short read five bytes from EOF and accepted its valid neighbor. The engine prototype drains submissions before reusing the staging slots and retries short completions synchronously. Setup failure falls back to the ordinary loader; fatal submission or completion-queue failures terminate the experimental process. These buffered checks include page-cache hits and do not measure physical SSD speed.
