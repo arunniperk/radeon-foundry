@@ -42,6 +42,23 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 
 ## [SaloQT / rdna4-amd-infer](https://github.com/SaloQT/rdna4-amd-infer) — Inkling 2 Mini
 
+**Linux checkpoint restore.** An isolated `io_uring` reader ran on the dedicated Gen3 SSD at 96K. With engine RAM caching enabled only one queued read appeared across two experimental launches; discard that timing comparison. With engine RAM caching disabled and the same three-block lookahead, streaming and host-to-device pipeline on both paths, the two experimental launches logged 24 reads each (436,682,752 bytes per launch). After initial population, synchronous / ring / ring / synchronous restart prompt times were 287 / 288 / 268 / 272 ms. The 279.5 → 278 ms mean difference was smaller than control drift. All four reused 24,039 of 24,040 tokens. Changing the first key produced zero reuse and the correct replacement in all five launches, including population. All 15 responses passed. Linux page cache was left intact; these are warm checkpoint results, not raw SSD bandwidth. Retain synchronous reads. Evidence: `rf-ink-cache-ring.log`, `rf-ink-cache-stream.log`.
+
+32K greedy DSpark-5 scheduling screen (`rf-ink-kernel-screen.log`, pmin 0.7). All 35 short checks passed and the saved replies on both capped prompts also matched. The two control launches bracket the five single trials. No candidate cleared 2% on both prompts. Keep the default.
+
+| Setting | Adventure tok/s | SQLite tok/s |
+|---|---:|---:|
+| Default, before / after | 171.7 / 170.9 | 159.9 / 158.7 |
+| Same-stream context overlap, mode 3 | 171.4 | 158.6 |
+| Multi-stream overlap, mode 2 | 118.1 | 112.7 |
+| Multi-stream overlap, mode 1 | 118.3 | 113.5 |
+| `IE_INK_FLUTE_L0LUT=1` | 170.8 | 159.0 |
+| `IE_DS_SHORTLIST_TIER2=0` | 171.2 | 159.2 |
+
+Sampled 32K DSpark-5, low effort, temperature 1, seed 42 (`rf-ink-sampled-rot.log`, A/B/C/C/B/A): default KV averaged 175.55 / 166.30 tok/s on adventure / SQLite, rotated Q4 145.75 / 165.65, and rotated Q4 with `IE_INK_R17_Q4_VER=1` 143.80 / 174.05. All 30 short checks passed. Both R17 adventure requests spent all 1,024 tokens on reasoning. Keep the sampled default; the previous 96K greedy gain did not generalize.
+
+The 32K greedy DSpark-5 trace (`1798031095597871084`, count prompt, dispatches `[10000,35000)`) spent 19.21% of summed kernel time in IQ3_XXS compact FLUTE, 13.82% in IQ4_NL wave verification and 11.42% in fused QKV/convolution/KV. The first two used 256 threads, 88 and 80 VGPRs respectively, 1,536 B LDS and no reported scratch. Single-token IQ3 and IQ4 paths added 4.32% and 3.00%. Dispatches occupied 456.50 ms of the 577.06 ms trace window. Gaps include profiler overhead; the trace cannot establish achievable speedup.
+
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | IQ3_XXS, Q4_K head, DSpark-5, shortlist, GPU top-k | ✓ | Default | `build-ie-eval`, `ie-bench.py`; GPU top-k 175.95 vs CPU 170.70 tok/s |

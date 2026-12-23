@@ -41,8 +41,10 @@ Status: a private Linux reader passed byte comparisons against synchronous reads
 
 ## 4. Inkling 2 Mini — SaloQT
 
+Status: keep the sampled DSpark-5 profile. The GPU trace, scheduling, sampled rotated KV and checkpoint-reader comparisons are recorded in the checklist. The optional greedy and long-context profiles remain separate.
+
 - [ ] Extend [SaloQT](https://github.com/SaloQT/rdna4-amd-infer) tests: IQ3 unpack, spill and launch gaps, Q4 verification by context, GPU shortlist and sampling fidelity, DSpark depth by sampling mode, tokenizer warmup, rotated KV, segmented cache and expert slot balance. Check 32K/96K/128K and vision.
-- [ ] Compare native async checkpoint restore against synchronous and threaded readers, including edited prefixes, invalidation and isolation. Preserve licensing boundaries.
+- [x] Compare native async checkpoint restore and threaded reads against the synchronous reference in separate trials. Verify invalidation after an edited key and use a separate, locked checkpoint directory per profile. Keep experimental binaries private.
 
 ## 5. Gemma 4 26B — llama.cpp HIP
 
