@@ -12,9 +12,12 @@ home = root/'build/native-home'
 home.mkdir(parents=True, exist_ok=True)
 os.environ.update(HOME=str(home), XDG_DATA_HOME=str(home/'data'), XDG_CONFIG_HOME=str(home/'config'), XDG_CACHE_HOME=str(home/'cache'))
 pack = root/'models/compact/NemoChonk-Nano-95B-A7B'
+reserve = os.getenv('RF_COMPACT_RESERVE', '1536')
+if reserve not in ('1536', '2048', '2304', '3072'):
+    sys.exit('RF_COMPACT_RESERVE must be 1536, 2048, 2304 or 3072 MiB')
 config = dict(exe=str(root/'build/ncx/strata-nemochonk'), arch='nemochonk', backend='hip',
               model_name='nemochonk-compact', tokenizer=str(root/'build/tekken'),
-              args=['--model',str(pack)+'-Compact.strata','--ctx',str(int(os.getenv('CONTEXT','8192'))),'--vram-reserve-mib','1536'],
+              args=['--model',str(pack)+'-Compact.strata','--ctx',str(int(os.getenv('CONTEXT','8192'))),'--vram-reserve-mib',reserve],
               log=str(root/'logs'/('engine-'+sys.argv[1]+'.log')),host='127.0.0.1',port=8081,open_browser=False)
 if budget := os.getenv('NCX_PIN_GIB'):
     if budget not in ('16','24','28'):
