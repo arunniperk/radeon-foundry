@@ -115,6 +115,10 @@ See [the next optimization pass](PLAN.md) for source-specific experiments and ad
 
 ## Sequential speed review
 
+Caldera `f2e975e` vs `52bef0b` (`rf-q4-next.log`): 32K STQ, DFlash2-8, 1,536 MiB reserve. Adventure 146.35 → 162.75 tok/s, SQLite 189.25 → 174.60, short end-to-end 96.26 → 97.83. The control drifted from 135.0 to 157.7 on adventure. Four runs passed five short checks, exact counting and recall; completion lengths varied. Peak 15,596 MiB. Keep the existing pin: no repeatable gain across prompts. This tests the complete revision; individual kernel effects cannot be inferred.
+
+Qwen3.8 trace `1798022695587763975`: `trace_report.py TRACE --first 40000 --stop 190000` selects a middle decode window after the prefill kernels end at dispatch 12,446. Mapped reads account for 42.07% of summed kernel time (three row-copy geometries alone: 41.92%). In 3,184 ms of traced time, kernels cover 2,328 ms and explicit copies cover 85 ms, overlapping by 2.9 ms. The remainder includes host scheduling and profiler overhead. The complete 192-token request reported 79.7% expert cache hits. Do not infer transfer bandwidth or uninstrumented speed from this trace.
+
 Inkling (`rf-ink-speed-round.log`, `rf-ink-speed-confirm.log`): 32K, 1,024 generated tokens, seed 42. Greedy depth 5 → 6: adventure 168.20 → 174.95, SQLite 156.60 → 172.30 tok/s. Both greedy requests spent the token budget on reasoning. Sampled low-effort depth 5 → 6: 172.35 → 148.60 and 163.60 → 162.90 tok/s. Text differed by depth. All 56 confirmation checks passed, including eight 30,120-token recall requests. Peak 15,028 MiB.
 
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.

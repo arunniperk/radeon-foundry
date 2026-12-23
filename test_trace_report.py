@@ -26,6 +26,11 @@ class ReportTests(unittest.TestCase):
                 summarize(trace, 'absent')
             (Path(root)/'1_memory_copy_trace.csv').write_text('Direction,Start_Timestamp,End_Timestamp\nH2D,1,10\nD2H,104,110\n')
             report = summarize(trace, 'pair')
+            window = summarize(trace, first=1, stop=2)
+            self.assertEqual(window['dispatch_count'], 1)
+            self.assertEqual(window['kernel_union_ns'], 20)
+            with self.assertRaises(ValueError):
+                summarize(trace, first=1, stop=1)
             self.assertEqual(report['kernel_union_ns'], 30)
             self.assertEqual(report['copy_kernel_overlap_ns'], 6)
             self.assertEqual(report['copies'], {'D2H': {'calls': 1, 'ns': 6}})

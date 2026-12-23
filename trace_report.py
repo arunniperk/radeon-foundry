@@ -13,12 +13,18 @@ def covered_ns(intervals):
     return total
 
 
-def summarize(path, marker=None):
+def summarize(path, marker=None, first=0, stop=None):
+    if first < 0 or (stop is not None and stop <= first):
+        raise ValueError('Expected a nonempty, nonnegative dispatch range')
     groups = {}
     dispatches, transfers = [], []
     start = end = None
     with path.open(newline='') as stream:
-        for row in csv.DictReader(stream):
+        for index, row in enumerate(csv.DictReader(stream)):
+            if stop is not None and index >= stop:
+                break
+            if index < first:
+                continue
             name = row['Kernel_Name']
             if start is None and marker and marker not in name:
                 continue
@@ -61,7 +67,8 @@ def summarize(path, marker=None):
     kernel_ns = covered_ns(dispatches)
     copy_ns = covered_ns(transfers)
     overlap = kernel_ns + copy_ns - covered_ns(dispatches + transfers)
-    return dict(from_kernel=marker, span_ms=(end-start)/1e6, summed_kernel_ms=total/1e6,
+    return dict(from_kernel=marker, first=first, stop=stop, dispatch_count=len(dispatches),
+                span_ms=(end-start)/1e6, summed_kernel_ms=total/1e6,
                 kernel_union_ns=kernel_ns, copy_union_ns=copy_ns if copy_path.exists() else None,
                 copy_kernel_overlap_ns=overlap if copy_path.exists() else None,
                 copies=copies if copy_path.exists() else None, kernels=kernels)
@@ -70,6 +77,8 @@ def summarize(path, marker=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('trace', type=Path)
+    parser.add_argument('--first', type=int, default=0, help='First CSV dispatch index (zero-based, before marker search)')
+    parser.add_argument('--stop', type=int, help='Exclusive CSV dispatch index')
     parser.add_argument('--from-kernel', help='Start at first dispatch containing this substring, in file order')
     args = parser.parse_args()
-    print(json.dumps(summarize(args.trace, args.from_kernel), indent=2))
+    print(json.dumps(summarize(args.trace, args.from_kernel, args.first, args.stop), indent=2))
