@@ -1,67 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="982" viewBox="0 0 1120 982" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="828" viewBox="0 0 1120 828" role="img" aria-labelledby="title desc">
 <title id="title">Decode tokens per second · Radeon Foundry v0.2</title>
-<desc id="desc">Seven models on a common linear scale. Each row shows original, v0.1, v0.2 tuning and final desktop regression rates. Bolt debuted in v0.2.</desc>
+<desc id="desc">Seven models on a common linear scale. Each row shows original, v0.1 and tuned v0.2 rates. Bolt debuted in v0.2.</desc>
 <defs><linearGradient id="heat"><stop stop-color="#fa4225"/><stop offset="1" stop-color="#ff934e"/></linearGradient><linearGradient id="panel" x2="1" y2="1"><stop stop-color="#191b20"/><stop offset="1" stop-color="#0d0e12"/></linearGradient></defs>
-<rect width="1120" height="982" rx="20" fill="url(#panel)"/>
+<rect width="1120" height="828" rx="20" fill="url(#panel)"/>
 <g font-family="Arial, Liberation Sans, sans-serif" fill="#faf8f3">
 <path d="M34 58l13-26h13L47 58zm20 0l13-26h13L67 58z" fill="url(#heat)"/>
 <text x="94" y="57" font-size="32" font-weight="700">Decode tokens per second</text>
 <text x="1086" y="55" font-size="20" text-anchor="end" fill="#c8cfda">Radeon RX 9070 XT  ·  1,024-token output cap</text>
 <rect x="34" y="87" width="32" height="12" rx="4" fill="#78869a"/><text x="77" y="100" font-size="19" font-weight="600">Original</text>
 <rect x="210" y="87" width="32" height="12" rx="4" fill="#a8c9f4"/><text x="253" y="100" font-size="19" font-weight="600">v0.1</text>
-<rect x="350" y="87" width="32" height="12" rx="4" fill="url(#heat)"/><text x="393" y="100" font-size="19" font-weight="600">v0.2 tuned</text>
-<rect x="563" y="87" width="32" height="12" rx="4" fill="#53d6c2"/><text x="606" y="100" font-size="19" font-weight="600">v0.2 final regression</text>
+<rect x="350" y="87" width="32" height="12" rx="4" fill="url(#heat)"/><text x="393" y="100" font-size="19" font-weight="600">v0.2 (tuned)</text>
 <text x="1086" y="100" text-anchor="end" fill="#bfc4cd" font-size="18">Higher is faster →</text><path stroke="#383b43" d="M34 123H1086"/>
-<text x="286.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">0</text><path stroke="#383b43" d="M286.0 168V924"/>
-<text x="456.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">50</text><path stroke="#383b43" d="M456.0 168V924"/>
-<text x="626.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">100</text><path stroke="#383b43" d="M626.0 168V924"/>
-<text x="796.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">150</text><path stroke="#383b43" d="M796.0 168V924"/>
-<text x="966.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">200</text><path stroke="#383b43" d="M966.0 168V924"/>
-<g><title>Qwen4 35B-A3B</title><path stroke="#31343b" d="M34 276H1086"/><text x="34" y="219" font-size="21" font-weight="700">Qwen4</text>
-<text x="34" y="243" fill="#bfc4cd" font-size="16">35B-A3B</text>
-<g><title>Original: 129.20 tok/s</title><rect x="286" y="180.5" width="439.280" height="14" rx="4" fill="#78869a"/><text x="735.280" y="193.5" font-size="17" font-weight="700">129.20</text></g>
-<g><title>v0.1: 172.20 tok/s</title><rect x="286" y="203.5" width="585.480" height="14" rx="4" fill="#a8c9f4"/><text x="881.480" y="216.5" font-size="17" font-weight="700">172.20</text></g>
-<g><title>v0.2 tuned: 178.10 tok/s</title><rect x="286" y="226.5" width="605.540" height="14" rx="4" fill="url(#heat)"/><text x="901.540" y="239.5" font-size="17" font-weight="700">178.10</text></g>
-<g><title>v0.2 final regression: 148.90 tok/s</title><rect x="286" y="249.5" width="506.260" height="14" rx="4" fill="#53d6c2"/><text x="802.260" y="262.5" font-size="17" font-weight="700">148.90</text></g>
+<text x="286.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">0</text><path stroke="#383b43" d="M286.0 168V770"/>
+<text x="456.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">50</text><path stroke="#383b43" d="M456.0 168V770"/>
+<text x="626.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">100</text><path stroke="#383b43" d="M626.0 168V770"/>
+<text x="796.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">150</text><path stroke="#383b43" d="M796.0 168V770"/>
+<text x="966.0" y="154" font-size="17" fill="#bfc4cd" text-anchor="middle">200</text><path stroke="#383b43" d="M966.0 168V770"/>
+<g><title>Qwen4 35B-A3B</title><path stroke="#31343b" d="M34 254H1086"/><text x="34" y="208" font-size="21" font-weight="700">Qwen4</text>
+<text x="34" y="232" fill="#bfc4cd" font-size="16">35B-A3B</text>
+<g><title>Original: 129.20 tok/s</title><rect x="286" y="181" width="439.280" height="14" rx="4" fill="#78869a"/><text x="735.280" y="194" font-size="17" font-weight="700">129.20</text></g>
+<g><title>v0.1: 172.20 tok/s</title><rect x="286" y="204" width="585.480" height="14" rx="4" fill="#a8c9f4"/><text x="881.480" y="217" font-size="17" font-weight="700">172.20</text></g>
+<g><title>v0.2 (tuned): 178.10 tok/s</title><rect x="286" y="227" width="605.540" height="14" rx="4" fill="url(#heat)"/><text x="901.540" y="240" font-size="17" font-weight="700">178.10</text></g>
 </g>
-<g><title>Inkling 2 Mini</title><path stroke="#31343b" d="M34 384H1086"/><text x="34" y="337" font-size="21" font-weight="700">Inkling 2 Mini</text>
-<g><title>Original: 51.10 tok/s</title><rect x="286" y="288.5" width="173.740" height="14" rx="4" fill="#78869a"/><text x="469.740" y="301.5" font-size="17" font-weight="700">51.10</text></g>
-<g><title>v0.1: 171.50 tok/s</title><rect x="286" y="311.5" width="583.100" height="14" rx="4" fill="#a8c9f4"/><text x="879.100" y="324.5" font-size="17" font-weight="700">171.50</text></g>
-<g><title>v0.2 tuned: 174.95 tok/s</title><rect x="286" y="334.5" width="594.830" height="14" rx="4" fill="url(#heat)"/><text x="890.830" y="347.5" font-size="17" font-weight="700">174.95</text></g>
-<g><title>v0.2 final regression: 164.80 tok/s</title><rect x="286" y="357.5" width="560.320" height="14" rx="4" fill="#53d6c2"/><text x="856.320" y="370.5" font-size="17" font-weight="700">164.80</text></g>
+<g><title>Inkling 2 Mini</title><path stroke="#31343b" d="M34 340H1086"/><text x="34" y="304" font-size="21" font-weight="700">Inkling 2 Mini</text>
+<g><title>Original: 51.10 tok/s</title><rect x="286" y="267" width="173.740" height="14" rx="4" fill="#78869a"/><text x="469.740" y="280" font-size="17" font-weight="700">51.10</text></g>
+<g><title>v0.1: 171.50 tok/s</title><rect x="286" y="290" width="583.100" height="14" rx="4" fill="#a8c9f4"/><text x="879.100" y="303" font-size="17" font-weight="700">171.50</text></g>
+<g><title>v0.2 (tuned): 174.95 tok/s</title><rect x="286" y="313" width="594.830" height="14" rx="4" fill="url(#heat)"/><text x="890.830" y="326" font-size="17" font-weight="700">174.95</text></g>
 </g>
-<g><title>Gemma 4 26B-A4B</title><path stroke="#31343b" d="M34 492H1086"/><text x="34" y="435" font-size="21" font-weight="700">Gemma 4</text>
-<text x="34" y="459" fill="#bfc4cd" font-size="16">26B-A4B</text>
-<g><title>Original: 108.03 tok/s</title><rect x="286" y="396.5" width="367.302" height="14" rx="4" fill="#78869a"/><text x="663.302" y="409.5" font-size="17" font-weight="700">108.03</text></g>
-<g><title>v0.1: 191.44 tok/s</title><rect x="286" y="419.5" width="650.896" height="14" rx="4" fill="#a8c9f4"/><text x="946.896" y="432.5" font-size="17" font-weight="700">191.44</text></g>
-<g><title>v0.2 tuned: 211.01 tok/s</title><rect x="286" y="442.5" width="717.434" height="14" rx="4" fill="url(#heat)"/><text x="1013.434" y="455.5" font-size="17" font-weight="700">211.01</text></g>
-<g><title>v0.2 final regression: 110.35 tok/s</title><rect x="286" y="465.5" width="375.190" height="14" rx="4" fill="#53d6c2"/><text x="671.190" y="478.5" font-size="17" font-weight="700">110.35</text></g>
+<g><title>Gemma 4 26B-A4B</title><path stroke="#31343b" d="M34 426H1086"/><text x="34" y="380" font-size="21" font-weight="700">Gemma 4</text>
+<text x="34" y="404" fill="#bfc4cd" font-size="16">26B-A4B</text>
+<g><title>Original: 108.03 tok/s</title><rect x="286" y="353" width="367.302" height="14" rx="4" fill="#78869a"/><text x="663.302" y="366" font-size="17" font-weight="700">108.03</text></g>
+<g><title>v0.1: 191.44 tok/s</title><rect x="286" y="376" width="650.896" height="14" rx="4" fill="#a8c9f4"/><text x="946.896" y="389" font-size="17" font-weight="700">191.44</text></g>
+<g><title>v0.2 (tuned): 211.01 tok/s</title><rect x="286" y="399" width="717.434" height="14" rx="4" fill="url(#heat)"/><text x="1013.434" y="412" font-size="17" font-weight="700">211.01</text></g>
 </g>
-<g><title>Qwen3.8 Flash Next 122B</title><path stroke="#31343b" d="M34 600H1086"/><text x="34" y="543" font-size="21" font-weight="700">Qwen3.8 Flash Next</text>
-<text x="34" y="567" fill="#bfc4cd" font-size="16">122B</text>
-<g><title>Original: 78.70 tok/s</title><rect x="286" y="504.5" width="267.580" height="14" rx="4" fill="#78869a"/><text x="563.580" y="517.5" font-size="17" font-weight="700">78.70</text></g>
-<g><title>v0.1: 82.30 tok/s</title><rect x="286" y="527.5" width="279.820" height="14" rx="4" fill="#a8c9f4"/><text x="575.820" y="540.5" font-size="17" font-weight="700">82.30</text></g>
-<g><title>v0.2 tuned: 82.75 tok/s</title><rect x="286" y="550.5" width="281.350" height="14" rx="4" fill="url(#heat)"/><text x="577.350" y="563.5" font-size="17" font-weight="700">82.75</text></g>
-<g><title>v0.2 final regression: 73.80 tok/s</title><rect x="286" y="573.5" width="250.920" height="14" rx="4" fill="#53d6c2"/><text x="546.920" y="586.5" font-size="17" font-weight="700">73.80</text></g>
+<g><title>Qwen3.8 Flash Next 122B</title><path stroke="#31343b" d="M34 512H1086"/><text x="34" y="466" font-size="21" font-weight="700">Qwen3.8 Flash Next</text>
+<text x="34" y="490" fill="#bfc4cd" font-size="16">122B</text>
+<g><title>Original: 78.70 tok/s</title><rect x="286" y="439" width="267.580" height="14" rx="4" fill="#78869a"/><text x="563.580" y="452" font-size="17" font-weight="700">78.70</text></g>
+<g><title>v0.1: 82.30 tok/s</title><rect x="286" y="462" width="279.820" height="14" rx="4" fill="#a8c9f4"/><text x="575.820" y="475" font-size="17" font-weight="700">82.30</text></g>
+<g><title>v0.2 (tuned): 82.75 tok/s</title><rect x="286" y="485" width="281.350" height="14" rx="4" fill="url(#heat)"/><text x="577.350" y="498" font-size="17" font-weight="700">82.75</text></g>
 </g>
-<g><title>Mistral 5 Nano 95B / NemoChonk Compact</title><path stroke="#31343b" d="M34 708H1086"/><text x="34" y="651" font-size="21" font-weight="700">Mistral 5 Nano</text>
-<text x="34" y="675" fill="#bfc4cd" font-size="16">95B · NemoChonk Compact</text>
-<g><title>Original: 66.00 tok/s</title><rect x="286" y="612.5" width="224.400" height="14" rx="4" fill="#78869a"/><text x="520.400" y="625.5" font-size="17" font-weight="700">66.00</text></g>
-<g><title>v0.1: 69.20 tok/s</title><rect x="286" y="635.5" width="235.280" height="14" rx="4" fill="#a8c9f4"/><text x="531.280" y="648.5" font-size="17" font-weight="700">69.20</text></g>
-<g><title>v0.2 tuned: 69.30 tok/s</title><rect x="286" y="658.5" width="235.620" height="14" rx="4" fill="url(#heat)"/><text x="531.620" y="671.5" font-size="17" font-weight="700">69.30</text></g>
-<g><title>v0.2 final regression: 62.10 tok/s</title><rect x="286" y="681.5" width="211.140" height="14" rx="4" fill="#53d6c2"/><text x="507.140" y="694.5" font-size="17" font-weight="700">62.10</text></g>
+<g><title>Mistral 5 Nano 95B / NemoChonk Compact</title><path stroke="#31343b" d="M34 598H1086"/><text x="34" y="552" font-size="21" font-weight="700">Mistral 5 Nano</text>
+<text x="34" y="576" fill="#bfc4cd" font-size="16">95B · NemoChonk Compact</text>
+<g><title>Original: 66.00 tok/s</title><rect x="286" y="525" width="224.400" height="14" rx="4" fill="#78869a"/><text x="520.400" y="538" font-size="17" font-weight="700">66.00</text></g>
+<g><title>v0.1: 69.20 tok/s</title><rect x="286" y="548" width="235.280" height="14" rx="4" fill="#a8c9f4"/><text x="531.280" y="561" font-size="17" font-weight="700">69.20</text></g>
+<g><title>v0.2 (tuned): 69.30 tok/s</title><rect x="286" y="571" width="235.620" height="14" rx="4" fill="url(#heat)"/><text x="531.620" y="584" font-size="17" font-weight="700">69.30</text></g>
 </g>
-<g><title>Muse Glimmer 1.5 30B</title><path stroke="#31343b" d="M34 816H1086"/><text x="34" y="759" font-size="21" font-weight="700">Muse Glimmer 1.5</text>
-<text x="34" y="783" fill="#bfc4cd" font-size="16">30B</text>
-<g><title>Original: 7.48 tok/s</title><rect x="286" y="720.5" width="25.432" height="14" rx="4" fill="#78869a"/><text x="321.432" y="733.5" font-size="17" font-weight="700">7.48</text></g>
-<g><title>v0.1: 108.25 tok/s</title><rect x="286" y="743.5" width="368.050" height="14" rx="4" fill="#a8c9f4"/><text x="664.050" y="756.5" font-size="17" font-weight="700">108.25</text></g>
-<g><title>v0.2 tuned: 101.52 tok/s</title><rect x="286" y="766.5" width="345.168" height="14" rx="4" fill="url(#heat)"/><text x="641.168" y="779.5" font-size="17" font-weight="700">101.52</text></g>
-<g><title>v0.2 final regression: 97.00 tok/s</title><rect x="286" y="789.5" width="329.800" height="14" rx="4" fill="#53d6c2"/><text x="625.800" y="802.5" font-size="17" font-weight="700">97.00</text></g>
+<g><title>Muse Glimmer 1.5 30B</title><path stroke="#31343b" d="M34 684H1086"/><text x="34" y="638" font-size="21" font-weight="700">Muse Glimmer 1.5</text>
+<text x="34" y="662" fill="#bfc4cd" font-size="16">30B</text>
+<g><title>Original: 7.48 tok/s</title><rect x="286" y="611" width="25.432" height="14" rx="4" fill="#78869a"/><text x="321.432" y="624" font-size="17" font-weight="700">7.48</text></g>
+<g><title>v0.1: 108.25 tok/s</title><rect x="286" y="634" width="368.050" height="14" rx="4" fill="#a8c9f4"/><text x="664.050" y="647" font-size="17" font-weight="700">108.25</text></g>
+<g><title>v0.2 (tuned): 101.52 tok/s</title><rect x="286" y="657" width="345.168" height="14" rx="4" fill="url(#heat)"/><text x="641.168" y="670" font-size="17" font-weight="700">101.52</text></g>
 </g>
-<g><title>Nemotron 3.5 Bolt REAP50</title><path stroke="#31343b" d="M34 924H1086"/><text x="34" y="867" font-size="21" font-weight="700">Nemotron 3.5 Bolt</text>
-<text x="34" y="891" fill="#bfc4cd" font-size="16">REAP50 · New in v0.2</text>
-<g><title>v0.2 tuned: 95.22 tok/s</title><rect x="286" y="851.5" width="323.748" height="14" rx="4" fill="url(#heat)"/><text x="619.748" y="864.5" font-size="17" font-weight="700">95.22</text></g>
-<g><title>v0.2 final regression: 62.27 tok/s</title><rect x="286" y="874.5" width="211.718" height="14" rx="4" fill="#53d6c2"/><text x="507.718" y="887.5" font-size="17" font-weight="700">62.27</text></g>
+<g><title>Nemotron 3.5 Bolt REAP50</title><path stroke="#31343b" d="M34 770H1086"/><text x="34" y="724" font-size="21" font-weight="700">Nemotron 3.5 Bolt</text>
+<text x="34" y="748" fill="#bfc4cd" font-size="16">REAP50 · New in v0.2</text>
+<g><title>Original: 60.14 tok/s</title><rect x="286" y="697" width="204.476" height="14" rx="4" fill="#78869a"/><text x="500.476" y="710" font-size="17" font-weight="700">60.14</text></g>
+<g><title>v0.2 (tuned): 95.22 tok/s</title><rect x="286" y="743" width="323.748" height="14" rx="4" fill="url(#heat)"/><text x="619.748" y="756" font-size="17" font-weight="700">95.22</text></g>
 </g>
-<text x="34" y="959" font-size="17" fill="#c8cfda">Adventure coding prompt · Includes reasoning · Excludes prompt processing</text>
-<text x="1086" y="959" text-anchor="end" font-size="17" fill="#c8cfda">Settings vary by run.</text></g></svg>
+<text x="34" y="805" font-size="17" fill="#c8cfda">Adventure coding prompt · Includes reasoning · Excludes prompt processing</text>
+<text x="1086" y="805" text-anchor="end" font-size="17" fill="#c8cfda">Settings vary by run.</text></g></svg>

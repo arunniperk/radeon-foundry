@@ -66,15 +66,19 @@ Status: keep the sampled DSpark-5 profile. The GPU trace, scheduling, sampled ro
 
 Local verification: **7/7 regression profiles passed across separate launches**, plus 40 offline tests, 46 installer checksums and the three Bolt checksums. The 64K Glimmer draft-cache control reached 15,892 MiB before comparison, so paired draft tests used 32K. Gemma F16 with microbatch 128 reached 16,122 MiB at the default reserve; the engine logged that it excluded the assistant from its fit estimate. The table uses the successful higher-reserve run.
 
-| Regression profile | Explicit setting | Decode tok/s | Board peak MiB |
-|---|---|---:|---:|
-| Qwen4 STQ | 1792 MiB reserve | 148.9 | 15490 |
-| Qwen3.8 | 2304 MiB reserve | 73.8 | 15359 |
-| Compact | 2304 MiB reserve | 62.1 | 15801 |
-| Inkling | 32K greedy DSpark-5 | 164.8 | 14987 |
-| Gemma | 2304 MiB reserve, microbatch 128 | 110.35 | 15716 |
-| Glimmer | 64K Q6 DFlash2-15 | 97.0 | 15496 |
-| Bolt REAP50 | LiLiCorr-4, first 8 layers' experts on CPU | 62.27 | 15815 |
+### Desktop stability checks
+
+These separate runs measure desktop headroom. The [release comparison](README.md#decode-tokens-per-second-original-through-v02) uses tuned performance. Mean board power covers each whole trial, including launch and cleanup.
+
+| Desktop profile | Explicit setting | Check tok/s | Board peak MiB | Mean W |
+|---|---|---:|---:|---:|
+| Qwen4 STQ | 1792 MiB reserve | 148.9 | 15490 | 123.38 |
+| Qwen3.8 | 2304 MiB reserve | 73.8 | 15359 | 119.80 |
+| Compact | 2304 MiB reserve | 62.1 | 15801 | 115.54 |
+| Inkling | 32K greedy DSpark-5 | 164.8 | 14987 | 123.58 |
+| Gemma | 2304 MiB reserve, microbatch 128 | 110.35 | 15716 | 93.13 |
+| Glimmer | 64K Q6 DFlash2-15 | 97.0 | 15496 | 135.67 |
+| Bolt REAP50 | LiLiCorr-4, first 8 layers' experts on CPU | 62.27 | 15815 | 119.26 |
 
 Single 1,024-token runs including reasoning. These check the launch profiles under desktop load; use paired trials for speed comparisons. Bolt's four-layer CPU placement hit the guard. `BOLT_CPU_MOE=8` passed five short checks and completed the long request with only 35 MiB to spare below the 15,850 MiB guard.
 

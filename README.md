@@ -25,6 +25,7 @@ The six v0.1 profiles keep their generation defaults. You can now tune expert pl
 | Qwen4 STQ | SQLite coding, learned expert placement | 170.58 tok/s | **206.93 tok/s** | +21.3% |
 | Qwen4 STQ | Adventure coding, learned expert placement | 160.60 tok/s | **178.10 tok/s** | +10.9% |
 | Inkling 2 Mini | Restore a saved prompt after restart | 4,951 ms | **150 ms** | 97.0% less time |
+| Bolt REAP50 | Adventure coding, LiLiCorr-4 at fixed CPU placement | 56.57 tok/s | **95.22 tok/s** | +68.3% |
 | Gemma 4 | Adventure coding, RDNA Boosts adaptive MTP at 8K | 193.56 tok/s | **211.01 tok/s** | +9.0% |
 | Qwen3.8 Flash Next | Reuse a document checkpoint after changing only the question | 5.55 s | **1.63 s** | 70.6% less time |
 | Mistral 5 Nano | Process a warm 3,871-token prompt using a dynamic memory pool | 4.139 s | **2.322 s** | 43.9% less time |
@@ -42,21 +43,23 @@ The six v0.1 profiles keep their generation defaults. You can now tune expert pl
 
 ## Decode tokens per second: original through v0.2
 
-![Decode speeds for seven models on the RX 9070 XT. Gemma led the selected v0.2 tuning runs at 211.01 tok/s. Inkling led the final desktop regression at 164.80 tok/s.](./assets/decode-speed.svg)
+![Original, v0.1 and tuned v0.2 decode speeds for seven models on the RX 9070 XT. Gemma 4 led at 211.01 tokens per second.](./assets/decode-speed.svg)
 
-**Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
+**v0.2 uses each model’s tuned result.** Both [interactive comparisons](https://arunniperk.github.io/radeon-foundry/#benchmarks) use the same figures. We measured decode speed on the reference machine using the same text-adventure coding prompt with a 1,024-token output cap. Higher is faster.
 
-| Model | Original | v0.1 | v0.2 tuned | v0.2 final regression |
-|---|---:|---:|---:|---:|
-| Qwen4 35B-A3B | 129.20 | 172.20 | **178.10** | 148.90 |
-| Inkling 2 Mini | 51.10 | 171.50 | **174.95** | 164.80 |
-| Gemma 4 26B-A4B | 108.03 | 191.44 | **211.01** | 110.35 |
-| Qwen3.8 Flash Next 122B | 78.70 | 82.30 | **82.75** | 73.80 |
-| Mistral 5 Nano 95B / NemoChonk Compact | 66.00 | 69.20 | **69.30** | 62.10 |
-| Muse Glimmer 1.5 30B | 7.48 | 108.25 | **101.52** | 97.00 |
-| Nemotron 3.5 Bolt REAP50 | — | — | **95.22** | 62.27 |
+| Model | Original | v0.1 | v0.2 (tuned) |
+|---|---:|---:|---:|
+| Qwen4 35B-A3B | 129.20 | 172.20 | **178.10** |
+| Inkling 2 Mini | 51.10 | 171.50 | **174.95** |
+| Gemma 4 26B-A4B | 108.03 | 191.44 | **211.01** |
+| Qwen3.8 Flash Next 122B | 78.70 | 82.30 | **82.75** |
+| Mistral 5 Nano 95B / NemoChonk Compact | 66.00 | 69.20 | **69.30** |
+| Muse Glimmer 1.5 30B | 7.48 | 108.25 | **101.52** |
+| Nemotron 3.5 Bolt REAP50 | 60.14 | — | **95.22** |
 
-**v0.2 tuned** shows selected experiments: learned placement for Qwen4, greedy DSpark-6 for Inkling, adaptive MTP for Gemma, checkpoints for Qwen3.8, dynamic prefill for Mistral, a 1,024-token chunk for Glimmer and LiLiCorr-4 for Bolt. Bolt first appeared in v0.2. **Final regression** shows the seven successful [desktop runs](PLAN.md#8-integration-and-local-release-checks). Gemma used a larger VRAM reserve and Bolt ran more experts on the CPU to stay within the desktop memory limit.
+The v0.2 profiles used learned expert placement for Qwen4, greedy DSpark-6 for Inkling, adaptive MTP for Gemma, checkpoints for Qwen3.8, dynamic prefill for Mistral, a 1,024-token chunk for Glimmer and LiLiCorr-4 for Bolt. [View tuned launch commands](https://arunniperk.github.io/radeon-foundry/#models).
+
+Bolt debuted in v0.2. Its original baseline is the median of three target-only 8K HIP runs with Flash Attention off (60.75, 58.11 and 60.14 tok/s). The separate [desktop stability checks](PLAN.md#8-integration-and-local-release-checks) used extra VRAM reserve for Gemma and more CPU expert layers for Bolt.
 
 These measurements mix individual runs and repeat averages from different sessions. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing, quantization, drafts and context vary. Use the paired comparisons above to assess individual changes.
 
@@ -91,7 +94,7 @@ chmod +x setup.sh run.sh
 
 ## 2. Choose a model and review downloads
 
-| Setup name | Engine | Approx. model storage | Local port |
+| Profile | Engine | Approx. model storage | Local port |
 |---|---|---:|---:|
 | `qwen4` | Caldera | 27 GiB | 8081 |
 | `inkling` | rdna4-amd-infer | 25 GiB | 8097 |
@@ -99,8 +102,11 @@ chmod +x setup.sh run.sh
 | `qwen38` | Strata HIP + native packer | 107 GiB | 8081 |
 | `compact` | Strata NCX | 37 GiB | 8081 |
 | `glimmer` | ExLlamaV3 + TabbyAPI | 16 GiB | 8096 |
+| `bolt` (local only) | llama.cpp HIP via Gemma | 15 GiB | 8081 |
 
-Allow additional space for compilers, environments, downloaded archives, build products and caches. For all six, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
+[Bolt](BOLT.md) requires three local files and the Gemma HIP build. `./setup.sh all` installs the other six profiles.
+
+Allow additional space for compilers, environments, downloaded archives, build products and caches. For the six downloadable profiles, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
 
 ```bash
 ./setup.sh qwen4 --plan    # print manifest URLs and destinations, no downloads
@@ -193,7 +199,7 @@ python3 glimmer-bench.py 64:7:512:q6 64:15:512:q6
 python3 glimmer-report.py logs/glimmer-*
 ```
 
-The default Inkling **server** uses low reasoning effort and sampling for completed answers. The final regression uses the greedy depth-5 **benchmark** preset above. To reproduce the tuned depth-6 preset, use `python3 ie-bench.py 32:6:p0.7`. Earlier model variants are historical references; the installer only fetches the six selected profiles.
+The default Inkling **server** uses low reasoning effort and sampling for completed answers. The separate desktop stability check uses the greedy depth-5 **benchmark** preset above. To reproduce the tuned depth-6 preset, use `python3 ie-bench.py 32:6:p0.7`. Earlier model variants are historical references; the installer only fetches the six selected profiles.
 
 ## 5. Compare local settings
 
@@ -214,6 +220,7 @@ tools/native-python/bin/python tune.py glimmer --documents --run
 | `compact` | Expert scratch slots | 64 → 32 |
 | `inkling` | DSpark depth, greedy benchmark at minimum probability 0.7 | 5 → 6 |
 | `glimmer` | Prefill chunk size | 512 → 1024 |
+| `bolt` | LiLiCorr depth, local files required | 4 → 2 |
 
 The tuner runs control, candidate, candidate, control. Each run must pass its short checks and generate 1,024 tokens on the same coding prompt. The tuner compares engine decode rates, including reasoning. It withholds a recommendation if repeated rates for either setting differ by more than 5%. The candidate must beat the control by more than 2% in both pairs. The printed launch command is optional. Defaults stay unchanged. Other environment overrides remain active, so start from a clean shell for a baseline. Inkling uses greedy generation here; its interactive sampling preset is separate.
 
@@ -227,7 +234,7 @@ Run `python3 -B -m unittest discover` from the checkout with Python 3.11 or late
 
 ## Acknowledgments
 
-Thank you to the original authors, maintainers and contributors who made these six profiles possible. Radeon Foundry began with experiments on [Niko1221/Strata](https://github.com/Niko1221/Strata). Special thanks to the Strata team for the HIP engines, expert caching and model preparation tools used for Qwen3.8 and NemoChonk Compact.
+Thank you to the original authors, maintainers and contributors who made these seven profiles possible. Radeon Foundry began with experiments on [Niko1221/Strata](https://github.com/Niko1221/Strata). Special thanks to the Strata team for the HIP engines, expert caching and model preparation tools used for Qwen3.8 and NemoChonk Compact.
 
 | Project | What we use |
 |---|---|

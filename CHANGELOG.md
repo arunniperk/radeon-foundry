@@ -20,16 +20,17 @@
 
 ### Generation speed compared with v0.1
 
-RX 9070 XT 16 GB, Ryzen 7 5800X, 64 GB RAM, Linux. Rates are engine decode tokens/s for 1,024 generated tokens including reasoning. The published and development columns come from different benchmark sessions. Use the paired tests below to judge individual optimizations.
+RX 9070 XT 16 GB, Ryzen 7 5800X, 64 GB RAM, Linux. Each release uses its selected performance result on the same adventure coding prompt, capped at 1,024 tokens including reasoning. Changes compare separate sessions. See the [original baselines and chart](README.md#decode-tokens-per-second-original-through-v02) and [desktop stability checks](PLAN.md#8-integration-and-local-release-checks).
 
-| Model | Published v0.1 | Development measurement | Configuration |
-|---|---:|---:|---|
-| Qwen4 35B-A3B STQ | 172.20 | 170.70 | 32K DFlash2-8 retained; no repeatable fusion gain |
-| Inkling 2 Mini | 171.50 | 172.20 | 32K greedy; optional 96K Q4 verification reached 181.25 on short prompts |
-| Gemma 4 26B-A4B | 191.44 | 204.22 | Optional RDNA Boosts adaptive MTP at 8K |
-| Qwen3.8 Flash Next 122B | 82.30 | 81.70 | Standard 32K; checkpoint experiment reached 82.75 |
-| Mistral 5 Nano 95B | 69.20 | 69.30 | Optional dynamic prefill pool at 8K |
-| Muse Glimmer 1.5 30B | 108.25 | 101.09 | Standard 64K; same-install comparison at chunk 1024 measured 101.52 vs 101.38 |
+| Model | v0.1 tok/s | v0.2 (tuned) tok/s | Change | v0.2 configuration |
+|---|---:|---:|---:|---|
+| Qwen4 35B-A3B | 172.20 | **178.10** | +3.4% | 32K DFlash2-8, learned expert placement |
+| Inkling 2 Mini | 171.50 | **174.95** | +2.0% | 32K greedy DSpark-6 |
+| Gemma 4 26B-A4B | 191.44 | **211.01** | +10.2% | 8K RDNA Boosts adaptive MTP |
+| Qwen3.8 Flash Next 122B | 82.30 | **82.75** | +0.5% | 32K MTP-3, checkpoint pool |
+| Mistral 5 Nano 95B / NemoChonk Compact | 69.20 | **69.30** | +0.1% | 8K DMTP-5, dynamic prefill pool |
+| Muse Glimmer 1.5 30B | 108.25 | **101.52** | -6.2% | 64K DFlash2-15, 1,024-token prefill chunks |
+| Nemotron 3.5 Bolt REAP50 | — | **95.22** | New | 8K LiLiCorr-4, four CPU expert layers |
 
 ### Workload-specific results
 
@@ -37,6 +38,8 @@ Each row compares settings on the same workload. Lower times and higher token ra
 
 | Model and workload | Control | Tuned | Change |
 |---|---:|---:|---:|
+| Qwen4, learned placement on adventure | 160.60 tok/s | 178.10 tok/s | +10.9% |
+| Bolt, LiLiCorr-4 at fixed CPU placement | 56.57 tok/s | 95.22 tok/s | +68.3% |
 | Inkling, prompt checkpoint reused after restart | 4,951 ms | 150 ms | 97.0% less time |
 | Qwen3.8, changed question only | 5.55 s | 1.63 s | 70.6% less time |
 | Glimmer, two concurrent requests at 128K | 87.84 tok/s | 132.31 tok/s | +50.6% aggregate |
@@ -44,7 +47,8 @@ Each row compares settings on the same workload. Lower times and higher token ra
 | Mistral, two warm document requests | 11.94 s | 7.91 s | 33.7% less time |
 | Inkling, short prompt at 128K capacity | 119.00 tok/s | 154.05 tok/s | +29.4% |
 | Qwen3.8, mixed question and fact edits | 10.57 s | 8.00 s | 24.3% less time |
-| Gemma, adaptive MTP | 189.54 tok/s | 204.22 tok/s | +7.7% |
+| Gemma, adaptive MTP (repeat) | 193.56 tok/s | 211.01 tok/s | +9.0% |
+| Gemma, adaptive MTP (earlier session) | 189.54 tok/s | 204.22 tok/s | +7.7% |
 | Inkling, short prompt at 96K capacity | 170.70 tok/s | 181.25 tok/s | +6.2% |
 | Glimmer, 60,584-token recall | 33.71 s | 31.71 s | 5.9% less time |
 

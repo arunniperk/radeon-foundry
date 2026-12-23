@@ -1,5 +1,9 @@
 # Optimization checklist by source
 
+[Seven-model release chart](README.md#decode-tokens-per-second-original-through-v02) · [v0.1 to v0.2 changes](CHANGELOG.md#generation-speed-compared-with-v01)
+
+The tables below document individual trials. Settings and workloads vary.
+
 Scope: local development branch, Linux, one RX 9070 XT 16 GB. **Tested** means a local measurement or functional check exists. **Default** means active in the standard profile, including features already present in the upstream engine. **Optional** means a documented switch or separate build is available. **No** means the experiment was not selected. A successful test does not guarantee a speedup.
 
 See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), [development results and commands](V02.md) and the [changelog](CHANGELOG.md). Engine revisions are pinned in `engines.tsv` or the referenced build scripts. Local prototypes and reference projects are not bundled upstream code.
@@ -111,7 +115,7 @@ The isolated [R9700](https://github.com/vectorweft/r9700-gemma4) 2–8 column wa
 |---|:---:|---|---|
 | HIP flash attention, assistant MTP-4, 8K F16 KV | ✓ | Default | 191.44 tok/s historical result |
 | Foundry single-wave Q4_0 and multi-token MoE overlay | ✓ | Default | `build-rdna4-mmvq.py`; separate from the Boosts build |
-| r595 fixed and adaptive MTP | ✓ | Optional | `build-llama boosts`; adaptive 189.54 → 204.22 tok/s with 530 MiB headroom |
+| r595 fixed and adaptive MTP | ✓ | Optional | `build-llama boosts`; adaptive 189.54 → 204.22 tok/s with 530 MiB headroom in the earlier trial; 193.56 → **211.01** in the release comparison |
 | Individual block 0011 fusions and head-512 WMMA contribution | — | Unconfirmed | Full fork tested; no isolated attribution to either kernel |
 
 ## Kernel research and measurement

@@ -28,6 +28,8 @@ The launcher requests one 8K slot, microbatch 128, Q8_0 KV and CPU expert placem
 
 RX 9070 XT, Ryzen 7 5800X. Tests ran at depths 4/2/0 then 0/2/4 with the same configuration above. Both coding prompts were capped at 1,024 generated tokens including reasoning. Rates are arithmetic means of two engine decode measurements per prompt. Peaks include the desktop.
 
+The [release chart](README.md#decode-tokens-per-second-original-through-v02) uses a stock 8K HIP baseline of **60.14 tok/s** (median of 60.75, 58.11 and 60.14, no draft, Flash Attention off). The controlled sweep below holds Q8 KV and four CPU expert layers fixed to isolate drafting.
+
 | LiLiCorr depth | Adventure tok/s | SQLite tok/s | Peak MiB |
 |---|---:|---:|---:|
 | Off | 56.57 | 56.80 | 13,828 |

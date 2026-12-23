@@ -1,5 +1,9 @@
 # Tuning decisions
 
+[Seven-model release chart](README.md#decode-tokens-per-second-original-through-v02) · [v0.1 to v0.2 changes](CHANGELOG.md#generation-speed-compared-with-v01)
+
+The tables below document individual trials. Settings and workloads vary.
+
 Use one profile at a time. The reference setup shared 16 GB of VRAM with the desktop. All figures below are decode tokens/s unless indicated otherwise.
 
 ## Choosing a workload
