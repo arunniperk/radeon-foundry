@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from tune import PROFILES, ROOT, board_measure, checked_rate, identity, primary, wait_for_vram
+from tune import PROFILES, ROOT, board_measure, checked_rate, identity, placement, primary, wait_for_vram
 
 
 def main():
@@ -32,7 +32,7 @@ def main():
         try:
             (folder/f'{model}.identity.json').write_text(json.dumps(identity(model,gpu),indent=2))
             with (folder/f'{model}.log').open('x') as log:
-                trial = {}
+                trial = dict(launch_overrides=placement(model,env))
                 tokens, rate, path, peak = board_measure(gpu, model, env, value, log, telemetry=trial)
             results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path), board_peak_mib=peak, whole_trial=trial)
         except SystemExit as error:

@@ -26,6 +26,19 @@ PROFILES = {
 }
 
 
+def placement(model, env):
+    keys = {
+        'qwen38': ('QWEN38_RESERVE','DEPTH','QWEN38_CHUNK','QWEN38_CHECKPOINT'),
+        'qwen4': ('STQ_RESERVE','STQ_CTX','STQ_KV','WIDTH','STQ_EVERY','STQ_PROFILE'),
+        'gemma': ('GEMMA_RESERVE','UBATCH','GEMMA_CTX','GEMMA_ENGINE','GEMMA_KV','GEMMA_MTP'),
+        'compact': ('RF_COMPACT_RESERVE','NCX_PIN_GIB','NCX_SCRATCH_MAX','RF_MTP_POOL'),
+        'bolt': ('BOLT_DEPTH','BOLT_VISION'),
+        'inkling': ('INK_SPEC','INK_THREADED'),
+        'glimmer': ('GLIMMER_SPEC','RF_EXL_SLOTS'),
+    }
+    return {key:env[key] for key in keys[model] if key in env}
+
+
 def identity(model, gpu, root=ROOT):
     """Fingerprint available engine builds without collecting host or GPU serials."""
     patterns = {
@@ -372,7 +385,7 @@ def main():
         if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            trial = {}
+            trial = dict(launch_overrides=placement(args.model,env))
             tokens, rate, path, peak = board_measure(gpu, args.model, env, spec if args.concurrent else value, log, native_docs, telemetry=trial)
         rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path), 'board_peak_mib':peak, 'whole_trial':trial})
         if args.concurrent:

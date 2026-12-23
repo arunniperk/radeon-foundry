@@ -7,6 +7,12 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_overrides_are_model_specific(self):
+        from tune import placement
+        env = dict(GEMMA_RESERVE='2304', QWEN38_RESERVE='2048', HOME='/example')
+        self.assertEqual(placement('gemma',env),{'GEMMA_RESERVE':'2304'})
+        self.assertEqual(placement('bolt',env),{})
+
     def test_identity(self):
         from tune import identity
         with tempfile.TemporaryDirectory() as tmp:

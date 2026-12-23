@@ -4,6 +4,8 @@ Use one profile at a time. The reference setup shared 16 GB of VRAM with the des
 
 ## Choosing a workload
 
+If the desktop is using more VRAM, try `GEMMA_RESERVE=2304 UBATCH=128 ./run.sh gemma` or `QWEN38_RESERVE=2304 ./run.sh qwen38`. Both profiles still request 1,536 MiB by default. A larger reserve can move work off the GPU and affect speed. It is a placement request, not a guarantee of available memory. Benchmark records include selected explicit placement overrides under `whole_trial.launch_overrides`.
+
 Run `tools/native-python/bin/python tune.py MODEL` to preview the comparison. Append `--run` to measure it. Use `--documents` for verified recall latency on Compact, Qwen3.8, Inkling or Glimmer, or `--concurrent` for Glimmer's combined throughput. `--screen` stops an unpromising comparison after two launches without recommending a change.
 
 `--max-mean-watts 220` filters stable results by mean **board** power across each whole trial, including loading, requests and cleanup. Both repeats must meet the budget. If only one setting qualifies, it can win even if slower. Missing power samples or two over-budget settings prevent a recommendation. This does not set a hardware power limit. Omit `--screen` and `--expert-cache` for this comparison.

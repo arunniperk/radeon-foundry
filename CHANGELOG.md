@@ -2,6 +2,11 @@
 
 ## v0.2 — Unreleased
 
+### Local measurement tools
+
+- `tune.py` records available engine fingerprints and GPU identity and rejects a comparison if they change. `--max-mean-watts` filters measured recommendations without altering GPU power settings. See [tuning and rollback](TUNING.md).
+- Gemma and Qwen3.8 can now request additional desktop memory headroom. Regression logs include explicit placement overrides, board memory peaks and sampled whole-trial power.
+
 ### Follow-up speed tests
 
 - **Nemotron 3.5 Bolt:** added an optional [local REAP50 profile](BOLT.md) with LiLiCorr-4 and CPU vision. Compared with the same Q8 KV and CPU placement without drafting, adventure rose from 56.57 to 95.22 tok/s and SQLite from 56.80 to 88.63. There was no v0.1 Bolt profile.

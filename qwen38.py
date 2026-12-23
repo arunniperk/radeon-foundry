@@ -36,7 +36,7 @@ def config(ctx,depth):
 if __name__=='__main__':
     depth=int(sys.argv[2]); cfg=config(int(sys.argv[1])*1024,depth)
     reserve=os.environ.get('QWEN38_RESERVE','1536')
-    if reserve not in ('1024','1280','1536'): sys.exit('Unsupported Qwen3.8 VRAM reserve')
+    if reserve not in ('1024','1280','1536','2048','2304'): sys.exit('Unsupported Qwen3.8 VRAM reserve')
     cfg['args'][cfg['args'].index('--vram-reserve-mib')+1]=reserve
     cfg['args_written']=cfg['args'].copy()
     if not (data/'.model-ready').exists() or depth and not (data/'.mtp-ready').exists(): sys.exit('Qwen3.8 preparation incomplete')

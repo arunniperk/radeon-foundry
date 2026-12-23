@@ -68,6 +68,10 @@ case $1 in
             --model "$model" --host 127.0.0.1 --port 8081 \
             --max-context "${STQ_CTX:-32768}" --drafter "${DRAFTER:-dflash2}" --spec "${WIDTH:-8}" --vram-reserve-mib "${STQ_RESERVE:-1024}" "${stq_opts[@]}" ;;
     gemma)
+        case ${GEMMA_RESERVE:=1536} in
+            1536|2048|2304|3072) ;;
+            *) echo 'GEMMA_RESERVE must be 1536, 2048, 2304 or 3072 MiB' >&2; exit 2 ;;
+        esac
         export GEMMA_MTP=${GEMMA_MTP:-4} GEMMA_KV=${GEMMA_KV:-f16} GEMMA_WAVES=${GEMMA_WAVES:-moe}
         model=$PWD/models/gemma/gemma-4-26B_q4_0-it.gguf
         spec=()
@@ -112,7 +116,7 @@ case $1 in
         listing=$("$server" --list-devices 2>&1)
         [[ $listing == *'ROCm0: AMD Radeon RX 9070 XT'* && $listing != *ROCm1:* ]] || { echo 'Cannot isolate RX 9070 XT' >&2; exit 1; }
         exec "$server" -m "$model" --device ROCm0 --host 127.0.0.1 --port 8081 --parallel 1 \
-            -c "${GEMMA_CTX:-8192}" -t 8 --fit-target 1536 --reasoning "${GEMMA_REASONING:-on}" -fa on -ub "${UBATCH:-256}" "${spec[@]}" \
+            -c "${GEMMA_CTX:-8192}" -t 8 --fit-target "$GEMMA_RESERVE" --reasoning "${GEMMA_REASONING:-on}" -fa on -ub "${UBATCH:-256}" "${spec[@]}" \
             --reasoning-budget "${GEMMA_BUDGET:-768}" -ctk "${GEMMA_KV:-q8_0}" -ctv "${GEMMA_KV:-q8_0}" ;;
     *) echo "Unknown model: $1" >&2; exit 2 ;;
 esac
