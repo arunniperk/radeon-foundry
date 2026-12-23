@@ -163,6 +163,7 @@ def main():
     workload.add_argument('--boosts', action='store_true', help='Gemma: compare the local MoE overlay with the isolated RDNA Boosts engine')
     workload.add_argument('--adaptive', action='store_true', help='Gemma: compare fixed floor versus adaptive depth in RDNA Boosts')
     workload.add_argument('--boosts-adaptive', action='store_true', help='Gemma: compare the default MoE overlay directly with adaptive RDNA Boosts')
+    workload.add_argument('--cache-interval', action='store_true', help='Qwen4: update expert placement every one or two decode windows')
     args = parser.parse_args()
     if args.interval and not (args.documents and args.model=='qwen38'):
         parser.error('--interval requires qwen38 --documents')
@@ -170,6 +171,9 @@ def main():
     if args.documents and not native_docs and args.model not in ('glimmer','inkling'):
         parser.error('--documents requires glimmer, inkling, compact or qwen38')
     key, control, candidate = PROFILES[args.model]
+    if args.cache_interval:
+        if args.model != 'qwen4': parser.error('--cache-interval requires qwen4')
+        key,control,candidate='STQ_EVERY','1','2'
     if native_docs:
         if args.model == 'compact':
             key,control,candidate='RF_MTP_POOL','0','1'

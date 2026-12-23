@@ -38,6 +38,11 @@ case $1 in
         fi
         if [[ -n ${STQ_PREFILL:-} ]]; then stq_opts+=(--prefill "$STQ_PREFILL"); fi
         if [[ -n ${STQ_SWAPS:-} ]]; then stq_opts+=(--adapt-swaps "$STQ_SWAPS"); fi
+        case ${STQ_EVERY:-} in
+            '') ;;
+            1|2) stq_opts+=(--adapt-every "$STQ_EVERY") ;;
+            *) echo 'STQ_EVERY must be 1 or 2' >&2; exit 2 ;;
+        esac
         if [[ ${STQ_VISION:-0} == 1 ]]; then stq_opts+=(--vision dynamic); fi
         if [[ -n ${STQ_KV:-} ]]; then stq_opts+=(--kv "$STQ_KV"); fi
         if [[ -n ${STQ_PLE:-} ]]; then stq_opts+=(--ple-io "$STQ_PLE"); fi

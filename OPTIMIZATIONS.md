@@ -51,10 +51,14 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | STQ 3-bit, DFlash2-8, automatic prefill | ✓ | Default | 32K, 172.2 tok/s historical result |
+| `STQ_EVERY=2` vs explicit interval 1 | ✓ | Optional | `rf-every-live.log`, `rf-every-reverse.log`, reserve 1,536 MiB: 154.00 → 162.23 adventure, 171.38 → 186.78 SQLite. Peak 15,800 MiB. Five visible short answers, count and recall matched in reverse runs; coding outputs differed. Compare against automatic settings before promotion. |
 | DFlash2 widths 6/8/10, NVFP4 KV, swap limits 4/16 | ✓ | No change | `rf-qwen4-speed-round.log`, 1,536 MiB reserve: 80/80 short checks; width 10 averaged 169.70 vs 169.30 tok/s for width 8. NVFP4 with 16 swaps varied from 154.9 to 174.7 tok/s in confirmation. |
 | PLE storage on dedicated Gen3 SSD | ✓ | Optional | `offload.py`; within 1% of system Gen4 decode in the private-pack comparison |
 | Fused batched PLE gate normalization and gated RMS | ✓ | No | Mixed paired results; isolated build only |
 | Private uncensored attention pack | ✓ | No | Separate local experiment; standard weights unchanged |
+| Faster expert frequency decay (0.85 → 0.55) | ✓ | No | `rf-decay-live.log`: adventure 160.25 → 162.10, SQLite 174.75 → 190.50. Adventure improvement below 2%. |
+| 128K NVFP4 vision with DFlash2-6 | ✓ | Optional | `rf-q4-vision.log`: Chrome identified, exact code after 121,842 prompt tokens, 5/5 short answers and 145.2 tok/s on subsequent adventure generation. Separate workload from 32K text. |
+| Caldera paired STQ projections specialized for 2,048 × 512 and reverse | ✓ | No | `rf-pair-live.log`, B/A/A/B, 1,536 MiB reserve. Adventure 161.10 → 162.35, SQLite 177.35 → 175.80 tok/s. All 20 short checks, four counts and four recall checks passed. Speed varied across runs; neither prompt met the adoption threshold. |
 | Port SaloQT verification kernels to STQ | — | No | Different engine and tensor layout; no direct port tested |
 
 ## [llama.cpp](https://github.com/ggml-org/llama.cpp) and [stew675 RDNA Boosts](https://github.com/stew675/llama-cpp-rdna-boosts) — Gemma 4
@@ -65,6 +69,23 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Foundry single-wave Q4_0 and multi-token MoE overlay | ✓ | Default | `build-rdna4-mmvq.py`; separate from the Boosts build |
 | r595 fixed and adaptive MTP | ✓ | Optional | `build-llama boosts`; adaptive 189.54 → 204.22 tok/s with 530 MiB headroom |
 | Individual block 0011 fusions and head-512 WMMA contribution | — | Unconfirmed | Full fork tested; no isolated attribution to either kernel |
+
+## Kernel research and measurement
+
+| Source and technique | Tested | Incorporated | Evidence or next comparison |
+|---|:---:|---|---|
+| [HIP performance guidelines](https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/performance_guidelines.html): rank kernel time, register requirements and copies | ✓ | Diagnostic | `trace_report.py` on Qwen4, detailed below |
+| [vLLM #28649](https://github.com/vllm-project/vllm/issues/28649): tune each matrix and MoE shape on gfx1201 | Partial | Method only | Author retracted the need for the FP8 dispatch patch. Group traces by actual launch geometry, compare warmed dispatch distributions, then confirm throughput and correctness. Current weights and engines differ from the reported FP8 setup. |
+| [Post-load graph checks](https://github.com/vllm-project/vllm/issues/28649#issuecomment-5023524556) and [AITER #5286](https://github.com/ROCm/aiter/issues/5286) | Partial | Validation | Repeat exact answers after long generations. For concurrent profiles repeat after batching. For split-K kernels requiring whole tiles, verify partition alignment or use the fallback. No AITER override or graph change. |
+| [GPUOpen RDNA4](https://gpuopen.com/learn/using_matrix_core_amd_rdna4/): matrix fragment layouts | — | Pending | Compare tiled verification with vector kernels at the actual batch sizes; include padding cost |
+| [Hipfire](https://github.com/warpfront/hipfire): decode-share | — | Pending | Compare temporary borrowing of cold expert memory with existing prefill pools. Include second-token latency. |
+| Hipfire: workload-specific hot sets | — | Pending | Compare separate prefill and decode rankings against current caches on held-out prompts |
+| [r9700-gemma4](https://github.com/vectorweft/r9700-gemma4): MMVQ 2–8 columns, MMQ scheduling, Q4_0 WMMA and attention 256/512 | — | Pending | Isolate changes on the 26B MoE; published 31B R9700 numbers do not transfer directly |
+| [whirl-llm](https://github.com/yaafi183307/whirl-llm) | — | Excluded | Reviewed tree lacked a verifiable inference implementation |
+
+Run `python3 trace_report.py PATH_TO_kernel_trace.csv --from-kernel exl3_pair_rows_v8_dev_kernel` on an engine-process rocprofv3 CSV capture (`--kernel-trace --memory-copy-trace --stats -f csv`). The optional substring starts at the first matching dispatch in file order. Paired memory copy CSV must be beside the kernel file with the same prefix. Shares use summed dispatch time, so concurrent work can overlap. Copy times exclude mapped host accesses; these fields cannot establish PCIe bytes, physical bandwidth or occupancy.
+
+Qwen4 STQ 32K DFlash2-8, 1,536 MiB reserve, 62-token prompt and 192 generated tokens, trace `1798021565360734879`: from the first paired expert projection, the 8,192 and 16,384 X grids used 11.03% and 7.39% of summed kernel time, 136 VGPRs each. `dm_combine4` used 6.58%, including potential CPU completion waits. Recorded explicit copies in this window: 271 H2D (10.86 ms), 56 D2H (4.93 ms). Profile timings only guide experiments; speed comparisons run without tracing.
 
 ## [RDNA4 recipes](https://github.com/parth-thakre/exl3-rdna4-recipes), [ExLlamaV3](https://github.com/turboderp-org/exllamav3) and [TabbyAPI](https://github.com/theroyallab/tabbyAPI)
 
@@ -87,6 +108,8 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | [tlee933 gfx1201](https://github.com/tlee933/llama.cpp-rdna4-gfx1201) | Review only | No | Native HIP build comparison; no fork-specific benchmark |
 | [Awesome RDNA](https://github.com/1337hero/awesome-rdna) | Review only | No | Discovery index; BetterBench and R9V remain research leads |
 | Foundry tuning and regression | ✓ | Optional | `tune.py`, `regression.py`, `storage_probe.py`; recommendations leave defaults unchanged |
+
+See [the next optimization pass](PLAN.md) for source-specific experiments and adoption criteria.
 
 ## Sequential speed review
 
