@@ -7,6 +7,19 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_system_reads(self):
+        from tune import nvme_snapshot, read_deltas
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for device, stats in [('nvme0n1','1 2 4096'), ('nvme1n1','1 2 -1'),
+                                  ('nvme2n1','1'), ('sda','1 2 1024')]:
+                (root/device).mkdir()
+                (root/device/'stat').write_text(stats)
+            before = nvme_snapshot(root)
+            self.assertEqual(before, {'nvme0n1':4096})
+            self.assertEqual(read_deltas(before, {'nvme0n1':5120, 'nvme3n1':128}), {'nvme0n1':0.5})
+            self.assertEqual(read_deltas(before, {'nvme0n1':0}), {})
+
     def test_optional_sensors(self):
         from tune import board_sensors, sample_board
         with tempfile.TemporaryDirectory() as tmp:

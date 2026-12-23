@@ -83,6 +83,24 @@ def sample_board(sensors, readings):
             readings.setdefault(key, []).append(value / scale)
 
 
+def nvme_snapshot(root=Path('/sys/block')):
+    """Linux block counters are in 512-byte sectors, including on 4K drives."""
+    result = {}
+    for device in root.glob('nvme*n*'):
+        try:
+            sectors = int((device/'stat').read_text().split()[2])
+            if sectors >= 0:
+                result[device.name] = sectors
+        except (OSError, ValueError, IndexError):
+            continue
+    return result
+
+
+def read_deltas(before, after):
+    return {name: (end-before[name])/2048 for name, end in after.items()
+            if name in before and end >= before[name]}
+
+
 def board_measure(gpu, *args, telemetry=None):
     """Sample total board use, including the desktop, until server cleanup."""
     sensor = gpu/'mem_info_vram_used'
@@ -90,6 +108,7 @@ def board_measure(gpu, *args, telemetry=None):
     done = threading.Event()
     errors = []
     sensors = board_sensors(gpu) if telemetry is not None else {}
+    initial_reads = nvme_snapshot() if telemetry is not None else {}
     readings = {}
     start = time.monotonic()
 
@@ -117,6 +136,7 @@ def board_measure(gpu, *args, telemetry=None):
         raise SystemExit(f'Board peak {mib} MiB exceeds 15850 MiB; increase reserve before retrying')
     if telemetry is not None:
         telemetry['elapsed_s'] = round(time.monotonic() - start, 3)
+        telemetry['system_nvme_read_mib'] = read_deltas(initial_reads, nvme_snapshot())
         for key, values in readings.items():
             telemetry[key] = dict(mean=round(sum(values)/len(values), 2), peak=max(values), samples=len(values))
     return (*result, mib)

@@ -4,6 +4,8 @@ Target: Linux, Ryzen 7 5800X, 64 GiB RAM, one desktop RX 9070 XT (gfx1201, 16 GB
 
 ## 0. Measurement and acceptance
 
+`whole_trial.system_nvme_read_mib` records reads by Linux NVMe namespace from startup through cleanup. This includes model verification and unrelated system I/O. Page-cache hits do not generate device reads. A missing or reset counter is excluded; zero means the counter did not advance.
+
 `tune.py` and `regression.py` record `whole_trial` elapsed seconds and sampled board power, GPU busy and memory busy (mean, peak and valid sample count where available). The 150 ms sampling interval includes startup, requests, shutdown and the desktop. Memory busy is utilization, not a bandwidth estimate. The VRAM guard remains mandatory and rejects the trial after cleanup. Missing optional readings are omitted.
 
 - [x] Kernel, register, LDS and scratch report by launch geometry; union of dispatch intervals and overlap with explicit copies. Mapped reads do not appear as ordinary DMA copies.
