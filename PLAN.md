@@ -75,7 +75,7 @@ Local verification: 39 offline tests passed, plus 46 installer checksums and the
 | Gemma | 2304 MiB reserve, microbatch 128 | 110.35 | 15716 |
 | Glimmer | 64K Q6 DFlash2-15 | 97.0 | 15496 |
 
-Single 1,024-token runs including reasoning. These check the launch profiles under desktop load; use paired trials for speed comparisons.
+Single 1,024-token runs including reasoning. These check the launch profiles under desktop load; use paired trials for speed comparisons. **Six of seven passed.** Bolt's four-layer CPU placement hit the guard. The eight-layer retry timed out before launch at 1,802 MiB idle (limit 1,536 MiB). Resume with `BOLT_CPU_MOE=8 tools/native-python/bin/python regression.py --run bolt` after setting `BOLT_DIR` as in BOLT.md. The separate Gemma Boosts Q8 trial reached 15,924 MiB at a 2,304 MiB reserve; the 3,072 MiB retry was blocked before launch. Neither fallback has a confirmed speed result.
 
 - [ ] Workload tuner with per-engine build and GPU identity, rollback, deterministic controls and latency/power options. Recheck six model launches, checksums, offline tests, prompt regression, long decode, context, vision, interrupted loads and desktop guard. Update source checklist, v0.1 comparisons and local package. No push, tag or release without explicit approval.
 - [ ] [Awesome RDNA](https://github.com/1337hero/awesome-rdna) is a discovery index. [whirl-llm](https://github.com/yaafi183307/whirl-llm) needs a verifiable inference implementation. [vramshare](https://github.com/Cinderella-Man/vramshare) peer transfers remain out of scope on one GPU.
