@@ -4,6 +4,8 @@
 
 ### Follow-up speed tests
 
+- **Nemotron 3.5 Bolt:** added an optional [local REAP50 profile](BOLT.md) with LiLiCorr-4 and CPU vision. Compared with the same Q8 KV and CPU placement without drafting, adventure rose from 56.57 to 95.22 tok/s and SQLite from 56.80 to 88.63. There was no v0.1 Bolt profile.
+
 - **Qwen4 STQ:** opt-in learned expert placement improved sustained coding on held-out prompts at 32K with 1,536 MiB reserve. Across eight launches, adventure rose from 160.60 to 178.10 tok/s and SQLite from 170.58 to 206.93. Short end-to-end throughput fell 4.3%. Automatic placement stays the default. See [learning instructions](OPTIMIZATIONS.md) before using `python3 tune.py qwen4 --learned-profile --run`.
 
 - **Inkling:** `python3 tune.py inkling --run` now compares greedy DSpark depths 5 and 6 at the same 0.7 threshold. Depth 6 gained 4.0% and 10.0% on two 1,024-token reasoning workloads. Keep depth 5 for the default sampled server; the sampled comparison did not reproduce both gains.

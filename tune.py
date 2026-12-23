@@ -21,6 +21,7 @@ PROFILES = {
     'compact': ('NCX_SCRATCH_MAX', '64', '32'),
     'inkling': ('INK_SPEC', '32:5:p0.7', '32:6:p0.7'),
     'glimmer': ('GLIMMER_SPEC', '64:15:512:q6', '64:15:1024:q6'),
+    'bolt': ('BOLT_DEPTH', '4', '2'),
 }
 
 

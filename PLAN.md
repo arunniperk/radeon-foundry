@@ -57,8 +57,8 @@ Status: a private Linux reader passed byte comparisons against synchronous reads
 
 - [x] Inspect the local GGUF headers. The 74B-A9B-labelled REAP50 file is the `nemotron_h_moe` target. The two 24GB-labelled files are a LiLiCorr `dflash` draft and a `nemotron_omni` vision projector.
 - [x] Compare tensor metadata. The pruned target stores 40,942,315,344 tensor elements across 843 tensors; report it separately from the full 74B model. All 131,072 vocabulary entries match the draft byte for byte. Its six taps (2, 19, 36, 52, 69, 86) fit within 88 layers and feed a 24,576-to-4,096 projection. The vision projector outputs 4,096 features. These checks establish compatible dimensions only.
-- [ ] Confirm target loading and reference answers at short context on the RX 9070 XT. Screen expert placement, context and KV choices. Verify draft and projector compatibility separately before benchmarking speculation or vision. Keep files local and preserve the desktop memory guard.
-- [ ] Add a seventh regression profile only after validation. Record observed rates and any unsupported combinations separately.
+- [x] Confirm target loading and reference answers at 8K on the RX 9070 XT. Screen CPU expert placement and KV choices. Verify draft and projector independently and together. Longer contexts remain unqualified.
+- [x] Add a seventh, explicit [local regression profile](BOLT.md). The installed-build smoke test passed five short checks and measured 91.64 tok/s on adventure, with peak board use of 15,637 MiB.
 
 ## 8. Integration and local release checks
 

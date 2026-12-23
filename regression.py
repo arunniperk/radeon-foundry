@@ -1,4 +1,4 @@
-"""Run the six local benchmark profiles sequentially and retain per-model evidence."""
+"""Run installed profiles sequentially. Pass bolt explicitly for local REAP50 weights."""
 import argparse
 import json
 import os
@@ -12,7 +12,7 @@ def main():
     parser.add_argument('models', nargs='*', metavar='MODEL', help=', '.join(PROFILES))
     parser.add_argument('--run', action='store_true', help='Load models and issue requests')
     args = parser.parse_args()
-    models = args.models or list(PROFILES)
+    models = args.models or [name for name in PROFILES if name != 'bolt']
     if len(set(models)) != len(models) or set(models) - PROFILES.keys():
         parser.error('Choose each supported model at most once')
     print('Sequential regression:', ', '.join(models), flush=True)

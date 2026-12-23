@@ -30,6 +30,16 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Dedicated SSD and 16/24/28 GiB pinned RAM budgets | ✓ | Optional | `offload.py`, `NCX_PIN_GIB`; automatic RAM budget fastest in the comparison |
 | RAM-first upload ordering and asynchronous disk worker | ✓ | No | Private prototypes; inconsistent decode and short-response trade-offs |
 
+## Nemotron 3.5 Bolt — [local REAP50 IQ2_XXS](BOLT.md)
+
+| Experiment | Tested | Adopted | Evidence on RX 9070 XT |
+|---|---|---|---|
+| llama.cpp HIP, 8K, microbatch 128 | ✓ | Reference | Initial adventure 60.81 tok/s without draft, 96.62 with LiLiCorr-4. The latter used 15,817 MiB and reducing microbatch to 64 crossed the 15,850 MiB guard. |
+| Q8 KV, automatic placement, requested 2,816 MiB reserve | ✓ | No | Depth 4: 95.31 adventure / 97.82 SQLite with only 2.34 MiB below the guard. Depth 7: 43.38 / 49.82. |
+| Q8 KV, three CPU expert layers | ✓ | No | Depth 4: 100.47 / 96.56 in one screen. Depth 6 crossed the guard. |
+| Q8 KV, four CPU expert layers | ✓ | Local profile | Five short checks and 6,044-token exact recall passed at depths 0, 2 and 4. The 1–150 count exhausted 1,024 tokens before a visible answer in all three cases. |
+| CPU vision projector | ✓ | Optional | Chrome icon recognized without draft and with LiLiCorr-4. This single icon does not test general visual accuracy. |
+
 ## [SaloQT / rdna4-amd-infer](https://github.com/SaloQT/rdna4-amd-infer) — Inkling 2 Mini
 
 | Optimization | Tested | Incorporated | Evidence or decision |

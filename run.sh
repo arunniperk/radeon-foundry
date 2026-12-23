@@ -2,14 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
-[[ $# == 1 ]] || { echo 'Usage: ./run.sh qwen4|inkling|gemma|qwen38|compact|glimmer'; exit 2; }
+[[ $# == 1 ]] || { echo 'Usage: ./run.sh qwen4|inkling|gemma|qwen38|compact|glimmer|bolt'; exit 2; }
 scripts=$PWD
-case $1 in qwen4|inkling|gemma|qwen38|compact|glimmer) ;; *) exit 2 ;; esac
+case $1 in qwen4|inkling|gemma|qwen38|compact|glimmer|bolt) ;; *) exit 2 ;; esac
+if [[ $1 == bolt && ! -x build/nemo-hip/bin/llama-server ]]; then
+    echo 'Bolt requires the local llama.cpp HIP build used by Gemma. See BOLT.md.' >&2; exit 1
+fi
 [[ -x tools/native-python/bin/python ]] || { echo "Run ./setup.sh $1 first"; exit 1; }
 export PATH="$PWD/tools/native-python/bin:$PATH"
 ROCR_VISIBLE_DEVICES=$(python3 "$scripts/gpu_devices.py" --hip)
 export ROCR_VISIBLE_DEVICES
 case $1 in
+    bolt) exec python3 "$scripts/bolt.py" ;;
     inkling) exec python3 "$scripts/ie-bench.py" --serve "${INK_SPEC:-32:5:p0.7:t1:low}" ;;
     glimmer) exec python3 "$scripts/glimmer-bench.py" --serve "${GLIMMER_SPEC:-64:15:512:q6}" ;;
     compact)
