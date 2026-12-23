@@ -11,7 +11,9 @@ class ReportTests(unittest.TestCase):
             trace.write_text('Kernel_Name,Start_Timestamp,End_Timestamp,Workgroup_Size_X,Grid_Size_X,Grid_Size_Y,VGPR_Count,LDS_Block_Size,Scratch_Size\n'
                              + ''.join(f'pair,0,{i},32,64,2,16,0,0\n' for i in range(1,21))
                              + 'pair,0,1,32,64,3,16,0,0\n')
-            first, second = summarize(trace)['kernels']
+            report = summarize(trace)
+            first, second = report['kernels']
+            self.assertEqual(report['families'], [dict(name='pair', calls=21, variants=2, ns=211, share_pct=100)])
             self.assertEqual((first['p50_ns'],first['p95_ns']), (10,19))
             self.assertEqual(second['grid'], (64,3,1))
 

@@ -42,15 +42,26 @@ def summarize(path, marker=None, first=0, stop=None):
     if not total:
         raise ValueError('No timed kernel dispatches matching this selection')
     kernels = []
+    families = {}
     for key, durations in sorted(groups.items(), key=lambda item: -sum(item[1])):
         name, geometry, vgpr, lds, scratch = key
         calls, ns = len(durations), sum(durations)
+        # Group plain demangled kernel names across templates and launch sizes.
+        # Preserve namespace qualifiers to avoid merging unrelated implementations.
+        family = name.replace('(anonymous namespace)::', '').split('(')[0].split('<')[0].removeprefix('void ')
+        group = families.setdefault(family, dict(name=family, calls=0, ns=0, variants=0))
+        group['calls'] += calls
+        group['ns'] += ns
+        group['variants'] += 1
         durations.sort()
         kernels.append(dict(name=name, calls=calls, block_x=geometry[0], grid_x=geometry[3],
                             block=geometry[:3], grid=geometry[3:],
                             p50_ns=durations[(calls-1)//2], p95_ns=durations[(95*calls-1)//100],
                             vgpr=int(vgpr), lds=int(lds), scratch=int(scratch),
                             ms=round(ns/1e6, 3), share_pct=round(100*ns/total, 3)))
+    ranking = sorted(families.values(), key=lambda group: -group['ns'])
+    for group in ranking:
+        group['share_pct'] = round(100*group['ns']/total, 3)
     copies = {}
     copy_path = path.with_name(path.name.removesuffix('kernel_trace.csv')+'memory_copy_trace.csv')
     if copy_path.exists():
@@ -71,7 +82,7 @@ def summarize(path, marker=None, first=0, stop=None):
                 span_ms=(end-start)/1e6, summed_kernel_ms=total/1e6,
                 kernel_union_ns=kernel_ns, copy_union_ns=copy_ns if copy_path.exists() else None,
                 copy_kernel_overlap_ns=overlap if copy_path.exists() else None,
-                copies=copies if copy_path.exists() else None, kernels=kernels)
+                copies=copies if copy_path.exists() else None, families=ranking, kernels=kernels)
 
 
 if __name__ == '__main__':

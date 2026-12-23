@@ -115,6 +115,19 @@ See [the next optimization pass](PLAN.md) for source-specific experiments and ad
 
 ## Sequential speed review
 
+The `families` section of `trace_report.py` combines launch geometries and template variants using demangled name prefixes. In the Qwen3.8 middle window below, mapped row copies accounted for 41.915%, multi-column MMVQ 8.830%, fused gate/up 6.003%, IQ4_XS MMVQ 5.356%, and `wait_copy_i32_kernel` 4.849% of summed kernel duration. Wait and mapped-copy kernels may spend time waiting for host signals. The CSV did not include transferred byte counts. Use the full `kernels` list for individual dispatch decisions.
+
+Qwen3.8 32K MTP-3 transfer tests (`rf-q38-transfer.log`), paired candidate/control/control/candidate with 2,304 MiB reserve. Rates are mean generated tokens/s per 1,024-token request. The 16 launches passed 80 short checks, 16 exact counts and 16 document recalls. Peak 14,811 MiB. The engine appends to its log; only inspect records after the final `engine started:` for each launch.
+
+| Setting, control → candidate | Adventure | SQLite |
+|---|---:|---:|
+| `STRATA_ADAPT_FETCH` 0 → 2 | 80.90 → 77.25 | 81.55 → 84.35 |
+| `--pcie-frac` automatic → 0.30 | 78.95 → 76.20 | 81.25 → 82.30 |
+| `--pool-workers` 7 → 6 | 75.90 → 78.45 | 82.00 → 78.35 |
+| `STRATA_PCIE_AUTO_SPLIT` 0 → 1 | 82.00 → 78.65 | 81.85 → 79.90 |
+
+Retain all four defaults. No candidate improved both workloads; adventure controls also varied by more than 5% in the fixed-share and worker comparisons. These are isolated settings tests, not measurements at the shipping reserve.
+
 Qwen4 prompt CPU share (`rf-q4-ppcpu.log`): 32K DFlash2-8, reserve 1,792 MiB. At requested shares 0.6 / 0 / 0.3 and then reversed, mean prefill for 4,634 tokens was 1,190 / 1,198 / 1,147 ms respectively. For 18,404 tokens it was 2,915 / 2,892 / 2,915 ms. All 12 approval numbers matched exactly, with no cached tokens. Peak 15,337 MiB. The 0.3 setting lost the shorter prefill in the reverse comparison; the longer prefill varied by under 1% across means. Leave unchanged. The fact was at the end of each prompt, so this checks document processing and answer format rather than retrieval from the middle.
 
 At 1,792 MiB reserve, automatic placement → interval 2 across eight extended Qwen4 runs: adventure 154.93 → 162.58 tok/s, SQLite 181.65 → 170.68, short end-to-end 102.27 → 101.11. All answer checks passed. Peak 15,327 MiB. At 1,024 MiB the candidate exceeded the guard (16,090 MiB). Keep automatic placement. Evidence: `rf-q4-1792-interval.log`, `rf-q4-1792-reverse.log`. `tune.py qwen4 --cache-interval` and `--learned-profile` compare one setting at a time with at least 1,536 MiB reserve. Add `--run` for the adventure benchmark.
