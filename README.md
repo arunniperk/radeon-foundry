@@ -1,20 +1,44 @@
 ![Radeon Foundry v0.1 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
 
-# Radeon Foundry v0.1
+# Radeon Foundry v0.2 — development preview
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-Build and run six local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. Choose a model and the installer fetches the matching engine, weights and draft model, then prepares a tuned HIP server. All servers listen on localhost.
+Run local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. The installer fetches the engine, weights and draft model for six profiles. A seventh profile, [Nemotron 3.5 Bolt REAP50](BOLT.md), uses files you supply. All servers listen on localhost.
 
 The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.1 storage comparison](#v01-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
 
-## Original vs. optimized performance
+## What's new in v0.2
+
+The six v0.1 profiles keep their generation defaults. You can now tune expert placement for coding, reuse prompt state across requests, and run two Glimmer requests concurrently. The options below are **opt-in**. Each row compares the same workload with the option off and on, rather than comparing separate release runs.
+
+| Model | Workload and change | Control | Tuned | Improvement |
+|---|---|---:|---:|---:|
+| Qwen4 STQ | SQLite coding, learned expert placement | 170.58 tok/s | **206.93 tok/s** | +21.3% |
+| Qwen4 STQ | Adventure coding, learned expert placement | 160.60 tok/s | **178.10 tok/s** | +10.9% |
+| Inkling 2 Mini | Restore a saved prompt after restart | 4,951 ms | **150 ms** | 97.0% less time |
+| Gemma 4 | Adventure coding, RDNA Boosts adaptive MTP at 8K | 193.56 tok/s | **211.01 tok/s** | +9.0% |
+| Qwen3.8 Flash Next | Reuse a document checkpoint after changing only the question | 5.55 s | **1.63 s** | 70.6% less time |
+| Mistral 5 Nano | Process a warm 3,871-token prompt using a dynamic memory pool | 4.139 s | **2.322 s** | 43.9% less time |
+| Muse Glimmer | Two simultaneous requests at 128K, combined throughput | 87.84 tok/s | **132.31 tok/s** | +50.6% |
+
+**Choosing a profile:** Qwen4's learned placement reduced short-request throughput by 4.3%. Qwen3.8's question-only checkpoint setting made edits to document facts 11% slower. Glimmer's two-request result measures total throughput across both users. For long documents, optional profiles passed recall at **120,863 tokens** on Mistral and **241,832 tokens** on Glimmer.
+
+### New model and tuning tools
+
+- **Nemotron 3.5 Bolt:** The local REAP50 IQ2_XXS profile supports LiLiCorr drafting and CPU vision. At 8K, drafting raised adventure decode from **56.57 to 95.22 tok/s** with the same CPU placement. If VRAM is tight, `BOLT_CPU_MOE=8` moves more expert work to the CPU. See [Bolt setup and checksums](BOLT.md).
+- **Workload tuning:** `tune.py` records GPU and engine identities. Use `--screen` for a quick comparison or `--max-mean-watts` to filter recommendations by measured board power. Neither changes GPU power limits. See [tuning and rollback](TUNING.md).
+- **Validation:** All seven profiles passed regression across separate launches, including higher-memory-reserve retries for Gemma and additional CPU placement for Bolt. All 40 offline tests and 49 file checks passed. See [regression settings and peak VRAM](PLAN.md#8-integration-and-local-release-checks).
+
+[v0.1 vs. v0.2 benchmarks](CHANGELOG.md) · [Optimization checklist and sources](OPTIMIZATIONS.md) · [Detailed experiments](V02.md)
+
+## v0.1 baseline: original vs. optimized performance
 
 ![Original and optimized decode speeds for six models on the RX 9070 XT. Gemma 4 reached 191.44 tokens per second, and Muse Glimmer had the largest relative gain at 14.47×.](./assets/decode-speed.svg)
 
 **Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
 
-| Model | Original tok/s | Final tok/s |
+| Model | Original tok/s | v0.1 tok/s |
 |---|---:|---:|
 | Qwen4 35B-A3B | 129.20 | **172.20** |
 | Inkling 2 Mini | 51.10 | **171.50** |
@@ -26,8 +50,6 @@ The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT runn
 These are historical measurements from individual runs and repeat averages. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing conventions, quantization, draft models and context changed for several rows. The Qwen3.8 final setting was retained after retesting; the difference from the original run may reflect normal variation.
 
 For more comparable measurements, **Qwen4 STQ at 32K** went from 135.5 with MTP-4 to 171.8 with DFlash2-8. **Glimmer EXL3 at 64K** went from 98.82 at depth 7 to 108.25 at depth 15. [Tuning notes](TUNING.md) explain the selected settings, rejected alternatives and Inkling’s separate long-answer test.
-
-See the [performance changelog](CHANGELOG.md) for comparisons with the previous release, including document latency, concurrent throughput and context limits.
 
 ## 1. Prepare Linux
 
