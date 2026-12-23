@@ -1,6 +1,6 @@
-![Radeon Foundry v0.1 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
+![Radeon Foundry v0.2 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
 
-# Radeon Foundry v0.2 — development preview
+# Radeon Foundry v0.2
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
@@ -32,22 +32,25 @@ The six v0.1 profiles keep their generation defaults. You can now tune expert pl
 
 [v0.1 vs. v0.2 benchmarks](CHANGELOG.md) · [Optimization checklist and sources](OPTIMIZATIONS.md) · [Detailed experiments](V02.md)
 
-## v0.1 baseline: original vs. optimized performance
+## Decode tokens per second: original through v0.2
 
-![Original and optimized decode speeds for six models on the RX 9070 XT. Gemma 4 reached 191.44 tokens per second, and Muse Glimmer had the largest relative gain at 14.47×.](./assets/decode-speed.svg)
+![Decode speeds for seven models on the RX 9070 XT. Gemma led the selected v0.2 tuning runs at 211.01 tok/s. Inkling led the final desktop regression at 164.80 tok/s.](./assets/decode-speed.svg)
 
 **Decode tokens per second**, measured on the reference machine with the same text-adventure coding prompt and a 1,024-token output cap. Higher is faster. Context is the configured window, not the length of the test prompt.
 
-| Model | Original tok/s | v0.1 tok/s |
-|---|---:|---:|
-| Qwen4 35B-A3B | 129.20 | **172.20** |
-| Inkling 2 Mini | 51.10 | **171.50** |
-| Gemma 4 26B-A4B | 108.03 | **191.44** |
-| Qwen3.8 Flash Next 122B | 78.70 | **82.30** |
-| Mistral 5 Nano 95B / NemoChonk Compact | 66.00 | **69.20** |
-| Muse Glimmer 1.5 30B | 7.48 | **108.25** |
+| Model | Original | v0.1 | v0.2 tuned | v0.2 final regression |
+|---|---:|---:|---:|---:|
+| Qwen4 35B-A3B | 129.20 | 172.20 | **178.10** | 148.90 |
+| Inkling 2 Mini | 51.10 | 171.50 | **174.95** | 164.80 |
+| Gemma 4 26B-A4B | 108.03 | 191.44 | **211.01** | 110.35 |
+| Qwen3.8 Flash Next 122B | 78.70 | 82.30 | **82.75** | 73.80 |
+| Mistral 5 Nano 95B / NemoChonk Compact | 66.00 | 69.20 | **69.30** | 62.10 |
+| Muse Glimmer 1.5 30B | 7.48 | 108.25 | **101.52** | 97.00 |
+| Nemotron 3.5 Bolt REAP50 | — | — | **95.22** | 62.27 |
 
-These are historical measurements from individual runs and repeat averages. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing conventions, quantization, draft models and context changed for several rows. The Qwen3.8 final setting was retained after retesting; the difference from the original run may reflect normal variation.
+**v0.2 tuned** shows selected experiments: learned placement for Qwen4, greedy DSpark-6 for Inkling, adaptive MTP for Gemma, checkpoints for Qwen3.8, dynamic prefill for Mistral, a 1,024-token chunk for Glimmer and LiLiCorr-4 for Bolt. Bolt first appeared in v0.2. **Final regression** shows the seven successful [desktop runs](PLAN.md#8-integration-and-local-release-checks). Gemma used a larger VRAM reserve and Bolt ran more experts on the CPU to stay within the desktop memory limit.
+
+These measurements mix individual runs and repeat averages from different sessions. They include reasoning tokens and exclude prompt processing. A capped response can consist largely of reasoning; speed does not establish code correctness. Engine timing, quantization, drafts and context vary. Use the paired comparisons above to assess individual changes.
 
 For more comparable measurements, **Qwen4 STQ at 32K** went from 135.5 with MTP-4 to 171.8 with DFlash2-8. **Glimmer EXL3 at 64K** went from 98.82 at depth 7 to 108.25 at depth 15. [Tuning notes](TUNING.md) explain the selected settings, rejected alternatives and Inkling’s separate long-answer test.
 
@@ -182,7 +185,7 @@ python3 glimmer-bench.py 64:7:512:q6 64:15:512:q6
 python3 glimmer-report.py logs/glimmer-*
 ```
 
-The default Inkling **server** uses low reasoning effort and sampling for completed answers. The table uses the greedy **benchmark** preset above. Earlier model variants are historical references; the installer only fetches the six selected profiles.
+The default Inkling **server** uses low reasoning effort and sampling for completed answers. The final regression uses the greedy depth-5 **benchmark** preset above. To reproduce the tuned depth-6 preset, use `python3 ie-bench.py 32:6:p0.7`. Earlier model variants are historical references; the installer only fetches the six selected profiles.
 
 ## 5. Compare local settings
 
