@@ -136,7 +136,15 @@ Qwen4 prompt CPU share (`rf-q4-ppcpu.log`): 32K DFlash2-8, reserve 1,792 MiB. At
 
 At 1,792 MiB reserve, automatic placement → interval 2 across eight extended Qwen4 runs: adventure 154.93 → 162.58 tok/s, SQLite 181.65 → 170.68, short end-to-end 102.27 → 101.11. All answer checks passed. Peak 15,327 MiB. At 1,024 MiB the candidate exceeded the guard (16,090 MiB). Keep automatic placement. Evidence: `rf-q4-1792-interval.log`, `rf-q4-1792-reverse.log`. `tune.py qwen4 --cache-interval` and `--learned-profile` compare one setting at a time with at least 1,536 MiB reserve. Add `--run` for the adventure benchmark.
 
-Qwen4 STQ learned ranking (`rf-q4-hot.log`): Caldera collected expert usage on three separate 1,024-token Python requests (CSV pivot tables, dependency sorting, rolling percentiles). At 32K DFlash2-8, 1,536 MiB reserve, first paired test without → with ranking: adventure 156.75 → 179.05, SQLite 167.10 → 199.25, short end-to-end 99.85 → 99.64 tok/s. All four runs passed the five short checks, exact counting and recall. Both long outputs varied. Peak 15,582 MiB. Preliminary, pending reversed order.
+Qwen4 STQ learned ranking (`rf-q4-hot.log`, `rf-q4-hot-reverse.log`): Caldera collected expert usage on three separate 1,024-token Python requests (CSV pivot tables, dependency sorting, rolling percentiles). Held-out requests used 32K DFlash2-8 and 1,536 MiB reserve throughout. A = automatic, B = learned. Rates in tok/s, automatic → learned:
+
+| Order | Adventure decode | SQLite decode | Short end-to-end |
+|---|---:|---:|---:|
+| B/A/A/B | 156.75 → 179.05 | 167.10 → 199.25 | 99.85 → 99.64 |
+| A/B/B/A | 164.45 → 177.15 | 174.05 → 214.60 | 104.27 → 95.68 |
+| Both | 160.60 → 178.10 (+10.9%) | 170.58 → 206.93 (+21.3%) | 102.06 → 97.66 (−4.3%) |
+
+Keep this optional for sustained coding. Every paired comparison improved both long prompts, but short performance fell and controls varied by over 5% across sessions. All eight launches passed the same five short checks, exact count and recall with identical visible answers. Each coding prompt produced seven distinct visible responses across eight runs; 1,024-token speeds do not establish code correctness. Peak 15,679 MiB. No extrapolation to 128K, other weights or other workloads.
 
 Experimental local workflow: `STQ_PROFILE=learn ./run.sh qwen4`, send representative requests, then shut down gracefully so Caldera saves the ranking. `STQ_PROFILE=use ./run.sh qwen4` loads it without updating. Both modes default to 1,536 MiB reserve. Compare against `STQ_RESERVE=1536 ./run.sh qwen4`. Keep `build/caldera/home/qwen4-stq-experts.bin` private; it reflects workload characteristics. Move it aside before learning again or changing packs. Omit `STQ_PROFILE` to disable both saving and loading.
 
