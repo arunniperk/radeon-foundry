@@ -64,5 +64,18 @@ Status: keep the sampled DSpark-5 profile. The GPU trace, scheduling, sampled ro
 
 ## 8. Integration and local release checks
 
+Local verification: 39 offline tests passed, plus 46 installer checksums and the three Bolt files. The 64K Glimmer draft-cache control reached 15,892 MiB before comparison. After freeing desktop memory, the first four regression profiles passed. Gemma F16 with microbatch 128 reached 16,122 MiB at the default reserve; the engine logged that it excluded the assistant from its fit estimate. Reject that trial and increase the reserve.
+
+| Regression profile | Explicit setting | Decode tok/s | Board peak MiB |
+|---|---|---:|---:|
+| Qwen4 STQ | 1792 MiB reserve | 148.9 | 15490 |
+| Qwen3.8 | 2304 MiB reserve | 73.8 | 15359 |
+| Compact | 2304 MiB reserve | 62.1 | 15801 |
+| Inkling | 32K greedy DSpark-5 | 164.8 | 14987 |
+| Gemma | 2304 MiB reserve, microbatch 128 | 110.35 | 15716 |
+| Glimmer | 64K Q6 DFlash2-15 | 97.0 | 15496 |
+
+Single 1,024-token runs including reasoning. These check the launch profiles under desktop load; use paired trials for speed comparisons.
+
 - [ ] Workload tuner with per-engine build and GPU identity, rollback, deterministic controls and latency/power options. Recheck six model launches, checksums, offline tests, prompt regression, long decode, context, vision, interrupted loads and desktop guard. Update source checklist, v0.1 comparisons and local package. No push, tag or release without explicit approval.
 - [ ] [Awesome RDNA](https://github.com/1337hero/awesome-rdna) is a discovery index. [whirl-llm](https://github.com/yaafi183307/whirl-llm) needs a verifiable inference implementation. [vramshare](https://github.com/Cinderella-Man/vramshare) peer transfers remain out of scope on one GPU.

@@ -10,7 +10,9 @@ DRAFT = 'NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr.gguf'
 PROJECTOR = 'mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf'
 
 
-def command(directory, depth, vision):
+def command(directory, depth, vision, cpu_moe='4'):
+    if cpu_moe not in ('4', '8', '12'):
+        raise ValueError('BOLT_CPU_MOE must be 4, 8 or 12')
     if depth not in ('0', '2', '4') or vision not in ('0', '1'):
         raise ValueError('BOLT_DEPTH must be 0, 2 or 4; BOLT_VISION must be 0 or 1')
     def weight(name):
@@ -21,7 +23,7 @@ def command(directory, depth, vision):
     args = ['build/nemo-hip/bin/llama-server', '-m', weight(TARGET), '--alias', 'bolt-reap50',
             '--host', '127.0.0.1', '--port', '8081', '-np', '1', '-t', '8', '-c', '8192',
             '-ub', '128', '--fit-target', '2048', '-fa', 'on', '--jinja',
-            '-ctk', 'q8_0', '-ctv', 'q8_0', '--n-cpu-moe', '4']
+            '-ctk', 'q8_0', '-ctv', 'q8_0', '--n-cpu-moe', cpu_moe]
     if depth != '0':
         args += ['--spec-type', 'draft-lilicorr', '--spec-draft-model', weight(DRAFT),
                  '--spec-draft-n-max', depth, '--spec-draft-ngl', 'all', '--spec-draft-p-min', '0']
@@ -32,7 +34,7 @@ def command(directory, depth, vision):
 
 def main():
     args = command(Path(os.getenv('BOLT_DIR', 'models/bolt')), os.getenv('BOLT_DEPTH', '4'),
-                   os.getenv('BOLT_VISION', '0'))
+                   os.getenv('BOLT_VISION', '0'), os.getenv('BOLT_CPU_MOE', '4'))
     used = primary()/'mem_info_vram_used'
     os.environ['ROCR_VISIBLE_DEVICES'] = hip_id()
     os.environ['LD_LIBRARY_PATH'] = str(Path(args[0]).resolve().parent)

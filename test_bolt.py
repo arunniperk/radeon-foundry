@@ -31,6 +31,13 @@ class LocalBolt(unittest.TestCase):
         self.assertIn('--no-mmproj-offload', args)
         self.assertEqual(args[args.index('--spec-draft-n-max')+1], '4')
 
+    def test_cpu_placement(self):
+        for count in ('4','8','12'):
+            args = command(self.root, '0', '0', count)
+            self.assertEqual(args[args.index('--n-cpu-moe')+1], count)
+        with self.assertRaises(ValueError):
+            command(self.root, '0', '0', '0')
+
     def test_invalid_options(self):
         for depth, vision in [('6','0'), ('0','true')]:
             with self.assertRaises(ValueError):

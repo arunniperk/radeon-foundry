@@ -2,6 +2,8 @@
 
 Use this optional profile with the three files listed in `bolt.sha256`. The 16 GB REAP50 IQ2_XXS target contains 40.94 billion stored tensor elements. The 74B designation describes the parent model. The two files labelled 24GB are the LiLiCorr draft and the vision projector. The launcher uses the same HIP `llama-server` build as Gemma. There is no Bolt download step, and the six-model setup and regression stay unchanged.
 
+If the desktop memory guard stops Bolt, try `BOLT_CPU_MOE=8 ./run.sh bolt` after setting `BOLT_DIR`. This increases the number of initial layers whose experts run on the CPU from four to eight. Twelve is also supported as a fallback. More CPU work may reduce throughput. Unset `BOLT_CPU_MOE` to restore the default.
+
 From the repository root, with the existing HIP build installed:
 
 ```bash

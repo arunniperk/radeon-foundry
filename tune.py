@@ -32,7 +32,7 @@ def placement(model, env):
         'qwen4': ('STQ_RESERVE','STQ_CTX','STQ_KV','WIDTH','STQ_EVERY','STQ_PROFILE'),
         'gemma': ('GEMMA_RESERVE','UBATCH','GEMMA_CTX','GEMMA_ENGINE','GEMMA_KV','GEMMA_MTP'),
         'compact': ('RF_COMPACT_RESERVE','NCX_PIN_GIB','NCX_SCRATCH_MAX','RF_MTP_POOL'),
-        'bolt': ('BOLT_DEPTH','BOLT_VISION'),
+        'bolt': ('BOLT_DEPTH','BOLT_VISION','BOLT_CPU_MOE'),
         'inkling': ('INK_SPEC','INK_THREADED'),
         'glimmer': ('GLIMMER_SPEC','RF_EXL_SLOTS'),
     }

@@ -137,6 +137,7 @@ Qwen4 STQ 32K DFlash2-8, 1,536 MiB reserve, 62-token prompt and 192 generated to
 |---|:---:|---|---|
 | Glimmer 3 bpw EXL3, Q6 KV, DFlash2-15, 64K | ✓ | Default | `glimmer-bench.py`; 108.25 tok/s historical result |
 | Glimmer adaptive draft confidence | ✓ | No | Slower than fixed depth |
+| Glimmer 32K Q6 paired confirmation | ✓ | No | Grouped split multiplier 2 raised adventure from 95.61 to 108.74 tok/s but SQLite fell from 148.84 to 147.95. At fixed low effort, Q4 → Q6 draft KV changed adventure from 95.74 to 95.54 and SQLite from 149.30 to 148.41. Two launches per setting; retain default attention and Q4 draft. |
 | Glimmer 64K attention and selector codebook screen | ✓ | No | Control 101.28/157.23 adventure/SQLite tok/s; GPU codebooks 100.02/156.23, split multiplier 2 with grouping retained 114.87/154.70, 32-wide single-stage tiles 89.46/151.70. All four passed vision, counting, arithmetic and recall. Repeat control stopped at 15,858 MiB. Single observations only; exclude the draft-KV run that also changed reasoning effort. |
 | Glimmer larger prefill chunks and 256K Q4 KV | ✓ | Optional | Recall passed at 241,832 tokens; limited VRAM headroom |
 | Glimmer two concurrent slots at 128K Q6 | ✓ | Optional | 87.84 → 132.31 aggregate tok/s; not single-user speed |
