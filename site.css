@@ -686,6 +686,7 @@ footer .brand {
   .tabs button {
     flex: 1;
     padding: 8px 3px;
+    text-wrap: balance;
   }
   .labels {
     display: none;

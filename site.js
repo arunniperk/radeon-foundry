@@ -86,26 +86,50 @@ const rows = models.map(([id, name, engine, size, desktop, tuned, old, note]) =>
   return row;
 });
 el("rows").replaceChildren(...rows);
-function compare(previous) {
-  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String(index === previous)));
-  const labels = previous ? ["v0.1", "v0.2 tuned"] : ["Desktop", "Tuned"];
+const original = {
+  qwen4: 129.2,
+  inkling: 51.1,
+  gemma: 108.03,
+  qwen38: 78.7,
+  compact: 66,
+  glimmer: 7.48,
+  bolt: null,
+};
+const comparisons = [
+  {
+    labels: ["Default", "Tuned"],
+    note: "Default shows the original baseline. Tuned shows selected v0.2 experiments. Engines, quantization and context varied between runs. Bolt has no original baseline.",
+  },
+  {
+    labels: ["Default", "v0.2 final"],
+    note: "Default shows the original baseline. The final v0.2 desktop runs used extra VRAM reserve for Gemma and more CPU placement for Bolt. Bolt has no original baseline.",
+  },
+  {
+    labels: ["v0.1", "v0.2 tuned"],
+    note: "Historical v0.1 results compared with selected v0.2 experiments. Settings and machine load varied between runs. Bolt debuted in v0.2.",
+  },
+];
+function compare(mode) {
+  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String(index === mode)));
+  const { labels, note } = comparisons[mode];
   document.querySelectorAll(".legend span").forEach((item, i) => (item.textContent = labels[i]));
   rows.forEach((row, i) => {
-    const data = models[i];
-    const value = data[previous ? 6 : 4];
+    const [id, name, , , desktop, tuned, previous] = models[i];
+    const value = mode === 2 ? previous : original[id];
+    const target = mode === 1 ? desktop : tuned;
     const first = value === null ? "—" : value.toFixed(2);
     row.querySelector(".bars i").style.width = `${(value || 0) / 2.2}%`;
     row.querySelector(".rates span").textContent = first;
+    row.querySelector(".bars i + i").style.width = `${target / 2.2}%`;
+    row.querySelector(".rates b").textContent = target.toFixed(2);
     row
       .querySelector("summary")
       .setAttribute(
         "aria-label",
-        `${data[1]}, ${labels[0]} ${first}, ${labels[1]} ${data[5]} tokens per second`,
+        `${name}, ${labels[0]} ${value === null ? "unavailable" : first}, ${labels[1]} ${target.toFixed(2)} tokens per second`,
       );
   });
-  el("note").textContent = previous
-    ? "Historical v0.1 results compared with selected v0.2 experiments. Settings and machine load varied between runs. Bolt debuted in v0.2."
-    : "Desktop runs shared the GPU with the display. Gemma reserved more VRAM and Bolt ran more experts on the CPU. Tuned trials used separate workload-specific settings.";
+  el("note").textContent = note;
 }
 tabs.forEach((button, index) => (button.onclick = () => compare(index)));
 function setup() {

@@ -15,8 +15,8 @@
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" href="space.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="site.css" />
-    <script src="site.js" defer></script>
+    <link rel="stylesheet" href="site.css?v=baseline" />
+    <script src="site.js?v=baseline" defer></script>
   </head>
   <body>
     <header>
@@ -115,10 +115,11 @@
         <div class="panel">
           <div class="chart-head">
             <div class="tabs" role="group" aria-label="Comparison">
-              <button aria-pressed="true">Desktop vs tuned</button
-              ><button aria-pressed="false">v0.1 vs v0.2</button>
+              <button aria-pressed="true">Default vs Tuned</button>
+              <button aria-pressed="false">Default vs v0.2</button>
+              <button aria-pressed="false">v0.1 vs v0.2</button>
             </div>
-            <div class="legend"><span>Desktop</span><span>Tuned</span></div>
+            <div class="legend"><span>Default</span><span>Tuned</span></div>
           </div>
           <div class="labels"><span>Model</span><span>Decode speed</span><span>Tokens/s</span></div>
           <div id="rows">
