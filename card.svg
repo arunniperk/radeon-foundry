@@ -1,4 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 820 580">
+<style>
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: no-preference) {
+    .rotor { transform-origin: 0 0; animation: spin 3.6s linear infinite; }
+  }
+</style>
 <defs>
 <linearGradient id="shell" x2=".85" y2=".9"><stop stop-color="#a0afbb"/><stop offset=".13" stop-color="#333b45"/><stop offset=".36" stop-color="#12161d"/><stop offset=".61" stop-color="#323944"/><stop offset=".8" stop-color="#151921"/><stop offset="1" stop-color="#06070b"/></linearGradient>
 <linearGradient id="side"><stop stop-color="#07080a"/><stop offset=".18" stop-color="#363c46"/><stop offset=".42" stop-color="#0b0e13"/><stop offset=".84" stop-color="#252830"/><stop offset="1" stop-color="#602419"/></linearGradient>
@@ -12,7 +18,9 @@
 <path id="wing" fill="url(#blade)" stroke="#04060a" stroke-width=".7" d="M-13-23Q-34-55-19-93Q-1-101 26-91Q-6-58 5-28Z"/>
 <g id="trio"><use xlink:href="#wing"/><use xlink:href="#wing" transform="rotate(30)"/><use xlink:href="#wing" transform="rotate(60)"/></g>
 <g id="fan"><circle r="106" fill="#030407" stroke="url(#edge)" stroke-width="3"/><circle r="101" fill="url(#fins)" stroke="#14161d" stroke-width="5"/><circle r="98" opacity=".65"/>
+<g class="rotor">
 <use xlink:href="#trio"/><use xlink:href="#trio" transform="rotate(90)"/><use xlink:href="#trio" transform="rotate(180)"/><use xlink:href="#trio" transform="rotate(270)"/>
+</g>
 <circle r="33" fill="#080a0e"/><circle r="30" fill="url(#shell)" stroke="url(#edge)"/><path fill="#c8cfd8" d="m-16 11 10-23h22l-3 6H-2l-7 17zm10 0L0-3h12L9 3H5l4 8H1L0 8l-1 3z"/></g>
 <g id="screw"><circle r="5" fill="#000"/><circle r="3.7" fill="url(#edge)"/><path d="M-2 0H2M0-2V2" stroke="#0b0c0d"/></g>
 <path id="stripe" d="M2 18H187l20 11h251l20-11h200"/>
