@@ -7,6 +7,21 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_board_measure(self):
+        import tune
+        with tempfile.TemporaryDirectory() as tmp:
+            sensor = Path(tmp)/'mem_info_vram_used'
+            original = tune.measure
+            try:
+                tune.measure = lambda: (1024, 120, 'trial')
+                sensor.write_text(str(15850*2**20))
+                self.assertEqual(tune.board_measure(sensor.parent)[-1], 15850)
+                sensor.write_text(str(15850*2**20 + 1))
+                with self.assertRaisesRegex(SystemExit,'increase reserve'):
+                    tune.board_measure(sensor.parent)
+            finally:
+                tune.measure = original
+
     def test_native_tuner_rejects_exl3(self):
         from tune import measure
         with self.assertRaisesRegex(ValueError, 'COMPACT_ENGINE=ncx'):

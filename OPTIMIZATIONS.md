@@ -12,6 +12,7 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | MTP-4 and probability sweep | ✓ | Optional | `DEPTH=4`; first paired confirmation 80.90 → 86.15 tok/s. Reverse run stopped at 15,947 MiB after 12,369-token recall; no promotion |
 | AVX2 gather, 0/1/4 KiB prefetch distances, HIP fast decode | ✓ | No | No repeatable gain over the existing configuration |
 | Staged IQ tables, adaptive kernel copies, overlap, lower VRAM reserve | ✓ | No | Unstable throughput or insufficient gain |
+| Mid-coverage cache (`STRATA_ADAPT_MID=1`) | ✓ | No | `rf-q38-mid.log`, 32K MTP-3, 2,304 MiB reserve. Engine confirmed 6,483/24,576 slots, interval 4 → 2, swaps 96 → 192, decay 0.70 → 0.92. Four runs: adventure 79.60 → 78.55, SQLite 81.10 → 81.30 tok/s. SQLite control drift exceeded 5%. All 20 short, four count and four recall checks passed; peak 14,770 MiB. |
 | Native MTP embeddings in VRAM | ✓ | No | 80.10 → 80.65 tok/s for 322 MiB extra |
 | Recurrent checkpoints, 4,096-token chunks | ✓ | Optional | 24.3% less time for mixed edits; `tune.py qwen38 --documents` |
 | 2,048-token checkpoint interval | ✓ | Optional | Changed question took 70.6% less time; changed fact took 11% longer |
@@ -52,6 +53,7 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 |---|:---:|---|---|
 | STQ 3-bit, DFlash2-8, automatic prefill | ✓ | Default | 32K, 172.2 tok/s historical result |
 | `STQ_EVERY=2` vs explicit interval 1 | ✓ | Optional | `rf-every-live.log`, `rf-every-reverse.log`, reserve 1,536 MiB: 154.00 → 162.23 adventure, 171.38 → 186.78 SQLite. Peak 15,800 MiB. Five visible short answers, count and recall matched in reverse runs; coding outputs differed. Compare against automatic settings before promotion. |
+| Interval 2 at the shipping 1,024 MiB reserve | ✓ | Rejected | `rf-q4-default-interval.log`: first extended run reached 16,090 MiB including desktop. Stopped before control; no speed comparison. `tune.py` and `regression.py` now sample board memory every 150 ms and stop after an over-budget trial. This is a sampled acceptance check, not a hard memory cap. |
 | DFlash2 widths 6/8/10, NVFP4 KV, swap limits 4/16 | ✓ | No change | `rf-qwen4-speed-round.log`, 1,536 MiB reserve: 80/80 short checks; width 10 averaged 169.70 vs 169.30 tok/s for width 8. NVFP4 with 16 swaps varied from 154.9 to 174.7 tok/s in confirmation. |
 | PLE storage on dedicated Gen3 SSD | ✓ | Optional | `offload.py`; within 1% of system Gen4 decode in the private-pack comparison |
 | Fused batched PLE gate normalization and gated RMS | ✓ | No | Mixed paired results; isolated build only |

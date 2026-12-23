@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from tune import PROFILES, ROOT, checked_rate, measure, primary, wait_for_vram
+from tune import PROFILES, ROOT, board_measure, checked_rate, primary, wait_for_vram
 
 
 def main():
@@ -31,8 +31,12 @@ def main():
         env = {**os.environ, key:value, 'RF_EXL_PROFILE':'glimmer'}
         try:
             with (folder/f'{model}.log').open('x') as log:
-                tokens, rate, path = measure(model, env, value, log)
-            results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path))
+                tokens, rate, path, peak = board_measure(gpu, model, env, value, log)
+            results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path), board_peak_mib=peak)
+        except SystemExit as error:
+            results[model] = dict(error=str(error))
+            (folder/'results.json').write_text(json.dumps(results, indent=2))
+            raise
         except (OSError, RuntimeError, ValueError, KeyError, IndexError, StopIteration) as error:
             failed = True
             results[model] = dict(error=f'{type(error).__name__}: {error}')

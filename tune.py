@@ -7,6 +7,7 @@ import signal
 import socket
 import subprocess
 import sys
+import threading
 import time
 
 from benchmark import request
@@ -61,6 +62,37 @@ def wait_for_vram(gpu, timeout=20):
         if time.monotonic() >= deadline:
             raise SystemExit('GPU busy; stop other inference jobs before tuning')
         time.sleep(0.25)
+
+
+def board_measure(gpu, *args):
+    """Sample total board use, including the desktop, until server cleanup."""
+    sensor = gpu/'mem_info_vram_used'
+    peak = int(sensor.read_text())
+    done = threading.Event()
+    errors = []
+
+    def monitor():
+        nonlocal peak
+        try:
+            while not done.wait(0.15):
+                peak = max(peak, int(sensor.read_text()))
+        except (OSError, ValueError) as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=monitor)
+    thread.start()
+    try:
+        result = measure(*args)
+    finally:
+        done.set()
+        thread.join()
+    if errors:
+        raise RuntimeError('VRAM sampling failed; no recommendation') from errors[0]
+    peak = max(peak, int(sensor.read_text()))
+    mib = (peak + 2**20 - 1) // 2**20
+    if mib > 15850:
+        raise SystemExit(f'Board peak {mib} MiB exceeds 15850 MiB; increase reserve before retrying')
+    return (*result, mib)
 
 
 def native_metrics(model, samples):
@@ -214,8 +246,8 @@ def main():
         if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            tokens, rate, path = measure(args.model, env, spec if args.concurrent else value, log, native_docs)
-        rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path)})
+            tokens, rate, path, peak = board_measure(gpu, args.model, env, spec if args.concurrent else value, log, native_docs)
+        rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path), 'board_peak_mib':peak})
         if args.concurrent:
             pair=json.loads((path/('0-'+spec.replace(':','-'))/'pair.json').read_text())
             if pair['slots']!=int(value): raise ValueError('Unexpected slot count')
@@ -245,6 +277,8 @@ def main():
     else:
         selected=(candidate if result=='candidate' else control).removesuffix(':verify')
         prefix=f'GLIMMER_SPEC={spec} ' if args.concurrent else ''
+        if args.model=='qwen4':
+            prefix=f"STQ_RESERVE={int(env.get('STQ_RESERVE') or '1024')} "
         if native_docs and args.model=='qwen38':
             prefix='QWEN38_TAIL=0 QWEN38_CHECKPOINT='+('' if selected=='auto' else selected)+' '
         print(f"{prefix}{key}={selected} ./run.sh {args.model}")
