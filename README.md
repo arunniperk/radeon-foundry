@@ -2,6 +2,8 @@
 
 # Radeon Foundry v0.2
 
+[Website](https://arunniperk.github.io/radeon-foundry/) · [Benchmarks](https://arunniperk.github.io/radeon-foundry/#benchmarks) · [Reddit: u/radeonfoundry](https://www.reddit.com/user/radeonfoundry/)
+
 [![Tested GPU: AMD Radeon RX 9070 XT](https://img.shields.io/badge/AMD_Radeon-RX_9070_XT-c33320)](#decode-tokens-per-second-original-through-v02)
 [![Linux ROCm HIP](https://img.shields.io/badge/Linux-ROCm_%2F_HIP-353941)](#1-prepare-linux)
 [![RDNA 4 gfx1201](https://img.shields.io/badge/RDNA_4-gfx1201-353941)](OPTIMIZATIONS.md)
@@ -43,7 +45,7 @@ The six v0.1 profiles keep their generation defaults. You can now tune expert pl
 
 ## Decode tokens per second: original through v0.2
 
-![Original, v0.1 and tuned v0.2 decode speeds for seven models on the RX 9070 XT. Gemma 4 led at 211.01 tokens per second.](./assets/decode-speed.svg)
+![Original, v0.1 and tuned v0.2 decode speeds for seven models on the RX 9070 XT. Gemma 4 led at 211.01 tokens per second.](./assets/decode-speed.svg?v=02-tuned-3)
 
 **v0.2 uses each model’s tuned result.** Both [interactive comparisons](https://arunniperk.github.io/radeon-foundry/#benchmarks) use the same figures. We measured decode speed on the reference machine using the same text-adventure coding prompt with a 1,024-token output cap. Higher is faster.
 
