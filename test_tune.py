@@ -7,6 +7,31 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_identity(self):
+        from tune import identity
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'device').write_text('0x7550')
+            (root/'mem_info_vram_total').write_text('1024')
+            (root/'build').mkdir()
+            with self.assertRaises(ValueError): identity('qwen38',root,root)
+            engine = root/'build/qwen38-engine/strata'
+            engine.parent.mkdir()
+            engine.write_bytes(b'alpha')
+            start = identity('qwen38',root,root)
+            engine.write_bytes(b'beta')
+            self.assertNotEqual(start,identity('qwen38',root,root))
+
+    def test_power_budget(self):
+        from tune import power_choice
+        rows = [dict(whole_trial=dict(power_w=dict(mean=w))) for w in [180,155,160,175]]
+        self.assertEqual(power_choice(rows,180,'control'),'control')
+        self.assertEqual(power_choice(rows,160,'control'),'candidate')
+        self.assertEqual(power_choice(rows,160,'unstable'),'unstable')
+        with self.assertRaises(ValueError): power_choice(rows,159,'control')
+        rows[2]['whole_trial'].clear()
+        with self.assertRaises(ValueError): power_choice(rows,180,'control')
+
     def test_screen(self):
         from tune import stop_screen
         rows = [dict(decode_tok_s=100, seconds=12, aggregate_tps=115),

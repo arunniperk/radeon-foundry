@@ -1,5 +1,6 @@
 """Compare two settings twice on the local RX 9070 XT. Never modify defaults."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,46 @@ PROFILES = {
     'glimmer': ('GLIMMER_SPEC', '64:15:512:q6', '64:15:1024:q6'),
     'bolt': ('BOLT_DEPTH', '4', '2'),
 }
+
+
+def identity(model, gpu, root=ROOT):
+    """Fingerprint available engine builds without collecting host or GPU serials."""
+    patterns = {
+        'qwen4': ['src/caldera-*/bin/basalt'],
+        'qwen38': ['build/qwen38-engine/strata'],
+        'compact': ['build/ncx*/strata-nemochonk'],
+        'inkling': ['build/rdna4-amd-infer-*/engine/build/ie-serve*', 'build/rdna4-amd-infer-*/engine/build/ie_kernels.hsaco'],
+        'gemma': ['build/*-hip/bin/llama-server', 'build/gemma-*/libggml-hip.so.1',
+                  'build/*-hip/bin/libggml-hip.so.*'],
+        'bolt': ['build/nemo-hip/bin/llama-server', 'build/nemo-hip/bin/libggml-hip.so.*'],
+        'glimmer': ['src/tabbyAPI-*/main.py', 'src/exllamav3-*/exllamav3/modules/attention_fn/triton_paged.py',
+                    'tools/glimmer/lib/python*/site-packages/exllamav3_ext*.so'],
+    }
+    files = {}
+    for pattern in patterns[model]:
+        for path in sorted(root.glob(pattern)):
+            if path.is_file():
+                with path.open('rb') as stream:
+                    files[str(path.relative_to(root))] = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if not files:
+        raise ValueError(f'No installed engine found for {model}')
+    return dict(model=model, pci=gpu.name, device=(gpu/'device').read_text().strip(),
+                vram_bytes=int((gpu/'mem_info_vram_total').read_text()), available_files_sha256=files)
+
+
+def power_choice(rows, limit, result):
+    if limit is None or result == 'unstable':
+        return result
+    means = [r['whole_trial'].get('power_w', {}).get('mean') for r in rows]
+    if len(means)!=4 or any(w is None or not 0 < w < float('inf') for w in means):
+        raise ValueError('Missing board power samples; no recommendation')
+    control = max(means[0], means[3]) <= limit
+    candidate = max(means[1:3]) <= limit
+    if control and candidate:
+        return result
+    if not control and not candidate:
+        raise ValueError('Neither setting meets the requested mean board power')
+    return 'control' if control else 'candidate'
 
 
 def recommend(rates):
@@ -249,6 +290,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
+    parser.add_argument('--max-mean-watts', type=float, help='Filter recommendations by whole-trial mean board watts in both runs; does not change hardware limits')
     parser.add_argument('--screen', action='store_true', help='Skip repeats if the first candidate improves no requested metric')
     parser.add_argument('--interval', choices=('2048','4096'), help='Qwen3.8 documents: checkpoint and prefill chunk size (default 4096)')
     workload = parser.add_mutually_exclusive_group()
@@ -261,6 +303,10 @@ def main():
     workload.add_argument('--cache-interval', action='store_true', help='Qwen4: update expert placement every one or two decode windows')
     workload.add_argument('--learned-profile', action='store_true', help='Qwen4: compare an existing local ranking against normal placement')
     args = parser.parse_args()
+    if args.max_mean_watts is not None:
+        if not 0 < args.max_mean_watts < float('inf') or args.screen or args.expert_cache:
+            parser.error('Use a positive finite watt budget without --screen or --expert-cache')
+        print(f'Whole-trial mean board power budget: {args.max_mean_watts:g} W')
     if args.interval and not (args.documents and args.model=='qwen38'):
         parser.error('--interval requires qwen38 --documents')
     native_docs = args.documents and args.model in ('compact','qwen38')
@@ -311,6 +357,8 @@ def main():
     folder = ROOT/'logs'/f'tune-{args.model}-{time.time_ns()}'
     folder.mkdir(mode=0o700, parents=True)
     print(folder, flush=True)
+    machine = identity(args.model, gpu)
+    (folder/'identity.json').write_text(json.dumps(dict(machine=machine, options=vars(args)),indent=2))
     rows = []
     for i, value in enumerate((control,candidate,candidate,control)):
         wait_for_vram(gpu, timeout=20)
@@ -344,6 +392,8 @@ def main():
         if args.screen and stop_screen(rows, args.documents, args.concurrent, args.expert_cache):
             print('Screen only: no improvement in the first pair. Skipping repeats; no recommendation.')
             return
+    if identity(args.model, primary()) != machine:
+        raise ValueError('Engine files or GPU changed during comparison; no recommendation')
     if args.expert_cache:
         for label, decision in cache_choices(rows).items():
             if decision == 'unstable':
@@ -354,6 +404,7 @@ def main():
         return
     metric='aggregate_tps' if args.concurrent else 'decode_tok_s'
     result = recommend([1/r['seconds'] if args.documents else r[metric] for r in rows])
+    result = power_choice(rows, args.max_mean_watts, result)
     if result == 'unstable':
         print('Unstable comparison; repeat with the machine idle.')
     else:

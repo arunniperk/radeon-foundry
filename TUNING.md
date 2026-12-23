@@ -2,6 +2,14 @@
 
 Use one profile at a time. The reference setup shared 16 GB of VRAM with the desktop. All figures below are decode tokens/s unless indicated otherwise.
 
+## Choosing a workload
+
+Run `tools/native-python/bin/python tune.py MODEL` to preview the comparison. Append `--run` to measure it. Use `--documents` for verified recall latency on Compact, Qwen3.8, Inkling or Glimmer, or `--concurrent` for Glimmer's combined throughput. `--screen` stops an unpromising comparison after two launches without recommending a change.
+
+`--max-mean-watts 220` filters stable results by mean **board** power across each whole trial, including loading, requests and cleanup. Both repeats must meet the budget. If only one setting qualifies, it can win even if slower. Missing power samples or two over-budget settings prevent a recommendation. This does not set a hardware power limit. Omit `--screen` and `--expert-cache` for this comparison.
+
+The tuner records `identity.json` with the GPU PCI address, device ID, VRAM capacity and hashes of available engine artifacts. Glimmer fingerprints selected Python entry points; the list does not identify every runtime dependency or prove which libraries were loaded. Changes during a comparison invalidate its recommendation. Regression records a separate identity for each model. The tuner prints a one-command override; rerun `./run.sh MODEL` without it to return to the previous settings. No settings are persisted.
+
 ## v0.1 follow-up trials
 
 Each row compares two runs per setting on the same 1,024-token generation task, in A/B/B/A order. The tuner requires a gain above 2% in both pairs and rejects runs with more than 5% drift within either setting. These are short screening trials on one machine. The Qwen4, Gemma, Glimmer and Compact comparisons overlapped host compilation.

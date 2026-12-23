@@ -4,7 +4,7 @@ import json
 import os
 import time
 
-from tune import PROFILES, ROOT, board_measure, checked_rate, primary, wait_for_vram
+from tune import PROFILES, ROOT, board_measure, checked_rate, identity, primary, wait_for_vram
 
 
 def main():
@@ -30,6 +30,7 @@ def main():
         key, value, _ = PROFILES[model]
         env = {**os.environ, key:value, 'RF_EXL_PROFILE':'glimmer'}
         try:
+            (folder/f'{model}.identity.json').write_text(json.dumps(identity(model,gpu),indent=2))
             with (folder/f'{model}.log').open('x') as log:
                 trial = {}
                 tokens, rate, path, peak = board_measure(gpu, model, env, value, log, telemetry=trial)

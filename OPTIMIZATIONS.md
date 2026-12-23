@@ -92,6 +92,8 @@ The 32K greedy DSpark-5 trace (`1798031095597871084`, count prompt, dispatches `
 
 ## [llama.cpp](https://github.com/ggml-org/llama.cpp) and [stew675 RDNA Boosts](https://github.com/stew675/llama-cpp-rdna-boosts) — Gemma 4
 
+The isolated [R9700](https://github.com/vectorweft/r9700-gemma4) 2–8 column wave/row schedule on top of the local MoE build gave 188.77 → 190.20 adventure and 191.79 → 201.68 SQLite tok/s (B/A/A/B, 8K F16 MTP-4). Short wall throughput fell from 164.87 to 162.57. All 28 checked responses matched, the two capped generations varied, and peak board usage reached 15,813 MiB. Keep the existing schedule: adventure gained only 0.8%.
+
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | HIP flash attention, assistant MTP-4, 8K F16 KV | ✓ | Default | 191.44 tok/s historical result |
