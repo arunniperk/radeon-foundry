@@ -2,9 +2,17 @@
 
 # Radeon Foundry v0.2
 
+[![Tested GPU: AMD Radeon RX 9070 XT](https://img.shields.io/badge/AMD_Radeon-RX_9070_XT-c33320)](#decode-tokens-per-second-original-through-v02)
+[![Linux ROCm HIP](https://img.shields.io/badge/Linux-ROCm_%2F_HIP-353941)](#1-prepare-linux)
+[![RDNA 4 gfx1201](https://img.shields.io/badge/RDNA_4-gfx1201-353941)](OPTIMIZATIONS.md)
+[![Latest release](https://img.shields.io/github/v/release/arunniperk/radeon-foundry)](https://github.com/arunniperk/radeon-foundry/releases/latest)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
-Run local language models on a **Radeon RX 9070 XT (16 GB)** under Linux. The installer fetches the engine, weights and draft model for six profiles. A seventh profile, [Nemotron 3.5 Bolt REAP50](BOLT.md), uses files you supply. All servers listen on localhost.
+**Local LLM inference on AMD Radeon · 16 GB VRAM · 7 tested profiles**
+
+On a single RX 9070 XT with 64 GB system RAM, Qwen3.8 Flash Next **122B** ran with expert offloading. Gemma 4 26B reached **211.01 tokens/s** in a separate 8K adaptive MTP test. [Compare all seven models](#decode-tokens-per-second-original-through-v02) or [start the Linux setup](#1-prepare-linux).
+
+The installer fetches the engine, weights and draft model for six profiles. A seventh profile, [Nemotron 3.5 Bolt REAP50](BOLT.md), uses files you supply. All servers listen on localhost.
 
 The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.1 storage comparison](#v01-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
 
