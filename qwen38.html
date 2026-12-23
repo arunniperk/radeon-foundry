@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How I Ran a 122B Parameter LLM on a 16 GB AMD Radeon RX 9070 XT</title>
+    <meta property="og:title" content="How I Ran a 122B Parameter LLM on a 16 GB AMD Radeon RX 9070 XT" />
+    <meta
+      name="description"
+      content="Inside a single-GPU Qwen3.8 Flash Next setup: the VRAM budget, Linux page cache, measured decode rates and a faster way to ask follow-up questions."
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css?v=guides1" />
+    <style>
+      .story {
+        width: min(90%, 710px);
+        margin: 3rem auto 6rem;
+        font:
+          500 clamp(1rem, 2vw, 1.15rem) / 1.75 Manrope,
+          sans-serif;
+      }
+      .story a {
+        color: var(--orange);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .story h1,
+      .story h2 {
+        font-family: Space, sans-serif;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 1.5em 0 0.6em;
+        font-size: clamp(1.6rem, 4vw, 2rem);
+      }
+      .story h1 {
+        font-size: clamp(2.35rem, 6vw, 4rem);
+        margin-top: 1em;
+      }
+      .story p {
+        margin: 1.25em 0;
+      }
+      .story small {
+        color: var(--muted);
+      }
+      .story table {
+        width: 100%;
+        font-size: clamp(0.8rem, 2vw, 1rem);
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .story th,
+      .story td {
+        padding: 0.65rem 0.15rem;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      .story tr > :first-child {
+        text-align: left;
+      }
+      .story td:last-child {
+        color: var(--orange);
+      }
+      .story pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 1em;
+        background: #181c26;
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="story">
+      <a href="./">← Radeon Foundry</a>
+      <article>
+        <h1>How I Ran a 122B Parameter LLM on a 16 GB AMD Radeon RX 9070 XT</h1>
+        <small>Arun Verma · Radeon Foundry · Qwen3.8 Flash Next</small>
+        <p>
+          At two bits per parameter, 122 billion parameters would occupy about 28.4 GiB before any runtime
+          buffers. My graphics card has 16 GB, and it was also driving my Linux desktop. So what was the GPU
+          actually holding when the model generated 73.8 tokens per second?
+        </p>
+        <p>
+          The answer starts with two lines from the Strata HIP engine log. In one launch, the engine counted
+          33.0 GiB of expert weights. It put 9.44 GiB into a GPU cache with 7,044 slots. That left about 23.6
+          GiB of experts backed by files on the host.
+        </p>
+        <h2>Follow one token through the machine</h2>
+        <p>
+          I used Qwen3.8 Flash Next in the IQ2_XS format, a Ryzen 7 5800X, 64 GB of system RAM and one RX 9070
+          XT. The two-bit calculation is a thought experiment. Real quantized files also store information
+          such as scales, and the precision can vary across tensors.
+        </p>
+        <p>
+          Qwen is a mixture-of-experts model. As a token passes through a layer, a router selects a few expert
+          networks to process it. If the selected weights are in the GPU cache, the engine can use them
+          immediately. A miss can require moving weights across PCIe. The next token may use some of those
+          same experts again.
+        </p>
+        <p>
+          Strata maps the expert files into memory. Linux can keep recently accessed pages in system RAM. A
+          miss in VRAM can therefore be a hit in RAM. That distinction matters: an SSD reading 23.6 GiB for
+          every token could never sustain the rate I measured.
+        </p>
+        <p>
+          The engine estimated that its 31.8 GiB prefill file set would fit in 55.1 GiB available for the
+          Linux page cache. That estimate describes one launch. A cold start or a memory-hungry application
+          can change how much the drive has to read. The roughly 107 GiB installation budget includes prepared
+          files and describes disk space.
+        </p>
+        <h2>Why leave so much VRAM outside the expert cache?</h2>
+        <p>
+          The GPU also needs space for shared weights, attention state, working buffers and speculative
+          decoding. On the 1,536 MiB reserve launch above, the draft layer alone used 838 MiB. The engine
+          reported 1,704 MiB free after loading, before it finished preparing the different verification
+          windows.
+        </p>
+        <p>
+          I used a 32K context limit, an INT8 key/value cache and MTP-3. With multi-token prediction, a draft
+          proposes continuations and the main model checks them. When several proposals are accepted together,
+          one verification pass can advance the answer by multiple tokens. The benefit depends on the prompt.
+        </p>
+        <p>
+          For a separate desktop check, I raised the reserve setting to 2,304 MiB. Peak memory across the
+          whole card reached 15,359 MiB, including the desktop. The reserve guides placement at startup. Other
+          allocations can still consume that space later.
+        </p>
+        <h2>Why the benchmark page says 82.75 tok/s</h2>
+        <p>
+          The desktop check returned 73.8 tok/s. The 82.75 figure on the Radeon Foundry chart comes from a
+          separate checkpoint experiment. Both used a coding request capped at 1,024 generated tokens. Decode
+          throughput includes reasoning and excludes time spent processing the prompt. The test neither filled
+          the 32K window nor graded the code.
+        </p>
+        <p>
+          In the checkpoint experiment, the automatic control averaged 80.10 tok/s and the checkpoint pool
+          averaged 82.75. But the control itself moved from 78.0 to 82.2 between launches. That 4.2 tok/s
+          swing exceeded the 2.65 tok/s difference I was trying to measure. I kept the default.
+        </p>
+        <h2>Two experiments that changed how I tune</h2>
+        <p>
+          First I tried protecting frequently used experts from eviction. I pinned 1,623 of 6,495 slots in a
+          separate comparison. The hit rate fell from 83.60% to 82.48%. Adventure generation slowed from 79.90
+          to 76.15 tok/s and SQLite from 82.25 to 80.35. Keeping a fixed group of experts left fewer slots for
+          the changing request.
+        </p>
+        <p>
+          Then I tried asking a new question about the same document. At first, changing only the final
+          question caused the engine to reuse zero tokens. I had requested checkpoints every 2,048 tokens, but
+          the engine had chosen a 17,920-token processing chunk. My entire 4,177-token prompt fit in one
+          chunk, so there was no intermediate boundary at which to save state.
+        </p>
+        <p>
+          Setting both the chunk size and checkpoint interval to 4,096 let the engine reuse 4,096 tokens.
+          Across two runs per setting in reversed order, processing the edited prompt fell from 2.377 to 0.450
+          seconds. Including generation, the follow-up fell from 3.09 to 1.52 seconds.
+        </p>
+        <p>
+          There was a price. The first request took 5.16 seconds instead of 4.87. Editing a fact in the middle
+          took 3.58 seconds instead of 3.12. The boundary landed unusually close to my final question, and
+          reply lengths varied. For a document assistant, I would test where users actually make edits before
+          choosing an interval.
+        </p>
+        <h2>Repeat the desktop test</h2>
+        <p>
+          After installing the qwen38 profile in Radeon Foundry, close other inference servers. From the
+          project directory, preview the test and then run it:
+        </p>
+        <pre>
+tools/native-python/bin/python regression.py qwen38
+QWEN38_RESERVE=2304 DEPTH=3 tools/native-python/bin/python regression.py qwen38 --run</pre
+        >
+        <p>To test follow-up questions separately, start the server with matching boundaries:</p>
+        <pre>QWEN38_CHUNK=4096 QWEN38_CHECKPOINT=4096 ./run.sh qwen38</pre>
+        <p>
+          Send a document with a question at the end. Then change only the question. Finally change a fact
+          halfway through and ask for the new value. Check the answer, record how much of the prompt was
+          reused and time the complete reply. Repeat with automatic settings in reverse order.
+        </p>
+        <p>
+          For this desktop, the biggest practical improvement was getting a second answer about the same
+          document in roughly half the time. I would have missed it entirely if I had only watched the
+          tokens-per-second counter.
+        </p>
+      </article>
+      <p>
+        <a href="https://github.com/arunniperk/radeon-foundry/blob/main/V02.md">Checkpoint measurements</a> ·
+        <a href="https://github.com/arunniperk/radeon-foundry/blob/main/PLAN.md">Desktop test</a> ·
+        <a href="qwen4.html">Qwen4 expert placement</a>
+      </p>
+      <a href="./#benchmarks">Compare all seven models</a> ·
+      <a href="https://github.com/arunniperk/radeon-foundry/blob/main/OPTIMIZATIONS.md"
+        >Read the experiment log</a
+      >
+    </main>
+  </body>
+</html>
