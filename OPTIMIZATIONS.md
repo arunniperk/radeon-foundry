@@ -89,8 +89,8 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.
 
-- [ ] Qwen3.8 Flash Next 122B — testing additional desktop memory reserve
-- [ ] Mistral 5 Nano 95B
+- [x] Qwen3.8 Flash Next 122B — retain 32K MTP-3, pmin 0.5, 1,536 MiB reserve. At a private 2,304 MiB reserve, MTP-3 vs MTP-4 averaged 78.70 vs 76.90 tok/s on adventure and 80.90 vs 81.05 on SQLite. All four runs passed five short checks, exact counting and 12,369-token recall; highest peak 15,481 MiB. The two long prompts measure throughput, not code correctness. Evidence: `rf-q38-speed-round.log`, `rf-q38-confirm.log`, `rf-q38-confirm-reserve.log`.
+- [ ] Mistral 5 Nano 95B — NCX HIP kernel sweep
 - [ ] Qwen4 35B-A3B STQ
 - [ ] Muse Glimmer 1.5 30B
 - [ ] Inkling 2 Mini
