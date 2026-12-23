@@ -92,6 +92,19 @@ The 32K greedy DSpark-5 trace (`1798031095597871084`, count prompt, dispatches `
 
 ## [llama.cpp](https://github.com/ggml-org/llama.cpp) and [stew675 RDNA Boosts](https://github.com/stew675/llama-cpp-rdna-boosts) — Gemma 4
 
+**Document tests, adaptive Boosts, 8K F16.** The first trial at 1,536 MiB reserve and microbatch 256 reached 16,000 MiB and was rejected. The repeat used 2,304 MiB and microbatch 128 throughout. The engine logged CPU placement overrides. All 24 exact ledger replies at 2,108 and 5,708 prompt tokens passed. The highest board reading was 15,300 MiB. This safer configuration cost considerable decode speed; the results apply only to this placement.
+
+| Setting, forward then reverse | Combined wall seconds for both ledgers | Adventure tok/s, mean |
+|---|---:|---:|
+| WMMA head cap 576 | 11.33 / 9.69 | 92.08 |
+| WMMA head cap 256 | 10.31 / 10.21 | 88.30 |
+| WMMA head cap 128 | 10.24 / 9.86 | 90.39 |
+| MMQ maximum width 128 | 9.68 / 9.69 | 92.08 |
+| MMQ maximum width 64 | 9.52 / 9.56 | 92.25 |
+| MMQ maximum width 32 | 9.56 / 9.63 | 92.47 |
+
+The WMMA control drifted, and the MMQ width changes saved under 2% end to end. Keep both upstream choices. These are caps on eligible kernels; individual dispatch selection was not traced during timing.
+
 The isolated [R9700](https://github.com/vectorweft/r9700-gemma4) 2–8 column wave/row schedule on top of the local MoE build gave 188.77 → 190.20 adventure and 191.79 → 201.68 SQLite tok/s (B/A/A/B, 8K F16 MTP-4). Short wall throughput fell from 164.87 to 162.57. All 28 checked responses matched, the two capped generations varied, and peak board usage reached 15,813 MiB. Keep the existing schedule: adventure gained only 0.8%.
 
 | Optimization | Tested | Incorporated | Evidence or decision |
@@ -124,6 +137,7 @@ Qwen4 STQ 32K DFlash2-8, 1,536 MiB reserve, 62-token prompt and 192 generated to
 |---|:---:|---|---|
 | Glimmer 3 bpw EXL3, Q6 KV, DFlash2-15, 64K | ✓ | Default | `glimmer-bench.py`; 108.25 tok/s historical result |
 | Glimmer adaptive draft confidence | ✓ | No | Slower than fixed depth |
+| Glimmer 64K attention and selector codebook screen | ✓ | No | Control 101.28/157.23 adventure/SQLite tok/s; GPU codebooks 100.02/156.23, split multiplier 2 with grouping retained 114.87/154.70, 32-wide single-stage tiles 89.46/151.70. All four passed vision, counting, arithmetic and recall. Repeat control stopped at 15,858 MiB. Single observations only; exclude the draft-KV run that also changed reasoning effort. |
 | Glimmer larger prefill chunks and 256K Q4 KV | ✓ | Optional | Recall passed at 241,832 tokens; limited VRAM headroom |
 | Glimmer two concurrent slots at 128K Q6 | ✓ | Optional | 87.84 → 132.31 aggregate tok/s; not single-user speed |
 | Compact EXL3 2.60 bpw, 128K Q4 KV | ✓ | Optional | `COMPACT_ENGINE=exl3`; recall passed at 120,863 tokens |

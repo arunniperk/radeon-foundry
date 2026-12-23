@@ -185,9 +185,14 @@ for i,spec in enumerate(args or ['64:15:512:q6']):
     except (OSError,RuntimeError) as exc:
         if serve: raise
         failed.append(spec)
-        (folder/'error.txt').write_text(str(exc))
-        print(spec,exc,flush=True)
-        if (folder/'guard.json').exists() or vram()>VRAM_LIMIT_MIB: break
+        message=str(exc)
+        guard=folder/'guard.json'
+        if guard.exists():
+            peak=json.loads(guard.read_text())['peak_mib']
+            message=f'Desktop VRAM guard stopped the server ({peak} MiB > {VRAM_LIMIT_MIB} MiB). {message}'
+        (folder/'error.txt').write_text(message)
+        print(spec,message,flush=True)
+        if guard.exists() or vram()>VRAM_LIMIT_MIB: break
     if i+1<len(args):
         deadline=time.monotonic()+20
         while vram()>4096 and time.monotonic()<deadline: time.sleep(.25)

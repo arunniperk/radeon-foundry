@@ -127,9 +127,9 @@ def document_metrics(folder, value):
 
 def wait_for_vram(gpu, timeout=20):
     deadline = time.monotonic() + timeout
-    while int((gpu/'mem_info_vram_used').read_text()) > 1536*2**20:
+    while (used := int((gpu/'mem_info_vram_used').read_text())) > 1536*2**20:
         if time.monotonic() >= deadline:
-            raise SystemExit('GPU busy; stop other inference jobs before tuning')
+            raise SystemExit(f'GPU busy: {(used+2**20-1)//2**20} MiB in use; start requires at most 1536 MiB. No model launched for this trial.')
         time.sleep(0.25)
 
 

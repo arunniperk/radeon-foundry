@@ -121,7 +121,7 @@ class TuneTests(unittest.TestCase):
             gpu = Path(tmp)
             used = gpu/'mem_info_vram_used'
             used.write_text(str(1537*2**20))
-            with self.assertRaises(SystemExit):
+            with self.assertRaisesRegex(SystemExit, '1537 MiB in use.*1536 MiB'):
                 wait_for_vram(gpu, timeout=0)
             used.write_text(str(1536*2**20))
             wait_for_vram(gpu, timeout=0)

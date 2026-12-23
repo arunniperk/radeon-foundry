@@ -26,10 +26,10 @@ def main():
     results = {}
     failed = False
     for model in models:
-        wait_for_vram(gpu, timeout=40)
         key, value, _ = PROFILES[model]
         env = {**os.environ, key:value, 'RF_EXL_PROFILE':'glimmer'}
         try:
+            wait_for_vram(gpu, timeout=40)
             (folder/f'{model}.identity.json').write_text(json.dumps(identity(model,gpu),indent=2))
             with (folder/f'{model}.log').open('x') as log:
                 trial = dict(launch_overrides=placement(model,env))
