@@ -64,18 +64,41 @@ def wait_for_vram(gpu, timeout=20):
         time.sleep(0.25)
 
 
-def board_measure(gpu, *args):
+def board_sensors(gpu):
+    sensors = {'gpu_busy_pct': (gpu/'gpu_busy_percent', 100, 1),
+               'memory_busy_pct': (gpu/'mem_busy_percent', 100, 1)}
+    for path in gpu.glob('hwmon/hwmon*/power1_average'):
+        sensors['power_w'] = (path, 600_000_000, 1_000_000)
+        break
+    return sensors
+
+
+def sample_board(sensors, readings):
+    for key, (path, limit, scale) in sensors.items():
+        try:
+            value = int(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if 0 <= value <= limit:
+            readings.setdefault(key, []).append(value / scale)
+
+
+def board_measure(gpu, *args, telemetry=None):
     """Sample total board use, including the desktop, until server cleanup."""
     sensor = gpu/'mem_info_vram_used'
     peak = int(sensor.read_text())
     done = threading.Event()
     errors = []
+    sensors = board_sensors(gpu) if telemetry is not None else {}
+    readings = {}
+    start = time.monotonic()
 
     def monitor():
         nonlocal peak
         try:
             while not done.wait(0.15):
                 peak = max(peak, int(sensor.read_text()))
+                sample_board(sensors, readings)
         except (OSError, ValueError) as exc:
             errors.append(exc)
 
@@ -92,6 +115,10 @@ def board_measure(gpu, *args):
     mib = (peak + 2**20 - 1) // 2**20
     if mib > 15850:
         raise SystemExit(f'Board peak {mib} MiB exceeds 15850 MiB; increase reserve before retrying')
+    if telemetry is not None:
+        telemetry['elapsed_s'] = round(time.monotonic() - start, 3)
+        for key, values in readings.items():
+            telemetry[key] = dict(mean=round(sum(values)/len(values), 2), peak=max(values), samples=len(values))
     return (*result, mib)
 
 
@@ -261,8 +288,9 @@ def main():
         if args.documents and args.model=='glimmer':
             env['GLIMMER_WINDOW'] = '1'
         with (folder/f'{i}.log').open('x') as log:
-            tokens, rate, path, peak = board_measure(gpu, args.model, env, spec if args.concurrent else value, log, native_docs)
-        rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path), 'board_peak_mib':peak})
+            trial = {}
+            tokens, rate, path, peak = board_measure(gpu, args.model, env, spec if args.concurrent else value, log, native_docs, telemetry=trial)
+        rows.append({key:value, 'decode_tok_s':checked_rate(tokens, rate), 'source':str(path), 'board_peak_mib':peak, 'whole_trial':trial})
         if args.concurrent:
             pair=json.loads((path/('0-'+spec.replace(':','-'))/'pair.json').read_text())
             if pair['slots']!=int(value): raise ValueError('Unexpected slot count')

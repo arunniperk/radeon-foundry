@@ -4,12 +4,16 @@ Target: Linux, Ryzen 7 5800X, 64 GiB RAM, one desktop RX 9070 XT (gfx1201, 16 GB
 
 ## 0. Measurement and acceptance
 
+`tune.py` and `regression.py` record `whole_trial` elapsed seconds and sampled board power, GPU busy and memory busy (mean, peak and valid sample count where available). The 150 ms sampling interval includes startup, requests, shutdown and the desktop. Memory busy is utilization, not a bandwidth estimate. The VRAM guard remains mandatory and rejects the trial after cleanup. Missing optional readings are omitted.
+
 - [x] Kernel, register, LDS and scratch report by launch geometry; union of dispatch intervals and overlap with explicit copies. Mapped reads do not appear as ordinary DMA copies.
 - [ ] Separate loading, prefill, first/second token and steady decode. Record wait time, expert misses, bytes from engine counters where available, SSD reads, power, peak VRAM and throughput. Trace for diagnosis; time release binaries uninstrumented.
 - [ ] Use [AMD HIP](https://rocm.docs.amd.com/projects/HIP/en/latest/how-to/performance_guidelines.html), [GPUOpen](https://gpuopen.com/learn/using_matrix_core_amd_rdna4/) and [vLLM discussion](https://github.com/vllm-project/vllm/issues/28649) to choose launch geometry by shape. Check alignment, tails, split-K, graph replay, nonfinite results, numerical error and cross-CU visibility. No blanket FP8 patch.
 - [ ] Compare the actual default and candidate in both orders on the same weights, seed, context, prompt and memory budget. Require at least 2% repeatable improvement on both coding prompts for a general decode change, control drift ≤5%, no failed checks and peak board usage ≤15,850 MiB. Keep special-purpose wins opt-in. Check reference outputs, exact counting, recall, vision where supported and separately completed coding answers. A capped generation measures speed only.
 
 ## 1. Qwen4 STQ — Caldera
+
+Status: learned rankings verified on held-out prompts, available by opt-in. Interval 2 exceeded the board limit at the shipping reserve; further tests used larger reserves. The newer Caldera comparison gave mixed results. See the checklist for conditions and limits on attribution.
 
 - [x] Profile paired projections, specialize the two large shapes, test PLE fusion, frequency decay, cache update intervals, 128K vision and recall. See the checklist for mixed results.
 - [ ] Confirm interval 2 against automatic placement at the shipping reserve. Compare hot sets learned on disjoint prompts, mapped misses, grouped uploads and adaptive swaps. Use [Hipfire](https://github.com/warpfront/hipfire) as a design reference.

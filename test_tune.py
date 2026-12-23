@@ -7,6 +7,22 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_optional_sensors(self):
+        from tune import board_sensors, sample_board
+        with tempfile.TemporaryDirectory() as tmp:
+            gpu = Path(tmp)
+            power = gpu/'hwmon/hwmon6/power1_average'
+            power.parent.mkdir(parents=True)
+            power.write_text('245500000')
+            (gpu/'gpu_busy_percent').write_text('0')
+            readings = {}
+            sample_board(board_sensors(gpu), readings)
+            power.write_text('4294967295')
+            (gpu/'gpu_busy_percent').write_text('unknown')
+            (gpu/'mem_busy_percent').write_text('101')
+            sample_board(board_sensors(gpu), readings)
+            self.assertEqual(readings, {'power_w': [245.5], 'gpu_busy_pct': [0]})
+
     def test_board_measure(self):
         import tune
         with tempfile.TemporaryDirectory() as tmp:

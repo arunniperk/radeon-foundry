@@ -115,6 +115,14 @@ See [the next optimization pass](PLAN.md) for source-specific experiments and ad
 
 ## Sequential speed review
 
+Qwen3.8 staging (`rf-q38-staging.log`, 32K MTP-3, 2,304 MiB reserve): 12 launches, 84 checked answers matched within comparisons. The capped coding outputs varied. Peak 14,838 MiB. These are requested settings; the engine did not confirm dispatch for every switch. No change cleared 2% on both prompts. Keep the existing settings.
+
+| Requested setting | Adventure tok/s | SQLite tok/s |
+|---|---:|---:|
+| `STRATA_COLD_OVERLAP` 0 → 4 | 80.05 → 81.25 | 80.85 → 82.90 |
+| `STRATA_MTP_MULTI_COPY` 1 → 0 | 81.80 → 80.65 | 83.00 → 82.45 |
+| `STRATA_ADAPT_LAG` 1 → 2 | 80.90 → 79.40 | 82.20 → 84.15 |
+
 Qwen3.8 stream probe (`latency-1798025505829745299.log`, 32K MTP-3, 2,304 MiB reserve): one line, 480 lines, then the same 480 lines with a changed approval number. All three exact answers passed. First text arrived after 819 / 3,749 / 2,844 ms, followed by the next chunk 45 / 35 / 23 ms later. Expert hit rates were 60.6 / 75.2 / 82.8%. The server reported reading 3,425 of 3,430 prompt tokens on both longer requests. This single sequence cannot isolate prefix reuse. Run `python3 stream_latency.py` against a running server; arrivals include reasoning and may batch tokens.
 
 The `families` section of `trace_report.py` combines launch geometries and template variants using demangled name prefixes. In the Qwen3.8 middle window below, mapped row copies accounted for 41.915%, multi-column MMVQ 8.830%, fused gate/up 6.003%, IQ4_XS MMVQ 5.356%, and `wait_copy_i32_kernel` 4.849% of summed kernel duration. Wait and mapped-copy kernels may spend time waiting for host signals. The CSV did not include transferred byte counts. Use the full `kernels` list for individual dispatch decisions.

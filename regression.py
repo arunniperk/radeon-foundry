@@ -31,8 +31,9 @@ def main():
         env = {**os.environ, key:value, 'RF_EXL_PROFILE':'glimmer'}
         try:
             with (folder/f'{model}.log').open('x') as log:
-                tokens, rate, path, peak = board_measure(gpu, model, env, value, log)
-            results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path), board_peak_mib=peak)
+                trial = {}
+                tokens, rate, path, peak = board_measure(gpu, model, env, value, log, telemetry=trial)
+            results[model] = dict(decode_tok_s=checked_rate(tokens,rate), source=str(path), board_peak_mib=peak, whole_trial=trial)
         except SystemExit as error:
             results[model] = dict(error=str(error))
             (folder/'results.json').write_text(json.dumps(results, indent=2))
