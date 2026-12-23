@@ -68,7 +68,7 @@ const models = [
     62.27,
     95.22,
     null,
-    "LiLiCorr-4 drafting improved adventure decode from 56.57 to 95.22 tokens/s. The desktop run moved more experts to the CPU.",
+    "Default: 60.14 tok/s median across three 8K HIP runs (60.75, 58.11, 60.14). Target only, Flash Attention off, engine defaults for cache and placement. Tuned: LiLiCorr-4 with four CPU expert layers. Final: eight CPU expert layers to stay within the desktop memory limit.",
   ],
 ];
 const el = (id) => document.getElementById(id);
@@ -93,20 +93,24 @@ const original = {
   qwen38: 78.7,
   compact: 66,
   glimmer: 7.48,
-  bolt: null,
+  bolt: 60.14,
 };
 const comparisons = [
   {
-    labels: ["Default", "Tuned"],
-    note: "Default shows the original baseline. Tuned shows selected v0.2 experiments. Engines, quantization and context varied between runs. Bolt has no original baseline.",
+    labels: ["Default", "v0.2 tuned"],
+    note: "Default shows the original baselines, including a separate target-only run for Bolt. Tuned shows selected v0.2 experiments. Engines, quantization and context varied between runs.",
   },
   {
     labels: ["Default", "v0.2 final"],
-    note: "Default shows the original baseline. The final v0.2 desktop runs used extra VRAM reserve for Gemma and more CPU placement for Bolt. Bolt has no original baseline.",
+    note: "Default shows the original baselines. The final v0.2 desktop runs reserved extra VRAM for Gemma and moved more expert layers to the CPU for Bolt.",
   },
   {
     labels: ["v0.1", "v0.2 tuned"],
     note: "Historical v0.1 results compared with selected v0.2 experiments. Settings and machine load varied between runs. Bolt debuted in v0.2.",
+  },
+  {
+    labels: ["v0.1", "v0.2 final"],
+    note: "Historical v0.1 results compared with the same final desktop runs shown in Default vs v0.2 Final. Bolt debuted in v0.2.",
   },
 ];
 function compare(mode) {
@@ -115,8 +119,8 @@ function compare(mode) {
   document.querySelectorAll(".legend span").forEach((item, i) => (item.textContent = labels[i]));
   rows.forEach((row, i) => {
     const [id, name, , , desktop, tuned, previous] = models[i];
-    const value = mode === 2 ? previous : original[id];
-    const target = mode === 1 ? desktop : tuned;
+    const value = mode >= 2 ? previous : original[id];
+    const target = mode === 1 || mode === 3 ? desktop : tuned;
     const first = value === null ? "—" : value.toFixed(2);
     row.querySelector(".bars i").style.width = `${(value || 0) / 2.2}%`;
     row.querySelector(".rates span").textContent = first;

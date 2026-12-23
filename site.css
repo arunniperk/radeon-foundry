@@ -682,6 +682,8 @@ footer .brand {
   .tabs {
     font-size: 13px;
     width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
   .tabs button {
     flex: 1;
