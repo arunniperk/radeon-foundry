@@ -27,6 +27,8 @@ These are historical measurements from individual runs and repeat averages. They
 
 For more comparable measurements, **Qwen4 STQ at 32K** went from 135.5 with MTP-4 to 171.8 with DFlash2-8. **Glimmer EXL3 at 64K** went from 98.82 at depth 7 to 108.25 at depth 15. [Tuning notes](TUNING.md) explain the selected settings, rejected alternatives and Inkling’s separate long-answer test.
 
+See the [performance changelog](CHANGELOG.md) for comparisons with the previous release, including document latency, concurrent throughput and context limits.
+
 ## 1. Prepare Linux
 
 Use a Linux x86-64 machine with a working AMDGPU driver, KFD, and an RX 9070 XT (`gfx1201`). The scripts expect one AMD PCI device with ID `0x7550` and a readable GPU unique ID. This PCI ID alone does not distinguish every card variant. The scripts do not change display selection, clocks, drivers, firmware or kernel settings.
