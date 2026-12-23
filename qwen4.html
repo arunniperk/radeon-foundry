@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tuning Qwen4 on a 16 GB Radeon: why I kept the faster setting optional</title>
+    <meta
+      name="description"
+      content="Eight RX 9070 XT trials show how expert placement changes coding throughput and short replies on Qwen4 35B-A3B."
+    />
+    <meta property="og:title" content="Tuning Qwen4 on a 16 GB Radeon" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css?v=guides1" />
+    <style>
+      .story {
+        width: min(90%, 710px);
+        margin: 3rem auto 6rem;
+        font:
+          500 clamp(1rem, 2vw, 1.15rem) / 1.75 Manrope,
+          sans-serif;
+      }
+      .story a {
+        color: var(--orange);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .story h1,
+      .story h2 {
+        font-family: Space, sans-serif;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 1.5em 0 0.6em;
+        font-size: clamp(1.6rem, 4vw, 2rem);
+      }
+      .story h1 {
+        font-size: clamp(2.35rem, 6vw, 4rem);
+        margin-top: 1em;
+      }
+      .story p {
+        margin: 1.25em 0;
+      }
+      .story small {
+        color: var(--muted);
+      }
+      .story table {
+        width: 100%;
+        font-size: clamp(0.8rem, 2vw, 1rem);
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .story th,
+      .story td {
+        padding: 0.65rem 0.15rem;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      .story tr > :first-child {
+        text-align: left;
+      }
+      .story td:last-child {
+        color: var(--orange);
+      }
+      .story pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 1em;
+        background: #181c26;
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="story">
+      <a href="./">← Radeon Foundry</a>
+      <article>
+        <h1>Tuning Qwen4 on a 16 GB Radeon: why I kept the faster setting optional</h1>
+        <small>Arun Verma · Radeon Foundry · RX 9070 XT</small>
+        <p>
+          On a SQLite coding prompt, Qwen4 went from 170.58 to 206.93 tokens per second. On five short
+          requests, the same change cost 4.3% in end-to-end throughput. If I had benchmarked just the SQLite
+          prompt, I would have shipped the wrong default for chat.
+        </p>
+        <h2>Which weights earn a place in VRAM?</h2>
+        <p>
+          I ran Qwen4 35B-A3B on Linux with a Ryzen 7 5800X, 64 GB of RAM and one RX 9070 XT driving the
+          desktop. The card has 16 GB of VRAM. Model weights share that space with the draft model, attention
+          cache, temporary buffers and the display.
+        </p>
+        <p>
+          Qwen4 is a mixture-of-experts model. For each token, a router selects a subset of expert networks.
+          If an expert is already on the GPU, the engine can use it without first fetching its weights from
+          host memory. With limited space, the useful question is which experts the next request will need.
+        </p>
+        <p>
+          I compared Caldera’s automatic placement with a ranking learned from three Python tasks: pivoting
+          CSV data, sorting dependencies and calculating rolling percentiles. Each request had a 1,024-token
+          budget. The profile records expert usage. The model weights stay the same.
+        </p>
+        <h2>Eight launches, two orders</h2>
+        <p>
+          I kept the 3-bit STQ model, 32K context capacity, DFlash2 depth 8 and 1,536 MiB reserve fixed. I
+          used different prompts for evaluation. One asked for a text adventure and the other for SQLite code.
+          I capped each generation at 1,024 tokens.
+        </p>
+        <p>
+          With A for automatic and B for learned placement, I ran B/A/A/B, then A/B/B/A. Reversing the order
+          gives both settings a turn at the beginning and end of a session. That mattered here: the automatic
+          SQLite result averaged 167.10 tok/s in one session and 174.05 in the other.
+        </p>
+        <table aria-label="Mean tokens per second">
+          <thead>
+            <tr>
+              <th>Workload</th>
+              <th>Auto</th>
+              <th>Learned</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Adventure</th>
+              <td>160.60</td>
+              <td>178.10</td>
+              <td>+10.9%</td>
+            </tr>
+            <tr>
+              <th>SQLite</th>
+              <td>170.58</td>
+              <td>206.93</td>
+              <td>+21.3%</td>
+            </tr>
+            <tr>
+              <th>Short</th>
+              <td>102.06</td>
+              <td>97.66</td>
+              <td>−4.3%</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The two coding rows measure decode tokens per second. The short row includes prompt processing and
+          request overhead. Compare across each row. A long generation has many tokens over which to spread
+          the initial work. A short reply may finish before that work pays off.
+        </p>
+        <h2>What survived the checks?</h2>
+        <p>
+          All eight launches passed five short checks, exact counting and context recall. The visible answers
+          matched across all 56 checks. Peak board memory reached 15,679 MiB with the desktop active.
+        </p>
+        <p>
+          Each coding prompt produced seven distinct visible responses across eight launches. The long runs
+          tell me how quickly tokens came out. They cannot tell me which implementation would pass a test
+          suite. Different generated tokens can also route through different experts, so I cannot attribute
+          the whole gain to reduced transfers.
+        </p>
+        <h2>Try it on your own workload</h2>
+        <p>
+          Start from a working Radeon Foundry Qwen4 installation. Run the first command, send several typical
+          requests, then stop the server cleanly. Keep a second set of prompts aside for evaluation. The
+          second command compares automatic and learned placement on the built-in adventure workload.
+        </p>
+        <pre>
+STQ_PROFILE=learn ./run.sh qwen4
+tools/native-python/bin/python tune.py qwen4 --learned-profile --run</pre
+        >
+        <p>
+          For your own comparison, launch with STQ_PROFILE=use and repeat with STQ_PROFILE=off, setting
+          STQ_RESERVE=1536 for both. Record time to first text as well as decode speed. If your work is mostly
+          short edits, the time you wait for a complete answer may matter more than the fastest sustained
+          rate.
+        </p>
+        <p>
+          I kept automatic placement as the default. For sustained coding on this machine, I would test a
+          learned profile again whenever the workload changes. The results here apply to this 32K
+          configuration; a 128K context or a different quantization needs its own comparison.
+        </p>
+      </article>
+      <a href="./#benchmarks">Compare all seven models</a> ·
+      <a href="https://github.com/arunniperk/radeon-foundry/blob/main/OPTIMIZATIONS.md"
+        >Read the experiment log</a
+      >
+    </main>
+  </body>
+</html>
