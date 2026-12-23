@@ -39,6 +39,20 @@ def checked_rate(tokens, rate):
     return float(rate)
 
 
+def stop_screen(rows, documents=False, concurrent=False, expert_cache=False):
+    """Only discard a candidate that failed to improve any requested metric."""
+    if len(rows) != 2:
+        return False
+    control, candidate = rows
+    if documents or expert_cache:
+        if candidate['seconds'] < control['seconds']:
+            return False
+        if documents:
+            return True
+    metric = 'aggregate_tps' if concurrent else 'decode_tok_s'
+    return candidate[metric] <= control[metric]
+
+
 def document_metrics(folder, value):
     if value.endswith(':verify'):
         trial=json.loads((folder/f'00-{value}.json').read_text())
@@ -234,6 +248,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model', choices=PROFILES)
     parser.add_argument('--run', action='store_true', help='Launch four consecutive benchmarks')
+    parser.add_argument('--screen', action='store_true', help='Skip repeats if the first candidate improves no requested metric')
     parser.add_argument('--interval', choices=('2048','4096'), help='Qwen3.8 documents: checkpoint and prefill chunk size (default 4096)')
     workload = parser.add_mutually_exclusive_group()
     workload.add_argument('--concurrent', action='store_true', help='Glimmer: score two simultaneous requests at 128K Q6')
@@ -325,6 +340,9 @@ def main():
                 raise ValueError('Long-document prompt lengths differ; no recommendation')
         print(rows[-1], flush=True)
         (folder/'results.json').write_text(json.dumps(rows,indent=2))
+        if args.screen and stop_screen(rows, args.documents, args.concurrent, args.expert_cache):
+            print('Screen only: no improvement in the first pair. Skipping repeats; no recommendation.')
+            return
     if args.expert_cache:
         for label, decision in cache_choices(rows).items():
             if decision == 'unstable':

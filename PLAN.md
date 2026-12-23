@@ -4,6 +4,8 @@ Target: Linux, Ryzen 7 5800X, 64 GiB RAM, one desktop RX 9070 XT (gfx1201, 16 GB
 
 ## 0. Measurement and acceptance
 
+Use `python3 tune.py MODEL --screen --run` to stop after the first pair when no requested score improves. A screen can miss a small gain due to noise; it cannot select a winner. Promising candidates finish the reverse pair. Omit `--screen` for unconditional four-run comparisons. Final regression always runs in full.
+
 `whole_trial.system_nvme_read_mib` records reads by Linux NVMe namespace from startup through cleanup. This includes model verification and unrelated system I/O. Page-cache hits do not generate device reads. A missing or reset counter is excluded; zero means the counter did not advance.
 
 `tune.py` and `regression.py` record `whole_trial` elapsed seconds and sampled board power, GPU busy and memory busy (mean, peak and valid sample count where available). The 150 ms sampling interval includes startup, requests, shutdown and the desktop. Memory busy is utilization, not a bandwidth estimate. The VRAM guard remains mandatory and rejects the trial after cleanup. Missing optional readings are omitted.

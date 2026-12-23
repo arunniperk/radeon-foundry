@@ -7,6 +7,21 @@ from tune import cache_choices, checked_rate, document_metrics, native_metrics, 
 
 
 class TuneTests(unittest.TestCase):
+    def test_screen(self):
+        from tune import stop_screen
+        rows = [dict(decode_tok_s=100, seconds=12, aggregate_tps=115),
+                dict(decode_tok_s=99, seconds=10, aggregate_tps=117)]
+        self.assertFalse(stop_screen(rows[:1]))
+        self.assertTrue(stop_screen(rows))
+        self.assertFalse(stop_screen(rows, documents=True))
+        self.assertFalse(stop_screen(rows, concurrent=True))
+        self.assertFalse(stop_screen(rows, expert_cache=True))
+        rows[1]['seconds'] = 12
+        self.assertTrue(stop_screen(rows, expert_cache=True))
+        rows[1]['decode_tok_s'] = 101
+        self.assertFalse(stop_screen(rows, expert_cache=True))
+        self.assertTrue(stop_screen(rows, documents=True))
+
     def test_system_reads(self):
         from tune import nvme_snapshot, read_deltas
         with tempfile.TemporaryDirectory() as tmp:
