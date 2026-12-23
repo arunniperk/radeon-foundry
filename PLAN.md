@@ -53,7 +53,14 @@ Status: a private Linux reader passed byte comparisons against synchronous reads
 
 - [ ] [RDNA4 recipes](https://github.com/parth-thakre/exl3-rdna4-recipes/tree/d6d4d91359ca92866cc34b3f6d33dc23f370c805) matches the installed revision. Profile packed verification, attention and draft KV, CPU codebooks, adaptive chunking, expert swaps and slot balancing. Separate single-stream, two-slot, vision and 64K–256K document tests. Caldera's new dense STQ path requires a compatible pack; do not assume EXL3 compatibility.
 
-## 7. Integration and local release checks
+## 7. Nemotron 3.5 Bolt — local 16 GB REAP50 IQ2_XXS
+
+- [x] Inspect the local GGUF headers. The 74B-A9B-labelled REAP50 file is the `nemotron_h_moe` target. The two 24GB-labelled files are a LiLiCorr `dflash` draft and a `nemotron_omni` vision projector.
+- [x] Compare tensor metadata. The pruned target stores 40,942,315,344 tensor elements across 843 tensors; report it separately from the full 74B model. All 131,072 vocabulary entries match the draft byte for byte. Its six taps (2, 19, 36, 52, 69, 86) fit within 88 layers and feed a 24,576-to-4,096 projection. The vision projector outputs 4,096 features. These checks establish compatible dimensions only.
+- [ ] Confirm target loading and reference answers at short context on the RX 9070 XT. Screen expert placement, context and KV choices. Verify draft and projector compatibility separately before benchmarking speculation or vision. Keep files local and preserve the desktop memory guard.
+- [ ] Add a seventh regression profile only after validation. Record observed rates and any unsupported combinations separately.
+
+## 8. Integration and local release checks
 
 - [ ] Workload tuner with per-engine build and GPU identity, rollback, deterministic controls and latency/power options. Recheck six model launches, checksums, offline tests, prompt regression, long decode, context, vision, interrupted loads and desktop guard. Update source checklist, v0.1 comparisons and local package. No push, tag or release without explicit approval.
 - [ ] [Awesome RDNA](https://github.com/1337hero/awesome-rdna) is a discovery index. [whirl-llm](https://github.com/yaafi183307/whirl-llm) needs a verifiable inference implementation. [vramshare](https://github.com/Cinderella-Man/vramshare) peer transfers remain out of scope on one GPU.
