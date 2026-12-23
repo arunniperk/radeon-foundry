@@ -17,6 +17,7 @@ def summarize(path, marker=None, first=0, stop=None):
     if first < 0 or (stop is not None and stop <= first):
         raise ValueError('Expected a nonempty, nonnegative dispatch range')
     groups = {}
+    peaks = {}
     dispatches, transfers = [], []
     start = end = None
     with path.open(newline='') as stream:
@@ -38,6 +39,8 @@ def summarize(path, marker=None, first=0, stop=None):
                              for dim in ('Workgroup', 'Grid') for axis in 'XYZ')
             key = (name, geometry, row['VGPR_Count'], row['LDS_Block_Size'], row['Scratch_Size'])
             groups.setdefault(key, []).append(b-a)
+            if key not in peaks or b-a > peaks[key][0]:
+                peaks[key] = (b-a, index)
     total = sum(map(sum, groups.values()))
     if not total:
         raise ValueError('No timed kernel dispatches matching this selection')
@@ -57,6 +60,7 @@ def summarize(path, marker=None, first=0, stop=None):
         kernels.append(dict(name=name, calls=calls, block_x=geometry[0], grid_x=geometry[3],
                             block=geometry[:3], grid=geometry[3:],
                             p50_ns=durations[(calls-1)//2], p95_ns=durations[(95*calls-1)//100],
+                            max_ns=peaks[key][0], max_dispatch_index=peaks[key][1],
                             vgpr=int(vgpr), lds=int(lds), scratch=int(scratch),
                             ms=round(ns/1e6, 3), share_pct=round(100*ns/total, 3)))
     ranking = sorted(families.values(), key=lambda group: -group['ns'])

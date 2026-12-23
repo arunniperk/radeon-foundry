@@ -15,6 +15,7 @@ class ReportTests(unittest.TestCase):
             first, second = report['kernels']
             self.assertEqual(report['families'], [dict(name='pair', calls=21, variants=2, ns=211, share_pct=100)])
             self.assertEqual((first['p50_ns'],first['p95_ns']), (10,19))
+            self.assertEqual((first['max_ns'], first['max_dispatch_index']), (20,19))
             self.assertEqual(second['grid'], (64,3,1))
 
     def test_overlap_and_marker(self):
@@ -30,6 +31,7 @@ class ReportTests(unittest.TestCase):
             report = summarize(trace, 'pair')
             window = summarize(trace, first=1, stop=2)
             self.assertEqual(window['dispatch_count'], 1)
+            self.assertEqual(window['kernels'][0]['max_dispatch_index'], 1)
             self.assertEqual(window['kernel_union_ns'], 20)
             with self.assertRaises(ValueError):
                 summarize(trace, first=1, stop=1)
