@@ -34,6 +34,7 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | IQ3_XXS, Q4_K head, DSpark-5, shortlist, GPU top-k | ✓ | Default | `build-ie-eval`, `ie-bench.py`; GPU top-k 175.95 vs CPU 170.70 tok/s |
+| DSpark-6 at minimum probability 0.7 | ✓ | Optional | `INK_SPEC=32:6:p0.7 ./run.sh inkling` for greedy generation. `tune.py inkling --run` compares depths 5 and 6. See the paired results below. |
 | Rotated 96K KV and 128K expert slots | ✓ | Optional | 120 slots: 119 → 154 tok/s on short prompts, slower long recall |
 | Segmented LRU percentage overrides | ✓ | No | 75% protected gained 1.47%; retained upstream automatic policy |
 | Persistent SSD checkpoints, per-profile isolation and purge | ✓ | Optional | `ink_cache.py`; 4,951 → 150 ms on a matching prefix |
@@ -89,11 +90,13 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 
 ## Sequential speed review
 
+Inkling (`rf-ink-speed-round.log`, `rf-ink-speed-confirm.log`): 32K, 1,024 generated tokens, seed 42. Greedy depth 5 → 6: adventure 168.20 → 174.95, SQLite 156.60 → 172.30 tok/s. Both greedy requests spent the token budget on reasoning. Sampled low-effort depth 5 → 6: 172.35 → 148.60 and 163.60 → 162.90 tok/s. Text differed by depth. All 56 confirmation checks passed, including eight 30,120-token recall requests. Peak 15,028 MiB.
+
 Check a model only after recording the settings, correctness results, memory use and final decision for this round.
 
 - [x] Qwen3.8 Flash Next 122B — retain 32K MTP-3, pmin 0.5, 1,536 MiB reserve. At a private 2,304 MiB reserve, MTP-3 vs MTP-4 averaged 78.70 vs 76.90 tok/s on adventure and 80.90 vs 81.05 on SQLite. All four runs passed five short checks, exact counting and 12,369-token recall; highest peak 15,481 MiB. The two long prompts measure throughput, not code correctness. Evidence: `rf-q38-speed-round.log`, `rf-q38-confirm.log`, `rf-q38-confirm-reserve.log`.
 - [x] Mistral 5 Nano 95B — retain NCX DMTP-5, 64 scratch slots. At 64 vs 48 slots, adventure averaged 68.50 vs 68.35 and SQLite 69.10 vs 69.20 tok/s. Four runs passed short checks, exact counting and context recall. Peak 15,667 MiB. Evidence: `rf-compact-confirm.log`.
 - [x] Qwen4 35B-A3B STQ — retain DFlash2-8. At 1,536 MiB reserve, widths 8 vs 10 averaged 167.65 vs 160.25 on adventure and 180.25 vs 176.35 tok/s on SQLite. All four extended runs passed short checks, exact count and recall. Peak 15,360 MiB. The standard 1,024 MiB reserve was not compared here. Evidence: `rf-qwen4-confirm.log`.
 - [x] Muse Glimmer 1.5 30B — retain 64K DFlash2-15 Q6, chunk 512. Depths 11/13/14, ungrouped and packed variants did not beat the control across both prompts. Q6 vs Q8: 101.37 vs 107.81 adventure, 158.06 vs 143.60 SQLite, 123.52 vs 123.15 combined tok/s (equal token counts, total decode time). Different outputs; all four 60K recall checks passed. Peak 14,399 vs 14,456 MiB. `GLIMMER_SPEC=64:15:512:q8` remains optional. Evidence: `rf-glimmer-speed-round.log`, `rf-glimmer-confirm.log`.
-- [ ] Inkling 2 Mini — DSpark depth and probability sweep
-- [ ] Gemma 4 26B-A4B
+- [x] Inkling 2 Mini — retain sampled DSpark-5; offer greedy DSpark-6. On two extended sampled coding requests per depth (seeds 42/43), depth 5 vs 6 delivered approximately 177.2 vs 185.4 tok/s weighted by decode time, but each won one seed and output lengths varied from 4,531 to 14,197 tokens. All four Python syntax and four literal-list function checks passed; generated programs were not executed. Evidence: `rf-ink-speed-visible.log`.
+- [ ] Gemma 4 26B-A4B — compare fixed and adaptive MTP

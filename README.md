@@ -179,7 +179,7 @@ tools/native-python/bin/python tune.py glimmer --documents --run
 | `qwen38` | MTP minimum probability | 0.5 → 0.4 |
 | `gemma` | MTP depth | 4 → 3 |
 | `compact` | Expert scratch slots | 64 → 32 |
-| `inkling` | DSpark minimum probability, greedy benchmark | 0.7 → 0.6 |
+| `inkling` | DSpark depth, greedy benchmark at minimum probability 0.7 | 5 → 6 |
 | `glimmer` | Prefill chunk size | 512 → 1024 |
 
 The tuner runs control, candidate, candidate, control. Each run must pass its short checks and generate 1,024 tokens on the same coding prompt. The tuner compares engine decode rates, including reasoning. It withholds a recommendation if repeated rates for either setting differ by more than 5%. The candidate must beat the control by more than 2% in both pairs. The printed launch command is optional. Defaults stay unchanged. Other environment overrides remain active, so start from a clean shell for a baseline. Inkling uses greedy generation here; its interactive sampling preset is separate.

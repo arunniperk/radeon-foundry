@@ -18,7 +18,7 @@ PROFILES = {
     'qwen38': ('QWEN38_PMIN', '0.5', '0.4'),
     'gemma': ('GEMMA_MTP', '4', '3'),
     'compact': ('NCX_SCRATCH_MAX', '64', '32'),
-    'inkling': ('INK_SPEC', '32:5:p0.7', '32:5:p0.6'),
+    'inkling': ('INK_SPEC', '32:5:p0.7', '32:6:p0.7'),
     'glimmer': ('GLIMMER_SPEC', '64:15:512:q6', '64:15:1024:q6'),
 }
 
