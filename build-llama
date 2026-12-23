@@ -1,8 +1,24 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-set -- nemo-hip
-rev=18e1bd7e513971330432b4d0f5b217cf5237dbc1
+case ${1:-default} in
+    default) set -- nemo-hip; rev=18e1bd7e513971330432b4d0f5b217cf5237dbc1 ;;
+    boosts)
+        set -- boost-hip
+        rev=6447e29982630499502115dcbd9c6bc3d7ad1b9c
+        export PATH="$PWD/tools/python/cmake/data/bin:$PWD/tools/python/bin:$PWD/tools/hip/bin:$PATH" PYTHONPATH="$PWD/tools/python"
+        tools/native-python/bin/python - "$rev" <<'PY'
+from fetch import Path, download, unpack
+import sys
+rev=sys.argv[1]
+digest='98ce3719db5784105f537173f0df2a177ef79ced7a716fab40768c81c4943043'
+archive=Path('.cache')/(digest+'.tar.gz')
+download(archive,digest,'https://codeload.github.com/stew675/llama.cpp/tar.gz/'+rev)
+unpack(archive,Path('src')/('llama.cpp-'+rev),digest)
+PY
+        ;;
+    *) echo 'Usage: bash build-llama [boosts]' >&2; exit 2 ;;
+esac
     root=$(tools/hip/bin/rocm-sdk path --root)
     export ROCM_PATH="$root"
     clang=$root/lib/llvm/bin/clang++

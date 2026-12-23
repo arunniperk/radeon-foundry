@@ -1,4 +1,58 @@
-# Radeon Foundry v0.1
+# Radeon Foundry changelog
+
+## v0.2 — 2026-12-23
+
+### Local measurement tools
+
+- `tune.py` records available engine fingerprints and GPU identity and rejects a comparison if they change. `--max-mean-watts` filters measured recommendations without altering GPU power settings. See [tuning and rollback](TUNING.md).
+- Gemma and Qwen3.8 can now request additional desktop memory headroom. Regression logs include explicit placement overrides, board memory peaks and sampled whole-trial power.
+
+### Follow-up speed tests
+
+- **Nemotron 3.5 Bolt:** added an optional [local REAP50 profile](BOLT.md) with LiLiCorr-4 and CPU vision. Compared with the same Q8 KV and CPU placement without drafting, adventure rose from 56.57 to 95.22 tok/s and SQLite from 56.80 to 88.63. There was no v0.1 Bolt profile.
+
+- **Qwen4 STQ:** opt-in learned expert placement improved sustained coding on held-out prompts at 32K with 1,536 MiB reserve. Across eight launches, adventure rose from 160.60 to 178.10 tok/s and SQLite from 170.58 to 206.93. Short end-to-end throughput fell 4.3%. Automatic placement stays the default. See [learning instructions](OPTIMIZATIONS.md) before using `python3 tune.py qwen4 --learned-profile --run`.
+
+- **Inkling:** `python3 tune.py inkling --run` now compares greedy DSpark depths 5 and 6 at the same 0.7 threshold. Depth 6 gained 4.0% and 10.0% on two 1,024-token reasoning workloads. Keep depth 5 for the default sampled server; the sampled comparison did not reproduce both gains.
+- **Gemma:** the optional RDNA Boosts adaptive profile with a four-token draft ceiling averaged 211.01 vs 193.56 tok/s (+9.0%) in a repeat comparison. A six-token ceiling averaged 210.98. These runs used the adventure prompt and 8K F16 KV. The earlier comparison below is a separate session.
+- **Gemma extended confirmation:** adventure improved from 192.60 to 207.33 tok/s and SQLite from 193.24 to 215.55. Peak board memory rose by 153 MiB. After `bash build-llama boosts`, use `python3 tune.py gemma --boosts-adaptive --run` to compare the two engines on the standard adventure benchmark.
+- **Qwen3.8, Mistral, Qwen4 and Glimmer:** retained existing generation settings. See the [optimization checklist](OPTIMIZATIONS.md) for paired results, memory limits and trade-offs.
+
+### Generation speed compared with v0.1
+
+RX 9070 XT 16 GB, Ryzen 7 5800X, 64 GB RAM, Linux. Rates are engine decode tokens/s for 1,024 generated tokens including reasoning. The published and development columns come from different benchmark sessions. Use the paired tests below to judge individual optimizations.
+
+| Model | Published v0.1 | Development measurement | Configuration |
+|---|---:|---:|---|
+| Qwen4 35B-A3B STQ | 172.20 | 170.70 | 32K DFlash2-8 retained; no repeatable fusion gain |
+| Inkling 2 Mini | 171.50 | 172.20 | 32K greedy; optional 96K Q4 verification reached 181.25 on short prompts |
+| Gemma 4 26B-A4B | 191.44 | 204.22 | Optional RDNA Boosts adaptive MTP at 8K |
+| Qwen3.8 Flash Next 122B | 82.30 | 81.70 | Standard 32K; checkpoint experiment reached 82.75 |
+| Mistral 5 Nano 95B | 69.20 | 69.30 | Optional dynamic prefill pool at 8K |
+| Muse Glimmer 1.5 30B | 108.25 | 101.09 | Standard 64K; same-install comparison at chunk 1024 measured 101.52 vs 101.38 |
+
+### Workload-specific results
+
+Each row compares settings on the same workload. Lower times and higher token rates are better. These options are workload dependent and do not change the six default profiles.
+
+| Model and workload | Control | Tuned | Change |
+|---|---:|---:|---:|
+| Inkling, prompt checkpoint reused after restart | 4,951 ms | 150 ms | 97.0% less time |
+| Qwen3.8, changed question only | 5.55 s | 1.63 s | 70.6% less time |
+| Glimmer, two concurrent requests at 128K | 87.84 tok/s | 132.31 tok/s | +50.6% aggregate |
+| Mistral, warm 3,871-token prefill | 4.139 s | 2.322 s | 43.9% less time |
+| Mistral, two warm document requests | 11.94 s | 7.91 s | 33.7% less time |
+| Inkling, short prompt at 128K capacity | 119.00 tok/s | 154.05 tok/s | +29.4% |
+| Qwen3.8, mixed question and fact edits | 10.57 s | 8.00 s | 24.3% less time |
+| Gemma, adaptive MTP | 189.54 tok/s | 204.22 tok/s | +7.7% |
+| Inkling, short prompt at 96K capacity | 170.70 tok/s | 181.25 tok/s | +6.2% |
+| Glimmer, 60,584-token recall | 33.71 s | 31.71 s | 5.9% less time |
+
+**Trade-offs:** Inkling's 120-slot cache slowed 120K recall from 55.13 to 81.51 seconds. Its 96K verification option also slowed filled-context decode. Qwen3.8's question-only setting showed run-to-run variation and made fact edits 11% slower. Gemma's adaptive profile left about 530 MiB of board memory free.
+
+**Extended context:** Mistral's optional EXL3 profile passed recall at 120,863 tokens with 128K capacity, and Glimmer passed at 241,832 tokens with 256K capacity. Qwen4 stays on Caldera STQ because the EXL3 trials exceeded the desktop memory guard. See [test details and launch settings](V02.md).
+
+## v0.1
 
 - Compare two settings on any of the six HIP profiles with `tune.py`. Four trials alternate the starting order. The tool prints a launch command and leaves your defaults unchanged.
 - For Glimmer long documents, `GLIMMER_SPEC=64:15:1024:q6 ./run.sh glimmer` cut mean response time from 38.42 to 33.45 seconds on a 60,584-token synthetic recall test. Peak board memory increased by 580 MiB.

@@ -20,6 +20,14 @@ def config(ctx,depth):
         if not 0 <= float(pmin) <= 1: raise ValueError('QWEN38_PMIN must be in [0, 1]')
         args+=['--spec',str(depth),'--spec-min-p',pmin,'--mtp',str(data/'mtp/rt')]
     else: args+=['--spec','2','--suffix-draft','0']
+    interval=os.getenv('QWEN38_CHECKPOINT')
+    chunk=os.getenv('QWEN38_CHUNK','auto')
+    if chunk not in ('auto','2048','4096','8192'): raise ValueError('Unsupported prefill chunk')
+    args[args.index('--prefill')+1]=chunk
+    if interval:
+        if interval not in ('2048','4096','8192','16384'): raise ValueError('Unsupported checkpoint interval')
+        args.extend(['--prompt-cache-every',interval])
+        if os.getenv('QWEN38_TAIL')=='1': args.append('--prompt-cache-tail')
     return dict(exe=str(engine/'strata'),cwd=str(terminal),tokenizer=str(pack/'tokenizer'),args=args,args_written=args.copy(),
         backend='hip',model_name='qwen3.8-flash-next-iq2_xs',log=str(root/'logs/qwen38-engine.log'),parallel=1,
         host='127.0.0.1',port=8081,open_browser=False,drafting='mtp' if depth else 'off',
@@ -28,7 +36,7 @@ def config(ctx,depth):
 if __name__=='__main__':
     depth=int(sys.argv[2]); cfg=config(int(sys.argv[1])*1024,depth)
     reserve=os.environ.get('QWEN38_RESERVE','1536')
-    if reserve not in ('1024','1280','1536'): sys.exit('Unsupported Qwen3.8 VRAM reserve')
+    if reserve not in ('1024','1280','1536','2048','2304'): sys.exit('Unsupported Qwen3.8 VRAM reserve')
     cfg['args'][cfg['args'].index('--vram-reserve-mib')+1]=reserve
     cfg['args_written']=cfg['args'].copy()
     if not (data/'.model-ready').exists() or depth and not (data/'.mtp-ready').exists(): sys.exit('Qwen3.8 preparation incomplete')
