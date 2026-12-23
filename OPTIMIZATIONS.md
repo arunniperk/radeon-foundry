@@ -50,6 +50,7 @@ See [source and license notes](SOURCES.md), [baseline measurements](TUNING.md), 
 | Optimization | Tested | Incorporated | Evidence or decision |
 |---|:---:|---|---|
 | STQ 3-bit, DFlash2-8, automatic prefill | ✓ | Default | 32K, 172.2 tok/s historical result |
+| DFlash2 widths 6/8/10, NVFP4 KV, swap limits 4/16 | ✓ | No change | `rf-qwen4-speed-round.log`, 1,536 MiB reserve: 80/80 short checks; width 10 averaged 169.70 vs 169.30 tok/s for width 8. NVFP4 with 16 swaps varied from 154.9 to 174.7 tok/s in confirmation. |
 | PLE storage on dedicated Gen3 SSD | ✓ | Optional | `offload.py`; within 1% of system Gen4 decode in the private-pack comparison |
 | Fused batched PLE gate normalization and gated RMS | ✓ | No | Mixed paired results; isolated build only |
 | Private uncensored attention pack | ✓ | No | Separate local experiment; standard weights unchanged |
@@ -92,7 +93,7 @@ Check a model only after recording the settings, correctness results, memory use
 
 - [x] Qwen3.8 Flash Next 122B — retain 32K MTP-3, pmin 0.5, 1,536 MiB reserve. At a private 2,304 MiB reserve, MTP-3 vs MTP-4 averaged 78.70 vs 76.90 tok/s on adventure and 80.90 vs 81.05 on SQLite. All four runs passed five short checks, exact counting and 12,369-token recall; highest peak 15,481 MiB. The two long prompts measure throughput, not code correctness. Evidence: `rf-q38-speed-round.log`, `rf-q38-confirm.log`, `rf-q38-confirm-reserve.log`.
 - [x] Mistral 5 Nano 95B — retain NCX DMTP-5, 64 scratch slots. At 64 vs 48 slots, adventure averaged 68.50 vs 68.35 and SQLite 69.10 vs 69.20 tok/s. Four runs passed short checks, exact counting and context recall. Peak 15,667 MiB. Evidence: `rf-compact-confirm.log`.
-- [ ] Qwen4 35B-A3B STQ — draft width, KV and expert swaps
-- [ ] Muse Glimmer 1.5 30B
+- [x] Qwen4 35B-A3B STQ — retain DFlash2-8. At 1,536 MiB reserve, widths 8 vs 10 averaged 167.65 vs 160.25 on adventure and 180.25 vs 176.35 tok/s on SQLite. All four extended runs passed short checks, exact count and recall. Peak 15,360 MiB. The standard 1,024 MiB reserve was not compared here. Evidence: `rf-qwen4-confirm.log`.
+- [ ] Muse Glimmer 1.5 30B — draft depth and quantized decode settings
 - [ ] Inkling 2 Mini
 - [ ] Gemma 4 26B-A4B
