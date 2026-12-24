@@ -14,6 +14,8 @@
 
 **Local LLM inference on AMD Radeon · 16 GB VRAM · 7 tested profiles**
 
+Try `./community-test.sh` for a local benchmark menu. The [community testing guide](COMMUNITY_TEST.md) covers the three reference models, offline testing and experimental HIP servers.
+
 For local hardware checks, run `./detect-amd.sh` or `python3 compatibility.py --report`. See [GPU detection and validation](HARDWARE.md) for the architecture table, storage probe and limits of the experimental planner.
 
 On a single RX 9070 XT with 64 GB system RAM, Qwen3.8 Flash Next **122B** ran with expert offloading. Gemma 4 26B reached **211.01 tokens/s** in a separate 8K adaptive MTP test. [Compare all seven models](#decode-tokens-per-second-original-through-v02) or [start the Linux setup](#1-prepare-linux).
