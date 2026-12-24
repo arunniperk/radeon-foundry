@@ -1,4 +1,4 @@
-"""Run one fixed-work HIP test tier. No automatic uploads or driver changes."""
+"""Fixed HIP, optimized or sustained local testing. No uploads or driver changes."""
 import argparse
 import hashlib
 import json
@@ -49,7 +49,13 @@ def fingerprint(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('tier', choices=(*TIERS, 'hardware'))
+    parser.add_argument('tier', choices=(*TIERS, 'hardware','optimized','stability'))
+    parser.add_argument('--model', choices=('auto',*fetch.REFERENCES),default='auto')
+    parser.add_argument('--backend', choices=('auto','hip','vulkan'),default='auto')
+    parser.add_argument('--vulkan-server',type=Path)
+    parser.add_argument('--minutes',type=int,choices=(15,30,60))
+    parser.add_argument('--shared',action='store_true')
+    parser.add_argument('--mobile',action='store_true')
     parser.add_argument('--server', type=Path, help='experimental: use a trusted, compatible HIP llama-server executable')
     parser.add_argument('--offline', action='store_true', help='never offer installation or downloads')
     args = parser.parse_args()
@@ -59,6 +65,13 @@ def main():
         return
     if os.geteuid() == 0:
         parser.error('Run as a normal user.')
+    if args.tier in ('optimized','stability'):
+        from adaptive_run import run
+        if args.minutes and args.tier!='stability':
+            parser.error('--minutes requires stability')
+        return run(cards,args)
+    if args.minutes or args.mobile or args.shared or args.vulkan_server or args.model!='auto' or args.backend!='auto':
+        parser.error('Adaptive settings require optimized or stability')
     key, count, floor = TIERS[args.tier]
     external = args.server is not None
     server = args.server.resolve() if external else reference.SERVER

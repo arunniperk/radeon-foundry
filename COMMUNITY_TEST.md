@@ -33,6 +33,29 @@ The server listens locally without authentication. Every launch starts fresh, wa
 
 Review `logs/community-*/report.json` and `report.md` before sharing. Raw server logs can include paths or prompts; keep the rest of the folder private. The reports omit generated text, hostnames, user names, GPU serials and PCI addresses. Only a completed run produces a summary.
 
+## Adaptive runs and stability
+
+These two local modes use `rf-adaptive-v1`. Keep them separate from the fixed HIP scores above.
+
+```bash
+./community-test.sh optimized --offline
+./community-test.sh optimized --offline --vulkan-server /absolute/path/to/llama-server
+./community-test.sh stability --minutes 15 --offline
+./community-test.sh stability --backend hip --minutes 30 --model qwen05 --offline
+```
+
+Install a reference engine and weights first (for example, `./setup.sh qwen17`). The managed HIP server is limited to the validated RX 9070 XT. `--server` supplies an experimental HIP executable; `--vulkan-server` supplies a Vulkan executable. Only supply trusted local binaries. Automatic selection compares available engines; `--backend hip` or `--backend vulkan` restricts the trial. No automatic driver or engine installation. One visible AMD card with readable KFD, DRM, VRAM and thermal sensors is required. The selected PCI address, layer count and context, batch, microbatch and attention settings must match the startup log.
+
+The planner reserves at least 512 MiB or 6% of VRAM, whichever is larger. Remaining free space of 2560 MiB selects Qwen3, 1152 MiB selects Qwen2.5, and smaller budgets select SmolLM2 down to a 256 MiB floor. These are planning heuristics. Override with `--model smol|qwen05|qwen17`. The planner reduces context from 4096 to 2048, adjusts batches and moves layers to CPU under memory pressure. A startup allocation error allows one smaller retry with half the GPU layers if host memory permits. A crash or timeout gets one fresh attempt; placement mismatches and safety stops never trigger a retry. An interrupted stability run starts the full interval over on retry.
+
+Use `--mobile` for laptops or `--shared` for integrated GPUs if automatic detection misses them. The planner recognizes BAT devices and selected integrated GFX IDs. These modes cap the working budget and require at least 3 GiB available host RAM. Connect AC power. Systems without usable dedicated VRAM counters may be refused. Other GPUs and actual mobile/APU operation need community validation.
+
+Each candidate warms up with arithmetic, recalls an early number in a prompt filling at least half the context and generates the same 512-token response three times in a single process. Selected RDNA 3/3.5/4 targets also try Flash Attention with a smaller microbatch. Exact arithmetic, recall and repeatable output are required. SmolLM2 may return correct arithmetic in the wrong format; diagnostic timings remain available. Prefer the longest validated context, then highest median decode. This is a local screening result; it does not automatically edit presets.
+
+Stability repeats generation for at least 15 (default), 30 or 60 minutes after screening and repeats recall at the end. The 250 ms monitor stops the server on missing required readings, loss of AC on detected batteries, VRAM above the desktop ceiling, or temperatures reaching 85 °C edge, 98 °C junction, 96 °C memory or a lower limit five degrees below reported critical temperature. The VRAM ceiling leaves 3% or 256 MiB free, whichever is greater, with an additional 15,850 MiB cap on device 0x7550. These are software checks; transient spikes can go unobserved.
+
+Reports include prompt and decode rates, first streamed text latency, output consistency, temperatures, busy counters, clocks and estimated board energy where available. Board readings include desktop use. Energy integrates reported watts over the generation loop, including prompt processing. With at least six responses, compare medians of the first and last quarters (minimum three): speed loss above 10% or VRAM growth above 128 MiB disqualifies a recommendation. Coincident heat and falling clocks flag possible throttling. These are warning signs; they cannot establish a leak or a hardware throttle event. Failed trials can leave diagnostic reports. Only share reviewed reports.
+
 ## Separate local optimization experiment
 
 On the RX 9070 XT, toggling `GGML_CUDA_GRAPH_OPT` from 0 to 1 with the baseline settings reduced median decode tokens/s from 366.01 to 92.37 (SmolLM2), 341.52 to 109.26 (Qwen2.5) and 231.09 to 81.35 (Qwen3). Four launches per setting, ABBA then BAAB, same 512-token workload. Leave graph overrides unset. Treat these as a separate session from the published comparison.
