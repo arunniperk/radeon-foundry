@@ -129,6 +129,80 @@ const terminal = (text) =>
   `<div class="panel snippet"><div class="terminal">Bash<button data-copy>Copy commands</button></div><pre><code>${text}</code></pre></div>`;
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
+const gpuGroups = [
+  [
+    "RDNA 4 · Desktop",
+    ["9050", 8],
+    ["9060 XT", 8],
+    ["9060 XT", 16],
+    ["9060 XT LP", 16],
+    ["9070 GRE", 12],
+    ["9070", 16],
+    ["9070 XT", 16],
+  ],
+  [
+    "RDNA 3 · Desktop",
+    ["7600", 8],
+    ["7650 GRE", 8],
+    ["7600 XT", 16],
+    ["7700", 16],
+    ["7700 XT", 12],
+    ["7800 XT", 16],
+    ["7900 GRE", 16],
+    ["7900 XT", 20],
+    ["7900 XTX", 24],
+  ],
+  [
+    "RDNA 2 · Desktop",
+    ["6600", 8],
+    ["6600 XT", 8],
+    ["6650 XT", 8],
+    ["6700", 10],
+    ["6700 XT", 12],
+    ["6750 GRE", 10],
+    ["6750 GRE", 12],
+    ["6750 XT", 12],
+    ["6800 3456SP", 16],
+    ["6800", 16],
+    ["6800 XT", 16],
+    ["6900 XT", 16],
+    ["6950 XT", 16],
+  ],
+  [
+    "RDNA 3 · Mobile",
+    ["7600S", 8],
+    ["7700S", 8],
+    ["7600M", 8],
+    ["7600M XT", 8],
+    ["7800M", 12],
+    ["7900M", 16],
+  ],
+  [
+    "RDNA 2 · Mobile",
+    ["6600M", 8],
+    ["6650M", 8],
+    ["6650M XT", 8],
+    ["6700S", 8],
+    ["6700M", 10],
+    ["6800S", 8],
+    ["6800M", 12],
+    ["6850M XT", 12],
+  ],
+];
+function gpuOptions() {
+  return gpuGroups
+    .map(
+      ([group, ...cards]) =>
+        `<optgroup label="${group}">${cards
+          .map(([name, gb]) => {
+            const reference = name === "9070 XT";
+            const provisional = ["6800 3456SP", "7700"].includes(name);
+            return `<option value="${name}-${gb}" data-mib="${reference ? 16304 : gb * 1024}" ${reference ? "selected" : ""}>RX ${name} · ${gb} GB${provisional ? " (provisional)" : ""}</option>`;
+          })
+          .join("")}</optgroup>`,
+    )
+    .join("");
+}
 function memoryPlan() {
   const form = el("memory-plan"),
     results = el("memory-results");
@@ -138,13 +212,17 @@ function memoryPlan() {
   }
   const total = Number(el("board").value),
     extra = Number(el("extra").value);
-  if (extra >= total) {
-    results.textContent = "Extra VRAM use must be smaller than board capacity.";
+  if (extra >= Math.min(total, 15850)) {
+    results.textContent = "Extra VRAM use must be below both board capacity and the 15,850 MiB guard.";
     return;
   }
   const budget = Math.min(total - extra, 15850 - extra),
     target = el("target").value;
-  const verified = el("platform").value === "rx" && total === 16304 && Number(el("host-ram").value) === 64;
+  const verified =
+    el("gpu").value === "9070 XT-16" &&
+    el("platform").value === "rx" &&
+    total === 16304 &&
+    Number(el("host-ram").value) === 64;
   const items = models
     .filter(([id]) => target === "all" || target === id)
     .map(([id, name, , disk]) => {
@@ -158,7 +236,15 @@ function memoryPlan() {
 function content(page, id) {
   if (page === "calculator")
     return `<p>Compare a memory budget with seven measured desktop runs. Each peak includes the display and other applications. Add only the extra VRAM use you expect beyond that workload.</p>
-    <form id="memory-plan"><label>System<select id="platform"><option value="rx">RX 9070 XT · Linux x86-64</option><option value="other">Other GPU or OS</option></select></label><label>Board capacity (MiB)<input id="board" type="number" required min="1" max="1048576" value="16304"></label><label>System RAM (GiB)<input id="host-ram" type="number" min="1" max="65536" value="64" required></label><label>Extra VRAM use (MiB)<input id="extra" type="number" min="0" max="1048576" value="0" required></label><label>Model<select id="target"><option value="all">All seven profiles</option>${models.map(([key, name]) => `<option value="${key}" ${id === key ? "selected" : ""}>${name}</option>`).join("")}</select></label><button type="reset">Reset</button></form>
+    <form id="memory-plan">
+    <label>Radeon GPU<select id="gpu">${gpuOptions()}<option value="custom">Custom capacity</option></select></label>
+    <label>Board capacity (MiB)<input id="board" type="number" required min="1" max="1048576" value="16304"></label>
+    <label>Extra VRAM use (MiB)<input id="extra" type="number" min="0" max="1048576" value="0" required></label>
+    <label>System<select id="platform"><option value="rx">Linux x86-64</option><option value="other">Other platform</option></select></label>
+    <label>System RAM (GiB)<input id="host-ram" type="number" min="1" max="65536" value="64" required></label>
+    <label>Model<select id="target"><option value="all">All seven profiles</option>${models.map(([key, name]) => `<option value="${key}" ${id === key ? "selected" : ""}>${name}</option>`).join("")}</select></label>
+    <button type="reset">Reset</button></form>
+    <p>Choose from 29 desktop and 14 mobile configurations. The RX 9070 XT uses the measured capacity of 16,304 MiB. Other cards use nominal capacity. You can enter the value reported by your system. Provisional entries have unconfirmed retail availability.</p>
     <div id="memory-results" aria-live="polite"></div><p>Budget = the smaller of board capacity and the 15,850 MiB benchmark guard, minus extra use. Bars show the fraction consumed by each measured peak and stop at 100%. These figures use the <a href="#hardware">desktop settings</a>. Tuned profiles, longer prompts and concurrent requests can use more. Storage is separate from RAM; Bolt requires local files.</p>`;
   if (page === "models") {
     if (!profiles[id])
@@ -320,7 +406,13 @@ function route() {
       content(page, page === "troubleshooting" ? key : id);
     if (page === "calculator") {
       const form = el("memory-plan");
-      form.oninput = memoryPlan;
+      form.oninput = (event) => {
+        if (event.target.id === "gpu") {
+          const mib = event.target.selectedOptions[0].dataset.mib;
+          if (mib) el("board").value = mib;
+        }
+        memoryPlan();
+      };
       form.onsubmit = (e) => e.preventDefault();
       form.onreset = () => requestAnimationFrame(memoryPlan);
       memoryPlan();
