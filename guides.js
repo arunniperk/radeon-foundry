@@ -119,6 +119,7 @@ const pages = {
   setup: "Installation",
   optimizations: "Optimizations",
   hardware: "Hardware",
+  calculator: "VRAM calculator",
   releases: "Releases",
   troubleshooting: "Troubleshooting",
 };
@@ -128,7 +129,37 @@ const terminal = (text) =>
   `<div class="panel snippet"><div class="terminal">Bash<button data-copy>Copy commands</button></div><pre><code>${text}</code></pre></div>`;
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
+function memoryPlan() {
+  const form = el("memory-plan"),
+    results = el("memory-results");
+  if (!form.checkValidity()) {
+    results.textContent = "Enter whole MiB for memory values and a positive RAM capacity.";
+    return;
+  }
+  const total = Number(el("board").value),
+    extra = Number(el("extra").value);
+  if (extra >= total) {
+    results.textContent = "Extra VRAM use must be smaller than board capacity.";
+    return;
+  }
+  const budget = Math.min(total - extra, 15850 - extra),
+    target = el("target").value;
+  const verified = el("platform").value === "rx" && total === 16304 && Number(el("host-ram").value) === 64;
+  const items = models
+    .filter(([id]) => target === "all" || target === id)
+    .map(([id, name, , disk]) => {
+      const peak = desktopStats[id][0],
+        margin = budget - peak;
+      const storage = disk == null ? "Local files" : `~${disk} GiB storage`;
+      return `<div class="estimate"><div><a href="#models/${id}">${name}</a><small>${profiles[id][1]} context · ${storage}</small></div><div><div class="vbar"><i style="width:${Math.min(100, (peak / budget) * 100)}%"></i></div><small>${peak.toLocaleString("en-US")} MiB measured</small></div><b>${Math.abs(margin).toLocaleString("en-US")} MiB ${margin < 0 ? "over budget" : "to spare"}</b></div>`;
+    });
+  results.innerHTML = `<p><strong>${verified ? "Reference hardware selected" : "Untested configuration"}</strong> · ${budget.toLocaleString("en-US")} MiB comparison budget</p><p>${verified ? "These profiles ran separately on this hardware. Desktop load can change the result." : "Memory comparison only. The installer checks for an RX 9070 XT. Other GPUs and operating systems are unverified; minimum system RAM is unknown."}</p>${items.join("")}`;
+}
 function content(page, id) {
+  if (page === "calculator")
+    return `<p>Compare a memory budget with seven measured desktop runs. Each peak includes the display and other applications. Add only the extra VRAM use you expect beyond that workload.</p>
+    <form id="memory-plan"><label>System<select id="platform"><option value="rx">RX 9070 XT · Linux x86-64</option><option value="other">Other GPU or OS</option></select></label><label>Board capacity (MiB)<input id="board" type="number" required min="1" max="1048576" value="16304"></label><label>System RAM (GiB)<input id="host-ram" type="number" min="1" max="65536" value="64" required></label><label>Extra VRAM use (MiB)<input id="extra" type="number" min="0" max="1048576" value="0" required></label><label>Model<select id="target"><option value="all">All seven profiles</option>${models.map(([key, name]) => `<option value="${key}" ${id === key ? "selected" : ""}>${name}</option>`).join("")}</select></label><button type="reset">Reset</button></form>
+    <div id="memory-results" aria-live="polite"></div><p>Budget = the smaller of board capacity and the 15,850 MiB benchmark guard, minus extra use. Bars show the fraction consumed by each measured peak and stop at 100%. These figures use the <a href="#hardware">desktop settings</a>. Tuned profiles, longer prompts and concurrent requests can use more. Storage is separate from RAM; Bolt requires local files.</p>`;
   if (page === "models") {
     if (!profiles[id])
       return `<p>Choose a profile for memory measurements, launch settings and capabilities. Context is the size configured for the tuned run.</p><div class="catalog">${models.map(([key, name, engine, , , ,]) => `<a href="#models/${key}"><b>${name}</b><span>${engine}</span><span>${profiles[key][1]} · ${profiles[key][2]}</span><span>${models.find((m) => m[0] === key)[5].toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
@@ -287,6 +318,13 @@ function route() {
     el("guide").innerHTML =
       `<a href="#home">Home</a>${page === "models" && id ? ' / <a href="#models">Models</a>' : ""}<h1>${title}</h1>` +
       content(page, page === "troubleshooting" ? key : id);
+    if (page === "calculator") {
+      const form = el("memory-plan");
+      form.oninput = memoryPlan;
+      form.onsubmit = (e) => e.preventDefault();
+      form.onreset = () => requestAnimationFrame(memoryPlan);
+      memoryPlan();
+    }
     if (page === "troubleshooting")
       el("symptom").oninput = (e) => {
         const items = [...document.querySelectorAll("#guide details")];
@@ -303,6 +341,7 @@ function route() {
   });
 }
 const entries = [
+  ["articles.html", "Technical articles", "blog Qwen4 Qwen3.8 engineering"],
   ...Object.entries(pages),
   ...models.map(([id, name, engine]) => ["models/" + id, name, engine + " " + profiles[id].join(" ")]),
   ...faq.map(([q, a], i) => ["troubleshooting/" + i, q, a]),
@@ -312,7 +351,7 @@ function find() {
   el("hits").innerHTML =
     entries
       .filter((entry) => entry.join(" ").toLowerCase().includes(q))
-      .map(([path, label]) => `<a href="#${path}">${label}</a>`)
+      .map(([path, label]) => `<a href="${path.endsWith(".html") ? "" : "#"}${path}">${label}</a>`)
       .join("") || "<p>No results. Try a model name or a shorter phrase.</p>";
 }
 function openSearch() {

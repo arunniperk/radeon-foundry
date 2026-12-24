@@ -127,6 +127,70 @@ button:disabled {
   opacity: 0.4;
   cursor: default;
 }
+#guide [hidden] {
+  display: none;
+}
+#memory-plan,
+.estimate {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: end;
+  padding: 22px 0;
+  border-block-start: 1px solid var(--line);
+}
+#memory-plan label,
+.estimate small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+#memory-plan :is(input, select, button) {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--muted);
+  color: var(--ink);
+  background: var(--bg);
+  font: inherit;
+}
+#memory-plan button {
+  cursor: pointer;
+}
+.estimate {
+  align-items: center;
+  grid-template-columns: 1fr 1fr minmax(170px, 0.5fr);
+  font-variant-numeric: tabular-nums;
+}
+.estimate b {
+  text-align: right;
+}
+.vbar {
+  background: var(--line);
+  height: 9px;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.vbar i {
+  display: block;
+  height: 100%;
+  background: var(--cool);
+}
+@media (max-width: 760px) {
+  #memory-plan,
+  .estimate {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .estimate b {
+    text-align: left;
+  }
+}
 #guide {
   margin: 52px auto 100px;
   min-height: 60vh;

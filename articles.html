@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Technical articles · Radeon Foundry</title>
+    <meta
+      name="description"
+      content="Field tests on a 16 GB RX 9070 XT: expert placement, prompt checkpoints and reproducible local LLM benchmarks on Linux."
+    />
+    <link rel="canonical" href="https://arunniperk.github.io/radeon-foundry/articles.html" />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css" />
+    <link rel="stylesheet" href="guides.css?v=planner" />
+    <style>
+      #guide article a {
+        display: block;
+      }
+      #guide h3 a {
+        color: var(--ink);
+      }
+      #guide h3 a:hover {
+        color: var(--orange);
+      }
+      #guide article strong {
+        color: var(--cool);
+        font:
+          600 1.1rem Space,
+          sans-serif;
+      }
+      #guide input {
+        background: var(--bg);
+        color: var(--ink);
+        width: min(100%, 32rem);
+        border: 1px solid var(--muted);
+        border-radius: 8px;
+        padding: 0.9rem;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="guide" class="wrap">
+      <a href="./">← Radeon Foundry</a>
+      <h1>Technical articles</h1>
+      <p>
+        Experiments on one 16 GB Radeon RX 9070 XT. Follow the measurements from the first hypothesis to the
+        settings that stayed on the desktop.
+      </p>
+      <input
+        type="search"
+        aria-label="Filter technical articles"
+        placeholder="Search models, topics or results"
+      />
+      <p id="empty" role="status" hidden>No matching articles. Try “cache” or “Qwen”.</p>
+      <article>
+        <h3><a href="qwen38.html">How I ran a 122B model on 16 GB of VRAM</a></h3>
+        <div>
+          <strong>3.09 s → 1.52 s per follow-up</strong>
+          <p>
+            Trace Qwen3.8 weights through the GPU, RAM and Linux page cache. See why moving a checkpoint
+            changed the wait for a second answer.
+          </p>
+          <a href="qwen38.html">Read the memory study</a>
+        </div>
+      </article>
+      <article>
+        <h3><a href="qwen4.html">When faster coding slows down chat</a></h3>
+        <div>
+          <strong>+21.3% SQLite decode · −4.3% short throughput</strong>
+          <p>
+            Eight Qwen4 launches compare automatic expert placement with a ranking learned from three Python
+            requests.
+          </p>
+          <a href="qwen4.html">Read the placement study</a>
+        </div>
+      </article>
+      <article>
+        <h3>
+          <a
+            href="https://dev.to/radeon_foundry/a-faster-llm-benchmark-that-i-wouldnt-ship-as-the-default-j1b"
+            >A faster LLM benchmark that I wouldn’t ship as the default</a
+          >
+        </h3>
+        <div>
+          <strong>2.65 tok/s gain · 4.2 tok/s control drift</strong>
+          <p>Three practical tests for benchmark noise, expert cache hits and user-visible latency.</p>
+          <a
+            href="https://dev.to/radeon_foundry/a-faster-llm-benchmark-that-i-wouldnt-ship-as-the-default-j1b"
+            >Read on DEV Community ↗</a
+          >
+        </div>
+      </article>
+      <p><a href="./#benchmarks">Interactive benchmarks</a> · <a href="./#calculator">VRAM calculator</a></p>
+    </main>
+    <script>
+      const stories = [...document.querySelectorAll("article")];
+      document.querySelector("input").oninput = (e) => {
+        for (const story of stories)
+          story.hidden = !story.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());
+        document.querySelector("#empty").hidden = stories.some((s) => !s.hidden);
+      };
+    </script>
+  </body>
+</html>
