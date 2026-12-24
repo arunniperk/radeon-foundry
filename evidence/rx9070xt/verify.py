@@ -1,7 +1,7 @@
 """Recompute the published means from the sanitized trial records."""
 import json
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median
 
 root = Path(__file__).resolve().parent
 for model, order, expected in [
@@ -50,8 +50,15 @@ for model, order, expected in [
         if result != expected[name]:
             raise SystemExit('Mean differs from published value')
 
+stability = {
+    'gemma-q8': (202.37, dict(GEMMA_ENGINE='boosts-adaptive', GEMMA_MTP='4', GEMMA_KV='q8_0',
+                             GEMMA_RESERVE='1536', UBATCH='256', GEMMA_CTX='8192')),
+    'qwen38-mtp4': (82.30, dict(QWEN38_CHECKPOINT='4096', QWEN38_CHUNK='4096',
+                               QWEN38_RESERVE='1536', DEPTH='4', QWEN38_PMIN='0.5')),
+}
 for variant, count, expected in [('qwen38-4096', 2, 76.45), ('gemma-guard', 1, 203.56),
-                                 ('gemma-2304', 2, 90.41)]:
+                                 ('gemma-2304', 2, 90.41), ('gemma-q8', 3, 202.48),
+                                 ('qwen38-mtp4', 3, 82.77)]:
     values = []
     for index in range(1, count + 1):
         path = root / 'repeats' / f'{variant}-{index}.json'
@@ -65,6 +72,12 @@ for variant, count, expected in [('qwen38-4096', 2, 76.45), ('gemma-guard', 1, 2
                 or rows[-1]['tokens'] != 1024 or rows[-1]['check'] is not None):
             raise SystemExit(f'Unexpected repeat workload: {path}')
         lines = record['engine_excerpt']
+        if variant in stability and (record['options'] != stability[variant][1]
+                or not 0 <= record['initial_board_mib'] <= record['peak_board_mib']):
+            raise SystemExit(f'Unexpected stability settings: {path}')
+        if variant == 'gemma-q8' and ('ROCm_HostMap' in str(lines) or any(
+                f'offloaded {n}/{n} layers to GPU' not in str(lines) for n in (31, 5))):
+            raise SystemExit(f'Unexpected Q8 placement: {path}')
         if variant.startswith('gemma'):
             if sum('offloaded' in line for line in lines) != 2:
                 raise SystemExit(f'Missing target or assistant placement: {path}')
@@ -76,3 +89,8 @@ for variant, count, expected in [('qwen38-4096', 2, 76.45), ('gemma-guard', 1, 2
     if result != expected:
         raise SystemExit(f'Unexpected repeat mean: {variant}')
     print(f'{variant}: {count} runs, {result:.2f} tok/s' + ('' if passed else ' (excluded)'))
+    if variant in stability:
+        mid = round(median(values), 2)
+        if mid != stability[variant][0]:
+            raise SystemExit(f'Unexpected median: {variant}')
+        print(f'  median: {mid:.2f} tok/s')

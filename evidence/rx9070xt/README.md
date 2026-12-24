@@ -14,6 +14,38 @@ Radeon Foundry maintainer measurements on one Linux x86-64 desktop: Radeon RX 90
 
 The [five follow-up launches](repeats/) below document the exact Qwen3.8 overrides and Gemma layer placement. Their results are separate from the historical means. Four passed the desktop memory guard; the excluded Gemma launch is also retained.
 
+## Stability runs
+
+Six additional maintainer launches on the same desktop bring the package to 49 records. Each row describes three consecutive launches of one selected configuration. The median is the middle launch rate after sorting. Means use the full recorded precision. These runs used different settings from the earlier follow-ups; the differences cannot establish the effect of any single change.
+
+| Profile | Decode tok/s in launch order | Median | Mean | Peak board MiB in launch order |
+|---|---|---:|---:|---|
+| Gemma Q8_0 KV | [202.3664](repeats/gemma-q8-1.json), [202.7928](repeats/gemma-q8-2.json), [202.2827](repeats/gemma-q8-3.json) | 202.37 | 202.48 | 15,795 / 15,568 / 15,554 |
+| Qwen3.8 MTP-4 | [81.3](repeats/qwen38-mtp4-1.json), [84.7](repeats/qwen38-mtp4-2.json), [82.3](repeats/qwen38-mtp4-3.json) | 82.30 | 82.77 | 15,452 / 15,447 / 15,431 |
+
+After [setup](#reproduction), run one profile at a time from the repository root. Start a new server for each measurement, wait for readiness and run the client commands once in a second terminal. Stop the server and let VRAM return to idle before repeating. Use an otherwise quiet machine. Each run used one request at a time, temperature 0 and seed 42. All 30 short checks and 12 Qwen document probes passed. Each adventure request produced 1,024 tokens including any reasoning. Decode excludes prefill; generated code was ungraded.
+
+**Gemma:** [RDNA Boosts](#gemma), 8K context. Build once with `bash build-llama boosts`. For placement logging the test copy of `run.sh` added `-lv 4` immediately after `exec "$server"` in the Gemma command.
+
+```sh
+GEMMA_ENGINE=boosts-adaptive GEMMA_MTP=4 GEMMA_KV=q8_0 GEMMA_CTX=8192 GEMMA_RESERVE=1536 UBATCH=256 ./run.sh gemma
+# Second terminal
+python3 benchmark.py
+```
+
+The logs show 31/31 target and 5/5 assistant layers offloaded, with CPU-mapped buffers and no reported ROCm_HostMap model buffers. The smallest sampled margin below the 15,850 MiB desktop guard was just 55 MiB. Sampling can miss peaks. Earlier microbatch-128 screens at 8K Q8 and 4K F16 exceeded the guard with higher initial desktop use. The [F16 repeat](#gemma) with a 2,304 MiB reserve averaged 90.41 tok/s with different placement.
+
+**Qwen3.8:** [Strata HIP](#qwen38), 32K context limit, INT8 KV. Run the prefix probes before the benchmark on every launch.
+
+```sh
+QWEN38_CHECKPOINT=4096 QWEN38_CHUNK=4096 QWEN38_RESERVE=1536 DEPTH=4 QWEN38_PMIN=0.5 ./run.sh qwen38
+# Second terminal
+python3 prefix_bench.py --half 2048
+python3 benchmark.py
+```
+
+The GPU cached experts backed by host memory. The workload was warm, with no concurrent compilation and less than 32K context occupied. Trials during compilation were highly variable and excluded from this selected series. The [MTP-3 repeat](#qwen38) averaged 76.45 tok/s. Neither series measures a cold start.
+
 ## What was timed
 
 Each of the 38 historical launches served a single request at a time, temperature 0, seed 42 except Glimmer (no explicit seed). All 38 adventure requests reached 1,024 generated tokens. Output may include reasoning. No generated program was executed or graded. Qwen3.8, Gemma and Qwen4 ran the [five short checks](../../prompts.py) then adventure; all 90 short checks passed. Qwen3.8 also ran four prefix probes first. Additional workloads are described below. The common adventure prompt was:
