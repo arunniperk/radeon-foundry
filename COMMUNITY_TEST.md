@@ -56,6 +56,22 @@ Stability repeats generation for at least 15 (default), 30 or 60 minutes after s
 
 Reports include prompt and decode rates, first streamed text latency, output consistency, temperatures, busy counters, clocks and estimated board energy where available. Board readings include desktop use. Energy integrates reported watts over the generation loop, including prompt processing. With at least six responses, compare medians of the first and last quarters (minimum three): speed loss above 10% or VRAM growth above 128 MiB disqualifies a recommendation. Coincident heat and falling clocks flag possible throttling. These are warning signs; they cannot establish a leak or a hardware throttle event. Failed trials can leave diagnostic reports. Only share reviewed reports.
 
+## Review a report
+
+```bash
+python3 -B validate_report.py logs/community-TIMESTAMP/report.json
+```
+
+Substitute the actual folder. Pass multiple reports together to reject duplicate measurement sets. This offline tool checks known fields, model hashes against the pinned manifest, engine hash **format**, GPU metadata, placement counts and score arithmetic. Fixed rates are recomputed from recorded milliseconds. Adaptive reports retain rates rather than raw decode milliseconds; the reviewer checks medians, consistency counts, duration plausibility and trends. Failed or interrupted adaptive reports remain local. Keep raw logs private. Verify engine provenance, physical placement and independent launches manually before accepting any claim. A report can be fabricated; a fingerprint only identifies matching measurement data.
+
+Review the JSON personally. Use the [reference issue template](.github/ISSUE_TEMPLATE/reference.md) only if you agree to publish the data. Nothing is uploaded automatically. In a private review, record the printed fingerprint with the evidence link and compare against earlier submissions.
+
+### Maintainer observations: RX 9070 XT
+
+Qwen3 1.7B at 4096 context, three 512-token completions per screen: HIP 244.33 → 270.52 tok/s and external Vulkan 290.86 → 307.60 tok/s with attention off/512 versus on/128 microbatch. Vulkan on/128 then sustained a median **310.28 tok/s** for 901.12 seconds. All 541 outputs matched, both 2,764-token recall checks passed, peak board memory was 2,133 MiB, mean power 277 W and peak edge/junction/memory temperatures 65/89/92 °C. No warning flags. The 30- and 60-minute modes remain unverified.
+
+Separate 2048-context HIP checks used constrained settings on this desktop, two outputs per launch. Qwen2.5 0.5B passed exact arithmetic and 1,413-token recall at 25/25 and 12/25 GPU layers (371.01 and 145.20 tok/s). SmolLM2 repeated its outputs but failed exact arithmetic format and 1,643-token recall at 31/31 and 15/31 layers (448.29 and 294.63 tok/s, diagnostic only). Batch/microbatch also changed from 512/128 to 256/64. These checks exercised fallback settings directly; they do not demonstrate physical memory exhaustion or qualify a laptop or integrated GPU.
+
 ## Separate local optimization experiment
 
 On the RX 9070 XT, toggling `GGML_CUDA_GRAPH_OPT` from 0 to 1 with the baseline settings reduced median decode tokens/s from 366.01 to 92.37 (SmolLM2), 341.52 to 109.26 (Qwen2.5) and 231.09 to 81.35 (Qwen3). Four launches per setting, ABBA then BAAB, same 512-token workload. Leave graph overrides unset. Treat these as a separate session from the published comparison.

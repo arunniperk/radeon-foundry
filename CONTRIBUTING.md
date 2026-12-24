@@ -1,5 +1,7 @@
 # Share a Radeon benchmark
 
+For the lightweight **512-token compatibility** protocol on a checkout containing `community-test.sh`, follow [the community guide](COMMUNITY_TEST.md#review-a-report) and use the [reference template](.github/ISSUE_TEMPLATE/reference.md). The desktop procedure below uses a separate 1,024-token workload.
+
 Use the current `main` branch for the exporter, added after the v0.2 ZIP. For the [community leaderboard](LEADERBOARD.md), repeat the test across at least three separate launches and report each result.
 
 Start with one installed profile. Close other inference servers and record the desktop workload. From the project root, preview the test first:
