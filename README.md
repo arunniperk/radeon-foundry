@@ -14,6 +14,8 @@
 
 **Local LLM inference on AMD Radeon · 16 GB VRAM · 7 tested profiles**
 
+[Browse downloads by size](https://arunniperk.github.io/radeon-foundry/#downloads) · [Use the command-line menu](#choose-downloads-by-size) · `./setup.sh downloads hardware` checks AMD hardware offline.
+
 On a single RX 9070 XT with 64 GB system RAM, Qwen3.8 Flash Next **122B** ran with expert offloading. Gemma 4 26B reached **211.01 tokens/s** in a separate 8K adaptive MTP test. [Compare all seven models](#decode-tokens-per-second-original-through-v02) or [start the Linux setup](#1-prepare-linux).
 
 The installer fetches the engine, weights and draft model for six profiles. A seventh profile, [Nemotron 3.5 Bolt REAP50](BOLT.md), uses files you supply. All servers listen on localhost.
@@ -111,6 +113,34 @@ chmod +x setup.sh run.sh
 | `bolt` (local only) | llama.cpp HIP via Gemma | 15 GiB | 8081 |
 
 [Bolt](BOLT.md) requires three local files and the Gemma HIP build. `./setup.sh all` installs the other six profiles.
+
+### Choose downloads by size
+
+This v0.2 update is available on `main`, after the original release ZIP. Clone with `git clone https://github.com/arunniperk/radeon-foundry.git` and run the commands inside `radeon-foundry` with Python 3.11+ and curl.
+
+| Model files (smallest first) | Download | Menu key |
+|---|---:|---|
+| [SmolLM2 135M](https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF) | 105.45 MB | `smol` |
+| [Qwen2.5 0.5B](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) | 491.40 MB | `qwen05` |
+| [Qwen3 1.7B](https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF) | 1.28 GB | `qwen17` |
+| Inkling 2 Mini | 13.56 GB | `inkling` |
+| Gemma 4 26B | 14.69 GB | `gemma` |
+| Muse Glimmer 1.5 30B | 16.34 GB | `glimmer` |
+| Qwen4 35B | 28.51 GB | `qwen4` |
+| Mistral 5 Nano Compact | 39.28 GB | `compact` |
+| Qwen3.8 Flash Next | 68.93 GB | `qwen38` |
+
+Run `./setup.sh downloads` to select one pack by number or name, smallest first. Use `./setup.sh downloads --files` for individual files, including drafts, projectors, shards and engine archives. Option 0 checks AMD hardware offline. Browsing is local; each transfer requires confirmation.
+
+```bash
+./setup.sh downloads --plan             # list sizes without a prompt
+./setup.sh downloads smol --plan        # inspect the pinned source and path
+./setup.sh downloads smol               # 105.45 MB SmolLM2 reference model
+./setup.sh downloads smol --verify      # verify the local copy offline
+./setup.sh downloads gemma-engine       # cache archives without extracting
+```
+
+Sizes use decimal bytes and include all listed files even if cached. Setup reuses verified downloads. Allow extra space for dependencies, Qwen3.8 MTP, extraction and conversion. A single shard is insufficient to run a model. The three Q4_K_M reference files (`smol`, `qwen05`, `qwen17`) are download-only community testing options under `models/reference/`; they have no runtime profiles or benchmark results yet. They are excluded from `setup.sh all`.
 
 Allow additional space for compilers, environments, downloaded archives, build products and caches. For the six downloadable profiles, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
 

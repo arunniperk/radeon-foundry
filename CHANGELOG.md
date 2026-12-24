@@ -2,6 +2,10 @@
 
 ## v0.2 — 2026-12-23
 
+### Download menu · December 24 update on main
+
+`./setup.sh downloads` lists 15 packs by size, including three lightweight reference models. Use `--files` for 49 individual destinations or choose `hardware` for an offline AMD inventory. This addition leaves the original v0.2 archive and benchmark profiles unchanged.
+
 ### Local measurement tools
 
 - `tune.py` records available engine fingerprints and GPU identity and rejects a comparison if they change. `--max-mean-watts` filters measured recommendations without altering GPU power settings. See [tuning and rollback](TUNING.md).
