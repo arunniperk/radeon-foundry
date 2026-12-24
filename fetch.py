@@ -10,9 +10,15 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 MODELS = ('qwen4', 'inkling', 'gemma', 'qwen38', 'compact', 'glimmer')
+REFERENCES = ('smol', 'qwen05', 'qwen17')
 
 
 def records(kind, model):
+    if model in REFERENCES:
+        if kind == 'models':
+            kind = 'reference'
+        elif kind == 'engines':
+            model = 'gemma'  # Only its pinned llama.cpp archive, never its weights.
     for line in (ROOT / (kind + '.tsv')).read_text().splitlines():
         keys, digest, dest, url = line.split('\t')
         if model != 'all' and model not in keys.split(','):
@@ -81,7 +87,7 @@ def unpack(archive, dest, digest):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('model', choices=(*MODELS, 'all'))
+    parser.add_argument('model', choices=(*MODELS, *REFERENCES, 'all'))
     parser.add_argument('action', choices=['plan', 'engines', 'models', 'verify'])
     args = parser.parse_args()
     os.chdir(ROOT)

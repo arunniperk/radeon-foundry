@@ -140,7 +140,31 @@ Run `./setup.sh downloads` to select one pack by number or name, smallest first.
 ./setup.sh downloads gemma-engine       # cache archives without extracting
 ```
 
-Sizes use decimal bytes and include all listed files even if cached. Setup reuses verified downloads. Allow extra space for dependencies, Qwen3.8 MTP, extraction and conversion. A single shard is insufficient to run a model. The three Q4_K_M reference files (`smol`, `qwen05`, `qwen17`) are download-only community testing options under `models/reference/`; they have no runtime profiles or benchmark results yet. They are excluded from `setup.sh all`.
+Sizes use decimal bytes and include all listed files even if cached. Setup reuses verified downloads. Allow extra space for dependencies, Qwen3.8 MTP, extraction and conversion. A single shard is insufficient to run a model. Reference models are excluded from `setup.sh all`.
+
+### Lightweight HIP inference
+
+[Interactive median and mean comparison](https://arunniperk.github.io/radeon-foundry/#reference)
+
+On the RX 9070 XT, these Q4_K_M models reuse the standard HIP server. With no existing server, setup downloads the build dependencies and compiles llama.cpp without fetching Gemma weights. Replace `smol` with `qwen05` or `qwen17` as needed.
+
+```bash
+./setup.sh smol --plan
+./setup.sh smol
+./run.sh smol
+# In another terminal, from this checkout:
+python3 reference_check.py smol
+```
+
+Median decode tokens/s across six launches per setting, 512 tokens each, 4K context. The baseline uses HIP with Flash Attention off. The tuning trial enables Flash Attention, requests full GPU offload and uses a 128-token microbatch.
+
+| Model | Baseline | Tuning trial | Median change |
+|---|---:|---:|---:|
+| SmolLM2 135M | 455.55 | 441.59 | −3.06% |
+| Qwen2.5 0.5B | 373.97 | 360.03 | −3.73% |
+| Qwen3 1.7B | 244.44 | 237.13 | −2.99% |
+
+Baseline remains the default. Means favored tuning, so the results depend on the statistic. See [raw timings, means, exact-answer checks and reproduction instructions](evidence/reference/README.md). This short test uses a different workload from the seven production profiles.
 
 Allow additional space for compilers, environments, downloaded archives, build products and caches. For the six downloadable profiles, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
 
@@ -235,7 +259,7 @@ python3 glimmer-bench.py 64:7:512:q6 64:15:512:q6
 python3 glimmer-report.py logs/glimmer-*
 ```
 
-The default Inkling **server** uses low reasoning effort and sampling for completed answers. The separate desktop stability check uses the greedy depth-5 **benchmark** preset above. To reproduce the tuned depth-6 preset, use `python3 ie-bench.py 32:6:p0.7`. Earlier model variants are historical references; the installer only fetches the six selected profiles.
+The default Inkling **server** uses low reasoning effort and sampling for completed answers. The separate desktop stability check uses the greedy depth-5 **benchmark** preset above. To reproduce the tuned depth-6 preset, use `python3 ie-bench.py 32:6:p0.7`. Earlier model variants are historical references; `setup.sh all` fetches the six selected production profiles.
 
 ## 5. Compare local settings
 

@@ -4,6 +4,8 @@
 
 ### Download menu · December 24 update on main
 
+Three individual HIP launchers (`smol`, `qwen05`, `qwen17`) now include checksum checks, a local generation check and a [36-launch baseline versus tuning comparison](evidence/reference/README.md). Baseline had higher median throughput on all three.
+
 `./setup.sh downloads` lists 15 packs by size, including three lightweight reference models. Use `--files` for 49 individual destinations or choose `hardware` for an offline AMD inventory. This addition leaves the original v0.2 archive and benchmark profiles unchanged.
 
 ### Local measurement tools
