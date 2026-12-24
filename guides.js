@@ -118,6 +118,7 @@ const pages = {
   models: "Models",
   setup: "Installation",
   downloads: "Downloads",
+  reference: "Lightweight benchmarks",
   optimizations: "Optimizations",
   hardware: "Hardware",
   releases: "Releases",
@@ -130,6 +131,14 @@ const terminal = (text) =>
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
 function content(page, id) {
+  if (page === "reference")
+    return (
+      `<p>RX 9070 XT · HIP · Q4_K_M · 4K context. Six launches per setting, 512 generated tokens each. Rates exclude prompt processing.</p><label for="statistic">Decode tokens per second</label><select id="statistic"><option>Median</option><option>Mean</option></select><div id="refRates" aria-live="polite"></div>` +
+      section(
+        "Which setting to use?",
+        `<p>Baseline had higher medians on all three models. The tuning trial had higher means. We kept the baseline default because the improvement was inconsistent.</p><p>Baseline uses Flash Attention off and automatic GPU offload. The trial enables Flash Attention, requests all layers on the GPU and reduces microbatch size from 512 to 128.</p><p>All 36 launches generated text. Both Qwen models returned exactly 4 in the arithmetic check. SmolLM2 missed the number-only format. This 512-token test is separate from the coding benchmarks.</p><a href="${repo}/tree/main/evidence/reference">Raw results and method ↗</a> · <a href="#downloads">Downloads</a>`,
+      )
+    );
   if (page === "downloads")
     return (
       `<p>Choose a model, engine archive or individual file, smallest first. The AMD hardware check runs offline.</p>` +
@@ -304,6 +313,32 @@ function route() {
     el("guide").innerHTML =
       `<a href="#home">Home</a>${page === "models" && id ? ' / <a href="#models">Models</a>' : ""}<h1>${title}</h1>` +
       content(page, page === "troubleshooting" ? key : id);
+    if (page === "reference") {
+      const statistic = el("statistic");
+      statistic.onchange = () => {
+        el("refRates").innerHTML = [
+          ["SmolLM2 135M", "smol", 455.55, 441.59, 427.11, 441.85],
+          ["Qwen2.5 0.5B", "qwen05", 373.97, 360.03, 360.41, 364.56],
+          ["Qwen3 1.7B", "qwen17", 244.44, 237.13, 235.96, 246.26],
+        ]
+          .map(([title, key, ...values]) => {
+            const [a, b] = values.slice(statistic.selectedIndex * 2);
+            return section(
+              title,
+              stats([
+                ["Baseline", a.toFixed(2)],
+                ["Tuning trial", b.toFixed(2)],
+                ["Change", ((b / a - 1) * 100).toFixed(1) + "%"],
+              ]) +
+                terminal(
+                  `./setup.sh ${key}\npython3 reference_bench.py ${key}\npython3 reference_bench.py ${key} --reverse`,
+                ),
+            );
+          })
+          .join("");
+      };
+      statistic.onchange();
+    }
     if (page === "downloads") {
       const category = el("category"),
         pick = el("package");
@@ -314,14 +349,18 @@ function route() {
           group === "Hardware"
             ? "Inspect AMD devices locally without changing drivers."
             : title.includes("reference")
-              ? "Reference weights only. No built-in launcher or benchmark yet."
+              ? 'Download weights only below, or use the HIP setup and launch commands. <a href="#reference">Compare baseline and tuning →</a>'
               : group === "Files"
                 ? "One file only. A shard may require other files."
                 : group === "Engines"
                   ? "Caches archives without building the engine."
                   : "Downloads model files only. Engine setup is separate.";
         el("selection").innerHTML =
-          `<p style="overflow-wrap:anywhere"><b>${size}</b> · ${title}</p><p>${note}</p>` + terminal(action);
+          `<p style="overflow-wrap:anywhere"><b>${size}</b> · ${title}</p><p>${note}</p>` +
+          terminal(action) +
+          (group === "Models" && title.includes("reference")
+            ? `<b>Set up and run on the RX 9070 XT</b>` + terminal(`./setup.sh ${key}\n./run.sh ${key}`)
+            : "");
       };
       category.onchange = () => {
         pick.replaceChildren(
