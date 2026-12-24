@@ -119,6 +119,7 @@ const pages = {
   setup: "Installation",
   downloads: "Downloads",
   reference: "Lightweight benchmarks",
+  leaderboard: "Community leaderboard",
   "gpu-testing": "Help test your GPU",
   optimizations: "Optimizations",
   hardware: "Hardware",
@@ -132,11 +133,12 @@ const terminal = (text) =>
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
 function content(page, id) {
+  if (page === "leaderboard") return `<div id="board"></div>`;
   if (page === "gpu-testing") {
     const branch = `${repo}/tree/community/gpu-testing`;
     const testingDocs = `${repo}/blob/community/gpu-testing`;
     return (
-      `<p>Do you run Linux on an RX 9070 or RX 9060 XT 16 GB? These are the first two cards we’d like to test beyond our RX 9070 XT. Other Radeon owners are welcome, too.</p>` +
+      `<p>Do you run Linux on an RX 9070 or RX 9060 XT 16 GB? These are the first two cards we’d like to test beyond our RX 9070 XT. Other Radeon owners are welcome, too. <a href="#leaderboard/coverage">Check GPU coverage →</a></p>` +
       stats([
         ["Candidate configurations", "43"],
         ["Tested locally", "1"],
@@ -228,7 +230,7 @@ function content(page, id) {
       ])}` +
       section(
         "Compatibility",
-        `<p><b>Verified:</b> RX 9070 XT, gfx1201, Linux x86-64 with AMDGPU and HIP. Seven profiles passed in separate launches.</p><p><b>Community reports:</b> No additional verified configurations listed. Include GPU, driver, operating system, RAM, model, settings and results. Remove personal paths and generated text.</p><p><b>Untested:</b> Other GPUs, multi-GPU setups and Windows. The installer checks device identity.</p><a href="${repo}/issues/new?title=Hardware%20report%3A%20">Submit a hardware report ↗</a>`,
+        `<p><b>Verified:</b> RX 9070 XT, gfx1201, Linux x86-64 with AMDGPU and HIP. Seven profiles passed in separate launches.</p><p><b>Community reports:</b> <a href="#leaderboard/coverage">Check current GPU coverage</a>. Include GPU, driver, operating system, RAM, model, settings and results. Remove personal paths and generated text.</p><p><b>Untested:</b> Other GPUs, multi-GPU setups and Windows. The installer checks device identity.</p><a href="${repo}/issues/new?title=Hardware%20report%3A%20">Submit a hardware report ↗</a>`,
       ) +
       `<h3>Desktop stability checks</h3><p>Separate single runs under desktop load. Peak VRAM and mean board power cover the whole trial. The tuned performance chart uses different launches.</p><div class="table"><table><thead><tr><th>Profile</th><th>Decode<br>tok/s</th><th>Peak<br>MiB</th><th>Mean<br>W</th></tr></thead><tbody>${models.map(([key, name, , , rate]) => `<tr><td><a href="#models/${key}">${name}</a></td><td>${rate.toFixed(2)}</td><td>${desktopStats[key][0]}</td><td>${desktopStats[key][1].toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p>Guard: 15,850 MiB. The desktop Bolt run left only 35 MiB below it. <a href="${doc}PLAN.md">Regression settings ↗</a></p>`
     );
@@ -338,6 +340,7 @@ function route() {
     el("guide").innerHTML =
       `<a href="#home">Home</a>${page === "models" && id ? ' / <a href="#models">Models</a>' : ""}<h1>${title}</h1>` +
       content(page, page === "troubleshooting" ? key : id);
+    if (page === "leaderboard") mountBoard(key);
     if (page === "reference") {
       const statistic = el("statistic");
       statistic.onchange = () => {
