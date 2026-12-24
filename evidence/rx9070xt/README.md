@@ -1,4 +1,4 @@
-# RX 9070 XT: three single-request decode experiments
+# RX 9070 XT: seven single-request decode experiments
 
 Radeon Foundry maintainer measurements on one Linux x86-64 desktop: Radeon RX 9070 XT 16 GB (gfx1201, HIP), Ryzen 7 5800X and 64 GB system RAM. The desktop shared the GPU. These are historical tuning experiments, not independent replications or guaranteed defaults.
 
@@ -7,16 +7,22 @@ Radeon Foundry maintainer measurements on one Linux x86-64 desktop: Radeon RX 90
 | [Qwen3.8 Flash Next 122B](#qwen38) | 80.10 | 81.9, 83.6 | **82.75** | [6 launches](qwen38/) |
 | [Gemma 4 26B A4B](#gemma) | 193.56 | 211.535355870499, 210.48001170293554 | **211.01** | [4 launches](gemma/) |
 | [Qwen4 35B A3B](#qwen4) | 160.60 | 175.7, 182.4, 176.8, 177.5 | **178.10** | [8 launches](qwen4/) |
+| [Inkling 2 Mini](#inkling) | 168.20 | 174.8, 175.1 | **174.95** | [4 launches](inkling/) |
+| [Mistral 5 Nano 95B](#compact) | 68.80 | 69.3, 69.3 | **69.30** | [6 launches](compact/) |
+| [Muse Glimmer 1.5 30B](#glimmer) | 101.38 (development script) | 101.85, 101.19 (main script) | **101.52** | [4 launches](glimmer/) |
+| [Nemotron 3.5 Bolt REAP50](#bolt) | 56.57 | 92.06872, 98.37974 | **95.22** | [6 launches](bolt/) |
+
+The [five follow-up launches](repeats/) below document the exact Qwen3.8 overrides and Gemma layer placement. Their results are separate from the historical means. Four passed the desktop memory guard; the excluded Gemma launch is also retained.
 
 ## What was timed
 
-One server and one request at a time, batch of one, temperature 0, seed 42. Each fresh launch ran the [five short checks](../../prompts.py), then one coding request capped at 1,024 generated tokens. Qwen3.8 also ran four prefix probes before the checks. All 90 short checks passed the harness's expected-substring and stop-condition tests. All 18 coding requests reached the cap. Output may include reasoning. No generated program was executed or graded.
+Each of the 38 historical launches served a single request at a time, temperature 0, seed 42 except Glimmer (no explicit seed). All 38 adventure requests reached 1,024 generated tokens. Output may include reasoning. No generated program was executed or graded. Qwen3.8, Gemma and Qwen4 ran the [five short checks](../../prompts.py) then adventure; all 90 short checks passed. Qwen3.8 also ran four prefix probes first. Additional workloads are described below. The common adventure prompt was:
 
 > Write a self-contained Python implementation of a text adventure game with at least 12 rooms, an inventory, NPC dialogue, puzzles, and save/load. Include the complete runnable code and unit tests.
 
-Each number is the server-reported `timings.predicted_per_second` for that request, excluding prompt processing. Average the `adventure` rates equally across launches of the same variant; round only at the end. `wall_tok_s` includes prompt processing and client overhead. Context sizes below are configured limits. Different tokenizers and generated answers limit comparisons across models.
+Rates exclude prefill. Use `timings.predicted_per_second` except for Inkling (`usage.response_token/s`) and Glimmer (`usage.completion_tokens_per_sec`). Average the `adventure` rates equally across launches of the same variant; round only at the end. `wall_tok_s` includes prompt processing and client overhead. Context sizes below are configured limits. Different tokenizers and generated answers limit comparisons across models.
 
-Each numbered JSON contains the original six benchmark measurement rows and matching engine log excerpts. File order is launch order within each comparison. The export omits local paths, identifiers, generated messages, later unrelated tasks and other log lines. These are sanitized extracts. Hashes protect the published files from changes; they do not independently establish provenance. From this directory:
+Each numbered JSON contains per-request measurements and matching engine excerpts. The four additional profiles include original numeric API fields under `raw` and sampled whole-board peaks including desktop use. `check: null` means ungraded. File order is launch order within each comparison. The export omits local paths, identifiers, generated messages, unrelated tasks and other log lines. These are sanitized extracts. Hashes protect the published files from changes; they do not independently establish provenance. From this directory:
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -25,16 +31,16 @@ python3 verify.py
 
 ## Reproduction
 
-Use the [v0.2 checkout](https://github.com/arunniperk/radeon-foundry/tree/853100e915d2506e9d4c04c543c81d954de1342a) for the public equivalents of the development launchers. See [host prerequisites](../../README.md), [model revisions and hashes](../../models.tsv) and [engine pins](../../engines.tsv). In a fresh checkout, select one profile and review the download plan first:
+Use the checkout containing this directory for the public equivalents of the development launchers. See [host prerequisites](../../README.md), [model revisions and hashes](../../models.tsv) and [engine pins](../../engines.tsv). In a fresh checkout, select one profile and review the download plan first:
 
 ```sh
-profile=qwen4  # or gemma or qwen38
+profile=qwen4  # or gemma, qwen38, inkling, compact, glimmer. For Bolt see below.
 ./setup.sh "$profile" --plan
 ./setup.sh "$profile"
 ./setup.sh "$profile" --verify
 ```
 
-Run one listed server command at a time from the project root. Once loaded, run `python3 benchmark.py` in another terminal in the same checkout (additional Qwen3.8 step below). Save the JSON and stop the server before the next launch. Monitor board memory: stop if use exceeds 15,850 MiB. Historical settings can exceed this limit on a busier desktop. Changing reserve or placement creates another experiment.
+Run one server at a time from the project root. For the first three models run `python3 benchmark.py` in another terminal after load (additional Qwen3.8 step below). For the other four follow their individual instructions. Save the JSON and stop the server before the next launch. Monitor board memory: stop if use exceeds 15,850 MiB. Historical settings can exceed this limit on a busier desktop. Changing reserve or placement creates another experiment.
 
 ## Qwen38
 
@@ -50,6 +56,19 @@ python3 benchmark.py
 
 Order: base, native embedding, checkpoint pool, checkpoint pool, native embedding, base. The embedding runs are separate from both means. The engine excerpts show pool use. The historical environment overrides were not fully retained; this command enables the pool but cannot establish an identical setup. The engine can also pool by default. The API reports 1,024 completion tokens; the engine logs internal segments separately. Use the API rate, not a single segment. The control moved from 78.0 to 82.2 tok/s, exceeding 5% drift. **No reliable speedup attribution.** The 73.8 tok/s desktop check was a different run.
 
+### Recorded repeat
+
+76.45 tok/s decode (69.9, 83.0) across two fresh 32K launches with chunk and checkpoint interval set to 4,096. Each launch ran four document probes before the short checks. Board peaks: 15,601 and 15,416 MiB.
+
+```sh
+QWEN38_CHECKPOINT=4096 QWEN38_CHUNK=4096 QWEN38_RESERVE=1536 DEPTH=3 ./run.sh qwen38
+# Second terminal, after load
+python3 prefix_bench.py --half 2048
+python3 benchmark.py
+```
+
+The model exceeds VRAM. The GPU expert cache uses mapped files backed by host memory. The two rates varied substantially. Use this repeat for the fully specified configuration; the earlier 82.75 tok/s figure has incomplete environment records. Neither establishes a causal speedup.
+
 ## Gemma
 
 Gemma 4 26B A4B IT QAT Q4_0 with Q4_0 assistant, [RDNA Boosts r595](../../build-llama) `6447e29982630499502115dcbd9c6bc3d7ad1b9c`, 8,192 context, F16 KV, Flash Attention, microbatch 256, adaptive MTP ceiling four. Automatic fit, 1,536 MiB target. The target weights fit the nominal board capacity; the retained log does not establish full GPU residency of every layer and the assistant. Host placement can vary. A later desktop repeat exceeded the guard.
@@ -63,6 +82,19 @@ GEMMA_ENGINE=boosts-adaptive GEMMA_MTP=4 GEMMA_KV=f16 GEMMA_RESERVE=1536 UBATCH=
 ```
 
 Confirmation order A/B/B/A after screening. Both engine and speculation policy change. This comparison cannot isolate the contribution of adaptive speculation alone. The earlier 204.22 tok/s result came from a separate session.
+
+### Recorded repeat
+
+90.41 tok/s decode (88.36036, 92.45543 rounded) across two fresh 8K launches at 2,304 MiB reserve. Board peaks: 14,951 and 14,947 MiB. These runs used the RDNA Boosts adaptive engine, F16 KV and microbatch 256.
+
+```sh
+bash build-llama boosts
+GEMMA_ENGINE=boosts-adaptive GEMMA_MTP=4 GEMMA_KV=f16 GEMMA_RESERVE=2304 UBATCH=256 ./run.sh gemma
+# Second terminal, after load
+python3 benchmark.py
+```
+
+Hybrid placement: the engine reported 31/31 target and 5/5 assistant layers offloaded, but the target also had about 2 GiB of ROCm_HostMap buffers. Layer counts alone overstate VRAM residency. To capture the same detail, insert `-lv 4` after `exec "$server"` in the Gemma command in a disposable copy of run.sh. A separate 1,536 MiB trial reached 203.56 tok/s but peaked at 15,876 MiB and was excluded by the 15,850 MiB guard. The historical 211.01 tok/s tuning mean lacks these placement records; it is a separate result.
 
 ## Qwen4
 
@@ -91,3 +123,48 @@ STQ_PROFILE=use STQ_RESERVE=1536 WIDTH=8 ./run.sh qwen4
 ```
 
 Order B/A/A/B then A/B/B/A. The coding prompt was held out of learning. The generated programs differed. Short end-to-end throughput declined 4.3% in the broader [comparison](../../OPTIMIZATIONS.md). Automatic placement remains the default.
+
+## Inkling
+
+Inkling 2 Mini AD IQ3_XXS with Q4_K output head and DSpark draft. SaloQT `48cd5b2c`, HIP, 32,768 context, chunk 1,024, high effort and greedy decoding. The token embedding used 0.49 GB pinned host memory; the model did not reside entirely in VRAM. Whole-board peak: 15,028 MiB. Reproduce through adventure with:
+
+```sh
+python3 ie-bench.py 32:5:p0.7:verify 32:6:p0.7:verify 32:6:p0.7:verify 32:5:p0.7:verify
+```
+
+The development harness also asked a SQLite question after adventure, before the exact-count and context probes. Both coding requests exhausted the budget on reasoning. Greedy depth 6 won here; the [sampled comparison](../../OPTIMIZATIONS.md) favored depth 5.
+
+## Compact
+
+Mistral 5 Nano 95B A7B / NemoChonk [Compact](https://huggingface.co/strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata), 2.92 bpw experts, mixed precision trunk, DMTP-5. Strata NCX `1503ce9f`, HIP, 8,192 context, 64 scratch slots. Hybrid: 7.54 GiB GPU expert pool and 30.48 GiB pinned host RAM. Order: stock, 1,024, 2,048, 2,048, 1,024, stock. The development prototype temporarily borrowed 692 slots at 2,048. The published overlay implements that path. The separate launcher check reached 68.9 tok/s.
+
+```sh
+python3 build-compact-pool.py
+RF_MTP_POOL=1 NCX_SCRATCH_MAX=64 RF_COMPACT_RESERVE=1536 ./run.sh compact
+# Second terminal after load
+python3 evidence/rx9070xt/replay.py compact
+```
+
+The document check followed the five short checks, before adventure. Warm document time fell from 4.842 to 3.149 seconds. Historical board peaks were 15,914–15,916 MiB, above the current guard. Use a higher reserve if needed; label such repeats separately. The 1,024 intermediate setting is historical. Omit `RF_MTP_POOL` for stock.
+
+## Glimmer
+
+Muse Glimmer 1.5 30B EXL3 3.0 bpw with mixed 4.0 bpw DFlash2-15 assistant, ExLlamaV3 `603c31c4`, TabbyAPI `d6c644d4`, RDNA4 recipes `d6d4d913`, 65,536 context, Q6 target KV, Q4 draft KV, low effort. The language model ran on one GPU; draft selector codebooks used pinned RAM and vision was configured for CPU offload. Peak 15,189 MiB. No concurrent requests.
+
+```sh
+GLIMMER_VERIFY=1 RF_EXL_SLOTS=1 python3 glimmer-bench.py 64:15:1024:q6
+```
+
+Main/development/development/main compared two harness revisions on the same installed engine. Both gave identical text in all four launches. The reported main-script mean is below the earlier 108.25 tok/s run. Use the server's completion rate, since the separately reported rounded timings differ slightly.
+
+## Bolt
+
+Nemotron 3.5 Bolt REAP50 IQ2_XXS (74B parent, 40.94B stored tensor elements), llama.cpp `18e1bd7e` HIP, 8,192 context, microbatch 128, Q8_0 KV and Flash Attention. Experts in the first four layers ran on CPU. LiLiCorr depth 4 peaked at 15,575.65 MiB including desktop. See [Bolt setup](../../BOLT.md) for local weights, prerequisites and file hashes. Their upstream provenance remains unconfirmed.
+
+```sh
+BOLT_DIR=/path/to/ggufs BOLT_DEPTH=4 BOLT_CPU_MOE=4 ./run.sh bolt
+# Second terminal after load
+python3 evidence/rx9070xt/replay.py bolt
+```
+
+Launch order 4/2/0 then 0/2/4. Five short checks preceded SQLite and adventure. All 30 short checks passed. After adventure the first three launches also ran a count to 150 and a long recall probe. All three counts hit the 1,024-token cap and failed; all three recall checks passed. The replay ends at adventure. The 56.57 control holds placement fixed; the separate chart baseline used different settings.

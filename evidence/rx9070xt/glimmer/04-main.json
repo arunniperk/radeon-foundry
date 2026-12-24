@@ -1,0 +1,127 @@
+{
+  "results": [
+    {
+      "task": "warmup",
+      "check": null,
+      "finish": "stop",
+      "tokens": 76,
+      "decode_tok_s": 110.95,
+      "raw": {
+        "prompt_tokens": 154,
+        "prompt_time": 0.18,
+        "completion_tokens": 76,
+        "completion_time": 0.68,
+        "completion_tokens_per_sec": 110.95
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 44,
+      "decode_tok_s": 198.84,
+      "raw": {
+        "prompt_tokens": 168,
+        "prompt_time": 0.16,
+        "completion_tokens": 44,
+        "completion_time": 0.22,
+        "completion_tokens_per_sec": 198.84
+      }
+    },
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 117,
+      "decode_tok_s": 263.83,
+      "raw": {
+        "prompt_tokens": 168,
+        "prompt_time": 0.16,
+        "completion_tokens": 117,
+        "completion_time": 0.44,
+        "completion_tokens_per_sec": 263.83
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 101.19,
+      "raw": {
+        "prompt_tokens": 191,
+        "prompt_time": 0.17,
+        "completion_tokens": 1024,
+        "completion_time": 10.12,
+        "completion_tokens_per_sec": 101.19
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 47,
+      "decode_tok_s": 168.41,
+      "raw": {
+        "prompt_tokens": 5928,
+        "prompt_time": 2.97,
+        "completion_tokens": 47,
+        "completion_time": 0.28,
+        "completion_tokens_per_sec": 168.41
+      }
+    },
+    {
+      "task": "sqlite",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 157.55,
+      "raw": {
+        "prompt_tokens": 180,
+        "prompt_time": 0.16,
+        "completion_tokens": 1024,
+        "completion_time": 6.5,
+        "completion_tokens_per_sec": 157.55
+      }
+    },
+    {
+      "task": "fixed",
+      "check": true,
+      "finish": "stop",
+      "tokens": 345,
+      "decode_tok_s": 336.8,
+      "raw": {
+        "prompt_tokens": 176,
+        "prompt_time": 0.16,
+        "completion_tokens": 345,
+        "completion_time": 1.02,
+        "completion_tokens_per_sec": 336.8
+      }
+    },
+    {
+      "task": "deep",
+      "check": true,
+      "finish": "stop",
+      "tokens": 50,
+      "decode_tok_s": 157.49,
+      "raw": {
+        "prompt_tokens": 24169,
+        "prompt_time": 12.25,
+        "completion_tokens": 50,
+        "completion_time": 0.32,
+        "completion_tokens_per_sec": 157.49
+      }
+    }
+  ],
+  "peak_board_mib": 15189,
+  "engine_excerpt": [
+    "01:02:53.134 INFO:     Disabling GPU split because one GPU is in use.",
+    "01:03:00.115 INFO:     Model loaded in 6.9 s",
+    "\u00b7 prompt 191 tokens, none cached, 191 new in 0.17 s \u00b7",
+    "cache_mode: Q6",
+    "chunk_size: 1024",
+    "vision_offload: true",
+    "draft_cache_mode: Q4",
+    "draft_num_tokens: 15"
+  ]
+}

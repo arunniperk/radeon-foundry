@@ -49,7 +49,7 @@ The six v0.1 profiles keep their generation defaults. You can now tune expert pl
 
 ![Original, v0.1 and tuned v0.2 decode speeds for seven models on the RX 9070 XT. Gemma 4 led at 211.01 tokens per second.](./assets/decode-speed.svg?v=02-tuned-3)
 
-[Inspect the RX 9070 XT benchmark evidence](evidence/rx9070xt/) for Qwen3.8, Gemma 4 and Qwen4: 18 individual launches, timing excerpts, reproduction steps, caveats and a script that recalculates the means.
+[Inspect the RX 9070 XT benchmark evidence](evidence/rx9070xt/) for all seven models: 38 historical launches, five follow-ups (including one over the memory limit), timing excerpts, reproduction steps and a script that recalculates the means.
 
 **v0.2 uses each model’s tuned result.** Both [interactive comparisons](https://arunniperk.github.io/radeon-foundry/#benchmarks) use the same figures. We measured decode speed on the reference machine using the same text-adventure coding prompt with a 1,024-token output cap. Higher is faster.
 

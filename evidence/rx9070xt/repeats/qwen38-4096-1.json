@@ -1,0 +1,108 @@
+{
+  "options": {
+    "QWEN38_CHECKPOINT": "4096",
+    "QWEN38_CHUNK": "4096",
+    "QWEN38_RESERVE": "1536",
+    "DEPTH": "3"
+  },
+  "peak_board_mib": 15601,
+  "guard_pass": true,
+  "results": [
+    {
+      "task": "count",
+      "tokens": 108,
+      "decode_tok_s": 55.8,
+      "wall_tok_s": 35.67,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "python",
+      "tokens": 122,
+      "decode_tok_s": 55.4,
+      "wall_tok_s": 42.81,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "math",
+      "tokens": 103,
+      "decode_tok_s": 56.8,
+      "wall_tok_s": 36.95,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "recall",
+      "tokens": 75,
+      "decode_tok_s": 77.4,
+      "wall_tok_s": 16.77,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "warm",
+      "tokens": 91,
+      "decode_tok_s": 87.5,
+      "wall_tok_s": 84.24,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "adventure",
+      "tokens": 1024,
+      "decode_tok_s": 69.9,
+      "wall_tok_s": 66.2,
+      "check": null,
+      "finish": "length"
+    }
+  ],
+  "prefix_probes": [
+    {
+      "ok": true,
+      "wall_s": 52.5925300730014,
+      "prompt_tokens": 4177,
+      "completion_tokens": 78
+    },
+    {
+      "ok": true,
+      "wall_s": 1.4613761069922475,
+      "prompt_tokens": 4177,
+      "completion_tokens": 78
+    },
+    {
+      "ok": true,
+      "wall_s": 3.2751810740010114,
+      "prompt_tokens": 4177,
+      "completion_tokens": 102
+    },
+    {
+      "ok": true,
+      "wall_s": 11.88361058200826,
+      "prompt_tokens": 4176,
+      "completion_tokens": 75
+    }
+  ],
+  "engine_excerpt": [
+    "strata generate: expert cache auto: 11.32 GiB free, 1536 MiB reserved (+143 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 7016 slots",
+    "strata serve: prompt 4177 tokens = 0 reused + 4177 read in 47882 ms (87.2 tok/s), 78 generated in 4650 ms (16.8 tok/s), drafts accepted 45 of 53, 2 checkpoints",
+    "strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 4177 tokens = 4172 reused + 5 read in 54 ms (91.8 tok/s), 78 generated in 1347 ms (57.9 tok/s), drafts accepted 42 of 49, 2 checkpoints",
+    "strata serve: prompt 4177 tokens = 4096 reused + 81 read in 1152 ms (70.3 tok/s), 102 generated in 2109 ms (48.4 tok/s), drafts accepted 48 of 61, 2 checkpoints",
+    "strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 4176 tokens = 0 reused + 4176 read in 10975 ms (380.5 tok/s), 75 generated in 900 ms (83.3 tok/s), drafts accepted 43 of 51, 2 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 67 tokens = 0 reused + 67 read in 1081 ms (62.0 tok/s), 108 generated in 1935 ms (55.8 tok/s), drafts accepted 69 of 74, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 83 tokens = 0 reused + 83 read in 633 ms (131.1 tok/s), 122 generated in 2202 ms (55.4 tok/s), drafts accepted 70 of 84, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 89 tokens = 0 reused + 89 read in 955 ms (93.2 tok/s), 103 generated in 1814 ms (56.8 tok/s), drafts accepted 60 of 68, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 2388 tokens = 0 reused + 2388 read in 3488 ms (684.5 tok/s), 75 generated in 968 ms (77.5 tok/s), drafts accepted 45 of 48, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 2388 tokens = 2383 reused + 5 read in 38 ms (131.9 tok/s), 91 generated in 1039 ms (87.5 tok/s), drafts accepted 54 of 59, 1 checkpoints",
+    "strata serve: prompt 92 tokens = 0 reused + 92 read in 720 ms (127.7 tok/s), 512 generated in 7789 ms (65.7 tok/s), drafts accepted 228 of 285, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 622 tokens = 603 reused + 19 read in 332 ms (57.2 tok/s), 494 generated in 6593 ms (74.9 tok/s), drafts accepted 304 of 348, 1 checkpoints"
+  ]
+}

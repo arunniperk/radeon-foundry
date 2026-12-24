@@ -1,0 +1,99 @@
+{
+  "options": {
+    "GEMMA_ENGINE": "boosts-adaptive",
+    "GEMMA_MTP": "4",
+    "GEMMA_KV": "f16",
+    "GEMMA_RESERVE": "2304",
+    "UBATCH": "256"
+  },
+  "peak_board_mib": 14947,
+  "guard_pass": true,
+  "results": [
+    {
+      "task": "count",
+      "tokens": 225,
+      "decode_tok_s": 111.7975904624677,
+      "wall_tok_s": 98.19,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "python",
+      "tokens": 631,
+      "decode_tok_s": 104.97631034596526,
+      "wall_tok_s": 101.78,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "math",
+      "tokens": 253,
+      "decode_tok_s": 104.67272328519496,
+      "wall_tok_s": 92.13,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "recall",
+      "tokens": 120,
+      "decode_tok_s": 100.14794966008608,
+      "wall_tok_s": 41.61,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "warm",
+      "tokens": 120,
+      "decode_tok_s": 101.07753751335666,
+      "wall_tok_s": 95.34,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "adventure",
+      "tokens": 1024,
+      "decode_tok_s": 92.45542911745916,
+      "wall_tok_s": 88.36,
+      "check": null,
+      "finish": "length"
+    }
+  ],
+  "engine_excerpt": [
+    "0.03.105.007 I load_tensors: offloaded 31/31 layers to GPU",
+    "0.03.105.009 I load_tensors:   CPU_Mapped model buffer size =   577.50 MiB",
+    "0.03.105.010 I load_tensors:   CPU_Mapped model buffer size =     3.19 MiB",
+    "0.03.105.010 I load_tensors:   CPU_Mapped model buffer size =     4.58 MiB",
+    "0.03.105.011 I load_tensors:        ROCm0 model buffer size = 11705.77 MiB",
+    "0.03.105.012 I load_tensors: ROCm_HostMap model buffer size =   136.13 MiB",
+    "0.03.105.012 I load_tensors: ROCm_HostMap model buffer size =   272.25 MiB",
+    "0.03.105.013 I load_tensors: ROCm_HostMap model buffer size =   136.13 MiB",
+    "0.03.105.013 I load_tensors: ROCm_HostMap model buffer size =   272.25 MiB",
+    "0.03.105.013 I load_tensors: ROCm_HostMap model buffer size =   136.13 MiB",
+    "0.03.105.014 I load_tensors: ROCm_HostMap model buffer size =   272.25 MiB",
+    "0.03.105.014 I load_tensors: ROCm_HostMap model buffer size =   136.13 MiB",
+    "0.03.105.014 I load_tensors: ROCm_HostMap model buffer size =   272.25 MiB",
+    "0.03.105.015 I load_tensors: ROCm_HostMap model buffer size =   136.13 MiB",
+    "0.03.105.015 I load_tensors: ROCm_HostMap model buffer size =   272.25 MiB",
+    "0.10.803.266 I load_tensors: offloaded 5/5 layers to GPU",
+    "0.10.803.267 I load_tensors:   CPU_Mapped model buffer size =   144.00 MiB",
+    "0.10.803.268 I load_tensors:        ROCm0 model buffer size =   225.21 MiB",
+    "0.15.081.823 I slot print_timing: id  0 | task 0 | prompt eval time =     285.85 ms /    31 tokens (    9.22 ms per token,   108.45 tokens per second)",
+    "0.15.081.826 I slot print_timing: id  0 | task 0 |        eval time =    2003.62 ms /   225 tokens (    8.94 ms per token,   111.80 tokens per second)",
+    "0.15.081.836 I slot print_timing: id  0 | task 0 | draft acceptance = 0.96154 (  175 accepted /   182 generated), mean len =  4.50",
+    "0.21.281.518 I slot print_timing: id  0 | task 54 | prompt eval time =     149.73 ms /    41 tokens (    3.65 ms per token,   273.82 tokens per second)",
+    "0.21.281.522 I slot print_timing: id  0 | task 54 |        eval time =    6001.35 ms /   631 tokens (    9.53 ms per token,   104.98 tokens per second)",
+    "0.21.281.528 I slot print_timing: id  0 | task 54 | draft acceptance = 0.89541 (  488 accepted /   545 generated), mean len =  4.41",
+    "0.24.027.835 I slot print_timing: id  0 | task 201 | prompt eval time =     142.07 ms /    46 tokens (    3.09 ms per token,   323.79 tokens per second)",
+    "0.24.027.838 I slot print_timing: id  0 | task 201 |        eval time =    2407.50 ms /   253 tokens (    9.55 ms per token,   104.67 tokens per second)",
+    "0.24.027.844 I slot print_timing: id  0 | task 201 | draft acceptance = 0.85520 (  189 accepted /   221 generated), mean len =  4.00",
+    "0.26.911.720 I slot print_timing: id  0 | task 268 | prompt eval time =    1626.94 ms /  2344 tokens (    0.69 ms per token,  1440.74 tokens per second)",
+    "0.26.911.724 I slot print_timing: id  0 | task 268 |        eval time =    1188.24 ms /   120 tokens (    9.99 ms per token,   100.15 tokens per second)",
+    "0.26.911.729 I slot print_timing: id  0 | task 268 | draft acceptance = 0.84314 (   86 accepted /   102 generated), mean len =  3.61",
+    "0.28.170.374 I slot print_timing: id  0 | task 307 | prompt eval time =      77.12 ms /     1 tokens (   77.12 ms per token,    12.97 tokens per second)",
+    "0.28.170.377 I slot print_timing: id  0 | task 307 |        eval time =    1177.31 ms /   120 tokens (    9.89 ms per token,   101.08 tokens per second)",
+    "0.28.170.383 I slot print_timing: id  0 | task 307 | draft acceptance = 0.84314 (   86 accepted /   102 generated), mean len =  3.61",
+    "0.39.759.401 I slot print_timing: id  0 | task 342 | prompt eval time =     158.41 ms /    51 tokens (    3.11 ms per token,   321.94 tokens per second)",
+    "0.39.759.405 I slot print_timing: id  0 | task 342 |        eval time =   11064.79 ms /  1024 tokens (   10.82 ms per token,    92.46 tokens per second)",
+    "0.39.759.410 I slot print_timing: id  0 | task 342 | draft acceptance = 0.68281 (  691 accepted /  1012 generated), mean len =  3.08"
+  ]
+}

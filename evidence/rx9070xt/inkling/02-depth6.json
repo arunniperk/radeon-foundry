@@ -1,0 +1,148 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 182,
+      "decode_tok_s": 219.8,
+      "raw": {
+        "prompt_tokens": 30,
+        "completion_tokens": 182,
+        "response_token/s": 219.8,
+        "prompt_ms": 42,
+        "response_ms": 828,
+        "mtp_tokens_per_step": 3.1
+      }
+    },
+    {
+      "task": "python",
+      "check": true,
+      "finish": "stop",
+      "tokens": 117,
+      "decode_tok_s": 233.3,
+      "raw": {
+        "prompt_tokens": 46,
+        "completion_tokens": 117,
+        "response_token/s": 233.3,
+        "prompt_ms": 84,
+        "response_ms": 501,
+        "mtp_tokens_per_step": 3.47
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 69,
+      "decode_tok_s": 209.8,
+      "raw": {
+        "prompt_tokens": 51,
+        "completion_tokens": 69,
+        "response_token/s": 209.8,
+        "prompt_ms": 45,
+        "response_ms": 329,
+        "mtp_tokens_per_step": 3.18
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 113,
+      "decode_tok_s": 168.6,
+      "raw": {
+        "prompt_tokens": 3116,
+        "completion_tokens": 113,
+        "response_token/s": 168.6,
+        "prompt_ms": 616,
+        "response_ms": 670,
+        "mtp_tokens_per_step": 2.78
+      }
+    },
+    {
+      "task": "warm",
+      "check": true,
+      "finish": "stop",
+      "tokens": 113,
+      "decode_tok_s": 172.4,
+      "raw": {
+        "prompt_tokens": 3116,
+        "completion_tokens": 113,
+        "response_token/s": 172.4,
+        "prompt_ms": 20,
+        "response_ms": 655,
+        "mtp_tokens_per_step": 2.85
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 174.8,
+      "raw": {
+        "prompt_tokens": 60,
+        "completion_tokens": 1024,
+        "response_token/s": 174.8,
+        "prompt_ms": 66,
+        "response_ms": 5858,
+        "mtp_tokens_per_step": 2.59
+      }
+    },
+    {
+      "task": "sqlite",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 172.2,
+      "raw": {
+        "prompt_tokens": 44,
+        "completion_tokens": 1024,
+        "response_token/s": 172.2,
+        "prompt_ms": 40,
+        "response_ms": 5947,
+        "mtp_tokens_per_step": 2.45
+      }
+    },
+    {
+      "task": "exact",
+      "check": true,
+      "finish": "stop",
+      "tokens": 786,
+      "decode_tok_s": 302.5,
+      "raw": {
+        "prompt_tokens": 29,
+        "completion_tokens": 786,
+        "response_token/s": 302.5,
+        "prompt_ms": 36,
+        "response_ms": 2598,
+        "mtp_tokens_per_step": 5.43
+      }
+    },
+    {
+      "task": "context",
+      "check": true,
+      "finish": "stop",
+      "tokens": 104,
+      "decode_tok_s": 166.0,
+      "raw": {
+        "prompt_tokens": 30120,
+        "completion_tokens": 104,
+        "response_token/s": 166.0,
+        "prompt_ms": 5909,
+        "response_ms": 627,
+        "mtp_tokens_per_step": 2.69
+      }
+    }
+  ],
+  "peak_board_mib": 15026,
+  "engine_excerpt": [
+    "gpu: dspark KV cache 33.6 MB mapped now of 151.1 MB at the cap (global layers mapped as the context grows: 4096 of 32784 positions, chunks of 4 MiB, steps of 4096; IE_DS_KV_GROW=0: one array)",
+    "gpu: dspark KV cache 151.1 MB (caps 2048/32784/2048), head 201024 rows Q4_K, dense Q4_K",
+    "gpu: dspark split head: P 201024 x 256 Q4_0 (28.9 MB) in 345 ms; a step's drafts read output.weight once",
+    "gpu: token embedding in pinned host memory (0.49 GB; IE_EMBED_HOST=0: in VRAM)",
+    "gpu: VRAM free after loading: 2909 MB of 17096 MB; 1252 device allocations"
+  ],
+  "spec": "32:6:p0.7:verify"
+}

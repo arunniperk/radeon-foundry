@@ -1,0 +1,151 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 190,
+      "decode_tok_s": 53.288446980109875,
+      "raw": {
+        "prompt_n": 32,
+        "prompt_ms": 1367.05,
+        "predicted_n": 190,
+        "predicted_ms": 3546.735,
+        "predicted_per_second": 53.288446980109875
+      }
+    },
+    {
+      "task": "python",
+      "check": true,
+      "finish": "stop",
+      "tokens": 486,
+      "decode_tok_s": 55.67475565382883,
+      "raw": {
+        "prompt_n": 42,
+        "prompt_ms": 276.179,
+        "predicted_n": 486,
+        "predicted_ms": 8711.309,
+        "predicted_per_second": 55.67475565382883
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 155,
+      "decode_tok_s": 53.58204681331214,
+      "raw": {
+        "prompt_n": 48,
+        "prompt_ms": 272.79,
+        "predicted_n": 155,
+        "predicted_ms": 2874.097,
+        "predicted_per_second": 53.58204681331214
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 53.248394076842274,
+      "raw": {
+        "prompt_n": 2346,
+        "prompt_ms": 2316.322,
+        "predicted_n": 67,
+        "predicted_ms": 1239.474,
+        "predicted_per_second": 53.248394076842274
+      }
+    },
+    {
+      "task": "warm",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 55.28003946659787,
+      "raw": {
+        "prompt_n": 4,
+        "prompt_ms": 114.037,
+        "predicted_n": 67,
+        "predicted_ms": 1193.921,
+        "predicted_per_second": 55.28003946659787
+      }
+    },
+    {
+      "task": "sqlite",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 57.07542509056887,
+      "raw": {
+        "prompt_n": 47,
+        "prompt_ms": 256.495,
+        "predicted_n": 1024,
+        "predicted_ms": 17923.651,
+        "predicted_per_second": 57.07542509056887
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 56.375458126370745,
+      "raw": {
+        "prompt_n": 55,
+        "prompt_ms": 267.896,
+        "predicted_n": 1024,
+        "predicted_ms": 18146.194,
+        "predicted_per_second": 56.375458126370745
+      }
+    },
+    {
+      "task": "count150",
+      "check": false,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 57.056519418458535,
+      "raw": {
+        "prompt_n": 30,
+        "prompt_ms": 266.036,
+        "predicted_n": 1024,
+        "predicted_ms": 17929.59,
+        "predicted_per_second": 57.056519418458535
+      }
+    },
+    {
+      "task": "long",
+      "check": true,
+      "finish": "stop",
+      "tokens": 53,
+      "decode_tok_s": 53.323051555187305,
+      "raw": {
+        "prompt_n": 6039,
+        "prompt_ms": 5377.319,
+        "predicted_n": 53,
+        "predicted_ms": 975.188,
+        "predicted_per_second": 53.323051555187305
+      }
+    }
+  ],
+  "peak_board_mib": 13827.37890625,
+  "engine_excerpt": [
+    "0.07.285.476 I slot print_timing: id  0 | task 0 | prompt eval time =    1367.05 ms /    32 tokens (   42.72 ms per token,    23.41 tokens per second)",
+    "0.07.285.479 I slot print_timing: id  0 | task 0 |        eval time =    3546.74 ms /   190 tokens (   18.77 ms per token,    53.29 tokens per second)",
+    "0.16.331.075 I slot print_timing: id  0 | task 193 | prompt eval time =     276.18 ms /    42 tokens (    6.58 ms per token,   152.08 tokens per second)",
+    "0.16.331.078 I slot print_timing: id  0 | task 193 |        eval time =    8711.31 ms /   486 tokens (   17.96 ms per token,    55.67 tokens per second)",
+    "0.19.540.400 I slot print_timing: id  0 | task 681 | prompt eval time =     272.79 ms /    48 tokens (    5.68 ms per token,   175.96 tokens per second)",
+    "0.19.540.403 I slot print_timing: id  0 | task 681 |        eval time =    2874.10 ms /   155 tokens (   18.66 ms per token,    53.58 tokens per second)",
+    "0.23.152.651 I slot print_timing: id  0 | task 838 | prompt eval time =    2316.32 ms /  2346 tokens (    0.99 ms per token,  1012.81 tokens per second)",
+    "0.23.152.654 I slot print_timing: id  0 | task 838 |        eval time =    1239.47 ms /    67 tokens (   18.78 ms per token,    53.25 tokens per second)",
+    "0.24.464.342 I slot print_timing: id  0 | task 909 | prompt eval time =     114.04 ms /     4 tokens (   28.51 ms per token,    35.08 tokens per second)",
+    "0.24.464.345 I slot print_timing: id  0 | task 909 |        eval time =    1193.92 ms /    67 tokens (   18.09 ms per token,    55.28 tokens per second)",
+    "0.42.705.590 I slot print_timing: id  0 | task 977 | prompt eval time =     256.50 ms /    47 tokens (    5.46 ms per token,   183.24 tokens per second)",
+    "0.42.705.593 I slot print_timing: id  0 | task 977 |        eval time =   17923.65 ms /  1024 tokens (   17.52 ms per token,    57.08 tokens per second)",
+    "1.01.181.138 I slot print_timing: id  0 | task 2003 | prompt eval time =     267.90 ms /    55 tokens (    4.87 ms per token,   205.30 tokens per second)",
+    "1.01.181.142 I slot print_timing: id  0 | task 2003 |        eval time =   18146.19 ms /  1024 tokens (   17.74 ms per token,    56.38 tokens per second)",
+    "1.19.436.384 I slot print_timing: id  0 | task 3029 | prompt eval time =     266.04 ms /    30 tokens (    8.87 ms per token,   112.77 tokens per second)",
+    "1.19.436.387 I slot print_timing: id  0 | task 3029 |        eval time =   17929.59 ms /  1024 tokens (   17.53 ms per token,    57.06 tokens per second)",
+    "1.25.849.636 I slot print_timing: id  0 | task 4055 | prompt eval time =    5377.32 ms /  6039 tokens (    0.89 ms per token,  1123.05 tokens per second)",
+    "1.25.849.639 I slot print_timing: id  0 | task 4055 |        eval time =     975.19 ms /    53 tokens (   18.75 ms per token,    53.32 tokens per second)"
+  ]
+}

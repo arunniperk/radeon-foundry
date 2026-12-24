@@ -1,0 +1,140 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 190,
+      "decode_tok_s": 68.87687329607179,
+      "raw": {
+        "prompt_n": 32,
+        "prompt_ms": 2083.892,
+        "predicted_n": 190,
+        "predicted_ms": 2744.027,
+        "predicted_per_second": 68.87687329607179,
+        "draft_n": 156,
+        "draft_n_accepted": 150
+      }
+    },
+    {
+      "task": "python",
+      "check": true,
+      "finish": "stop",
+      "tokens": 436,
+      "decode_tok_s": 101.39120385855298,
+      "raw": {
+        "prompt_n": 42,
+        "prompt_ms": 308.379,
+        "predicted_n": 436,
+        "predicted_ms": 4290.313,
+        "predicted_per_second": 101.39120385855298,
+        "draft_n": 376,
+        "draft_n_accepted": 342
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 144,
+      "decode_tok_s": 114.61602829012122,
+      "raw": {
+        "prompt_n": 48,
+        "prompt_ms": 292.431,
+        "predicted_n": 144,
+        "predicted_ms": 1247.644,
+        "predicted_per_second": 114.61602829012122,
+        "draft_n": 132,
+        "draft_n_accepted": 110
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 101.9810593359797,
+      "raw": {
+        "prompt_n": 2346,
+        "prompt_ms": 2418.027,
+        "predicted_n": 67,
+        "predicted_ms": 647.179,
+        "predicted_per_second": 101.9810593359797,
+        "draft_n": 68,
+        "draft_n_accepted": 49
+      }
+    },
+    {
+      "task": "warm",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 104.77271464516181,
+      "raw": {
+        "prompt_n": 4,
+        "prompt_ms": 111.596,
+        "predicted_n": 67,
+        "predicted_ms": 629.935,
+        "predicted_per_second": 104.77271464516181,
+        "draft_n": 68,
+        "draft_n_accepted": 49
+      }
+    },
+    {
+      "task": "sqlite",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 92.33361987142248,
+      "raw": {
+        "prompt_n": 47,
+        "prompt_ms": 244.441,
+        "predicted_n": 1024,
+        "predicted_ms": 11079.388,
+        "predicted_per_second": 92.33361987142248,
+        "draft_n": 1205,
+        "draft_n_accepted": 721
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 98.37974427421233,
+      "raw": {
+        "prompt_n": 55,
+        "prompt_ms": 248.889,
+        "predicted_n": 1024,
+        "predicted_ms": 10398.482,
+        "predicted_per_second": 98.37974427421233,
+        "draft_n": 1122,
+        "draft_n_accepted": 741
+      }
+    }
+  ],
+  "peak_board_mib": 15575.65234375,
+  "engine_excerpt": [
+    "0.07.298.961 I slot print_timing: id  0 | task 0 | prompt eval time =    2083.89 ms /    32 tokens (   65.12 ms per token,    15.36 tokens per second)",
+    "0.07.298.965 I slot print_timing: id  0 | task 0 |        eval time =    2744.03 ms /   190 tokens (   14.52 ms per token,    68.88 tokens per second)",
+    "0.07.298.973 I slot print_timing: id  0 | task 0 | draft acceptance = 0.96154 (  150 accepted /   156 generated), mean len =  4.85",
+    "0.11.957.168 I slot print_timing: id  0 | task 43 | prompt eval time =     308.38 ms /    42 tokens (    7.34 ms per token,   136.20 tokens per second)",
+    "0.11.957.171 I slot print_timing: id  0 | task 43 |        eval time =    4290.31 ms /   436 tokens (    9.86 ms per token,   101.39 tokens per second)",
+    "0.11.957.177 I slot print_timing: id  0 | task 43 | draft acceptance = 0.90957 (  342 accepted /   376 generated), mean len =  4.64",
+    "0.13.559.508 I slot print_timing: id  0 | task 140 | prompt eval time =     292.43 ms /    48 tokens (    6.09 ms per token,   164.14 tokens per second)",
+    "0.13.559.511 I slot print_timing: id  0 | task 140 |        eval time =    1247.64 ms /   144 tokens (    8.72 ms per token,   114.62 tokens per second)",
+    "0.13.559.517 I slot print_timing: id  0 | task 140 | draft acceptance = 0.83333 (  110 accepted /   132 generated), mean len =  4.33",
+    "0.16.686.132 I slot print_timing: id  0 | task 176 | prompt eval time =    2418.03 ms /  2346 tokens (    1.03 ms per token,   970.21 tokens per second)",
+    "0.16.686.135 I slot print_timing: id  0 | task 176 |        eval time =     647.18 ms /    67 tokens (    9.81 ms per token,   101.98 tokens per second)",
+    "0.16.686.141 I slot print_timing: id  0 | task 176 | draft acceptance = 0.72059 (   49 accepted /    68 generated), mean len =  3.88",
+    "0.17.431.433 I slot print_timing: id  0 | task 198 | prompt eval time =     111.60 ms /     4 tokens (   27.90 ms per token,    35.84 tokens per second)",
+    "0.17.431.437 I slot print_timing: id  0 | task 198 |        eval time =     629.93 ms /    67 tokens (    9.54 ms per token,   104.77 tokens per second)",
+    "0.17.431.442 I slot print_timing: id  0 | task 198 | draft acceptance = 0.72059 (   49 accepted /    68 generated), mean len =  3.88",
+    "0.28.819.868 I slot print_timing: id  0 | task 217 | prompt eval time =     244.44 ms /    47 tokens (    5.20 ms per token,   192.28 tokens per second)",
+    "0.28.819.871 I slot print_timing: id  0 | task 217 |        eval time =   11079.39 ms /  1024 tokens (   10.83 ms per token,    92.33 tokens per second)",
+    "0.28.819.876 I slot print_timing: id  0 | task 217 | draft acceptance = 0.59834 (  721 accepted /  1205 generated), mean len =  3.39",
+    "0.39.525.672 I slot print_timing: id  0 | task 522 | prompt eval time =     248.89 ms /    55 tokens (    4.53 ms per token,   220.98 tokens per second)",
+    "0.39.525.675 I slot print_timing: id  0 | task 522 |        eval time =   10398.48 ms /  1024 tokens (   10.16 ms per token,    98.38 tokens per second)",
+    "0.39.525.679 I slot print_timing: id  0 | task 522 | draft acceptance = 0.66043 (  741 accepted /  1122 generated), mean len =  3.64"
+  ]
+}

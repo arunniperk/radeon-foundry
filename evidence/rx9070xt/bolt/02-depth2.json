@@ -1,0 +1,178 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 190,
+      "decode_tok_s": 57.70717486434234,
+      "raw": {
+        "prompt_n": 32,
+        "prompt_ms": 2061.306,
+        "predicted_n": 190,
+        "predicted_ms": 3275.156,
+        "predicted_per_second": 57.70717486434234,
+        "draft_n": 130,
+        "draft_n_accepted": 124
+      }
+    },
+    {
+      "task": "python",
+      "check": true,
+      "finish": "stop",
+      "tokens": 436,
+      "decode_tok_s": 86.36526710593166,
+      "raw": {
+        "prompt_n": 42,
+        "prompt_ms": 306.374,
+        "predicted_n": 436,
+        "predicted_ms": 5036.747,
+        "predicted_per_second": 86.36526710593166,
+        "draft_n": 298,
+        "draft_n_accepted": 286
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 155,
+      "decode_tok_s": 75.58141246936253,
+      "raw": {
+        "prompt_n": 48,
+        "prompt_ms": 287.509,
+        "predicted_n": 155,
+        "predicted_ms": 2037.538,
+        "predicted_per_second": 75.58141246936253,
+        "draft_n": 108,
+        "draft_n_accepted": 100
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 66.62655613388304,
+      "raw": {
+        "prompt_n": 2346,
+        "prompt_ms": 2651.702,
+        "predicted_n": 67,
+        "predicted_ms": 990.596,
+        "predicted_per_second": 66.62655613388304,
+        "draft_n": 48,
+        "draft_n_accepted": 43
+      }
+    },
+    {
+      "task": "warm",
+      "check": true,
+      "finish": "stop",
+      "tokens": 67,
+      "decode_tok_s": 69.18906225757621,
+      "raw": {
+        "prompt_n": 4,
+        "prompt_ms": 114.488,
+        "predicted_n": 67,
+        "predicted_ms": 953.908,
+        "predicted_per_second": 69.18906225757621,
+        "draft_n": 48,
+        "draft_n_accepted": 43
+      }
+    },
+    {
+      "task": "sqlite",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 77.93086914858583,
+      "raw": {
+        "prompt_n": 47,
+        "prompt_ms": 297.642,
+        "predicted_n": 1024,
+        "predicted_ms": 13127.019,
+        "predicted_per_second": 77.93086914858583,
+        "draft_n": 804,
+        "draft_n_accepted": 621
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 76.31760897154898,
+      "raw": {
+        "prompt_n": 55,
+        "prompt_ms": 279.123,
+        "predicted_n": 1024,
+        "predicted_ms": 13404.508,
+        "predicted_per_second": 76.31760897154898,
+        "draft_n": 851,
+        "draft_n_accepted": 597
+      }
+    },
+    {
+      "task": "count150",
+      "check": false,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 91.68682791000816,
+      "raw": {
+        "prompt_n": 30,
+        "prompt_ms": 270.141,
+        "predicted_n": 1024,
+        "predicted_ms": 11157.546,
+        "predicted_per_second": 91.68682791000816,
+        "draft_n": 686,
+        "draft_n_accepted": 679
+      }
+    },
+    {
+      "task": "long",
+      "check": true,
+      "finish": "stop",
+      "tokens": 53,
+      "decode_tok_s": 63.06607869676374,
+      "raw": {
+        "prompt_n": 6039,
+        "prompt_ms": 5912.692,
+        "predicted_n": 53,
+        "predicted_ms": 824.532,
+        "predicted_per_second": 63.06607869676374,
+        "draft_n": 38,
+        "draft_n_accepted": 33
+      }
+    }
+  ],
+  "peak_board_mib": 15240.10546875,
+  "engine_excerpt": [
+    "0.07.804.828 I slot print_timing: id  0 | task 0 | prompt eval time =    2061.31 ms /    32 tokens (   64.42 ms per token,    15.52 tokens per second)",
+    "0.07.804.831 I slot print_timing: id  0 | task 0 |        eval time =    3275.16 ms /   190 tokens (   17.33 ms per token,    57.71 tokens per second)",
+    "0.07.804.838 I slot print_timing: id  0 | task 0 | draft acceptance = 0.95385 (  124 accepted /   130 generated), mean len =  2.91",
+    "0.13.209.705 I slot print_timing: id  0 | task 69 | prompt eval time =     306.37 ms /    42 tokens (    7.29 ms per token,   137.09 tokens per second)",
+    "0.13.209.708 I slot print_timing: id  0 | task 69 |        eval time =    5036.75 ms /   436 tokens (   11.58 ms per token,    86.37 tokens per second)",
+    "0.13.209.713 I slot print_timing: id  0 | task 69 | draft acceptance = 0.95973 (  286 accepted /   298 generated), mean len =  2.92",
+    "0.15.599.108 I slot print_timing: id  0 | task 221 | prompt eval time =     287.51 ms /    48 tokens (    5.99 ms per token,   166.95 tokens per second)",
+    "0.15.599.111 I slot print_timing: id  0 | task 221 |        eval time =    2037.54 ms /   155 tokens (   13.23 ms per token,    75.58 tokens per second)",
+    "0.15.599.115 I slot print_timing: id  0 | task 221 | draft acceptance = 0.92593 (  100 accepted /   108 generated), mean len =  2.85",
+    "0.19.303.448 I slot print_timing: id  0 | task 278 | prompt eval time =    2651.70 ms /  2346 tokens (    1.13 ms per token,   884.71 tokens per second)",
+    "0.19.303.453 I slot print_timing: id  0 | task 278 |        eval time =     990.60 ms /    67 tokens (   15.01 ms per token,    66.63 tokens per second)",
+    "0.19.303.459 I slot print_timing: id  0 | task 278 | draft acceptance = 0.89583 (   43 accepted /    48 generated), mean len =  2.79",
+    "0.20.376.326 I slot print_timing: id  0 | task 307 | prompt eval time =     114.49 ms /     4 tokens (   28.62 ms per token,    34.94 tokens per second)",
+    "0.20.376.330 I slot print_timing: id  0 | task 307 |        eval time =     953.91 ms /    67 tokens (   14.45 ms per token,    69.19 tokens per second)",
+    "0.20.376.334 I slot print_timing: id  0 | task 307 | draft acceptance = 0.89583 (   43 accepted /    48 generated), mean len =  2.79",
+    "0.33.865.323 I slot print_timing: id  0 | task 333 | prompt eval time =     297.64 ms /    47 tokens (    6.33 ms per token,   157.91 tokens per second)",
+    "0.33.865.327 I slot print_timing: id  0 | task 333 |        eval time =   13127.02 ms /  1024 tokens (   12.83 ms per token,    77.93 tokens per second)",
+    "0.33.865.331 I slot print_timing: id  0 | task 333 | draft acceptance = 0.77239 (  621 accepted /   804 generated), mean len =  2.54",
+    "0.47.609.672 I slot print_timing: id  0 | task 738 | prompt eval time =     279.12 ms /    55 tokens (    5.07 ms per token,   197.05 tokens per second)",
+    "0.47.609.675 I slot print_timing: id  0 | task 738 |        eval time =   13404.51 ms /  1024 tokens (   13.10 ms per token,    76.32 tokens per second)",
+    "0.47.609.678 I slot print_timing: id  0 | task 738 | draft acceptance = 0.70153 (  597 accepted /   851 generated), mean len =  2.40",
+    "0.59.099.642 I slot print_timing: id  0 | task 1167 | prompt eval time =     270.14 ms /    30 tokens (    9.00 ms per token,   111.05 tokens per second)",
+    "0.59.099.645 I slot print_timing: id  0 | task 1167 |        eval time =   11157.55 ms /  1024 tokens (   10.91 ms per token,    91.69 tokens per second)",
+    "0.59.099.649 I slot print_timing: id  0 | task 1167 | draft acceptance = 0.98980 (  679 accepted /   686 generated), mean len =  2.98",
+    "1.05.900.242 I slot print_timing: id  0 | task 1514 | prompt eval time =    5912.69 ms /  6039 tokens (    0.98 ms per token,  1021.36 tokens per second)",
+    "1.05.900.245 I slot print_timing: id  0 | task 1514 |        eval time =     824.53 ms /    53 tokens (   15.86 ms per token,    63.07 tokens per second)",
+    "1.05.900.249 I slot print_timing: id  0 | task 1514 | draft acceptance = 0.86842 (   33 accepted /    38 generated), mean len =  2.74"
+  ]
+}

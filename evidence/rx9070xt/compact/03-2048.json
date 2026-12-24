@@ -1,0 +1,129 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "check": true,
+      "finish": "stop",
+      "tokens": 170,
+      "decode_tok_s": 104.4,
+      "raw": {
+        "prompt_n": 29,
+        "prompt_ms": 1701.3,
+        "predicted_n": 170,
+        "predicted_ms": 1629.0,
+        "predicted_per_second": 104.4,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "python",
+      "check": true,
+      "finish": "stop",
+      "tokens": 92,
+      "decode_tok_s": 83.4,
+      "raw": {
+        "prompt_n": 45,
+        "prompt_ms": 308.1,
+        "predicted_n": 92,
+        "predicted_ms": 1103.6,
+        "predicted_per_second": 83.4,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "math",
+      "check": true,
+      "finish": "stop",
+      "tokens": 84,
+      "decode_tok_s": 71.3,
+      "raw": {
+        "prompt_n": 49,
+        "prompt_ms": 313.9,
+        "predicted_n": 84,
+        "predicted_ms": 1177.4,
+        "predicted_per_second": 71.3,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "recall",
+      "check": true,
+      "finish": "stop",
+      "tokens": 60,
+      "decode_tok_s": 73.2,
+      "raw": {
+        "prompt_n": 2091,
+        "prompt_ms": 1494.4,
+        "predicted_n": 60,
+        "predicted_ms": 819.8,
+        "predicted_per_second": 73.2,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "warm",
+      "check": true,
+      "finish": "stop",
+      "tokens": 60,
+      "decode_tok_s": 72.8,
+      "raw": {
+        "prompt_n": 2091,
+        "prompt_ms": 1460.5,
+        "predicted_n": 60,
+        "predicted_ms": 823.6,
+        "predicted_per_second": 72.8,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "document",
+      "check": true,
+      "finish": "stop",
+      "tokens": 50,
+      "decode_tok_s": 67.5,
+      "raw": {
+        "prompt_n": 3871,
+        "prompt_ms": 2324.4,
+        "predicted_n": 50,
+        "predicted_ms": 741.3,
+        "predicted_per_second": 67.5,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    },
+    {
+      "task": "adventure",
+      "check": null,
+      "finish": "length",
+      "tokens": 1024,
+      "decode_tok_s": 69.3,
+      "raw": {
+        "prompt_n": 56,
+        "prompt_ms": 500.7,
+        "predicted_n": 1024,
+        "predicted_ms": 14557.6,
+        "predicted_per_second": 69.3,
+        "draft_n": 0,
+        "draft_n_accepted": 0
+      }
+    }
+  ],
+  "peak_board_mib": 15914,
+  "engine_excerpt": [
+    "[ncx] experts: POOL 2835 exact-size hot slots + 64 scratch x 3.19 MiB (7.54 GiB VRAM), pinned RAM 30.48 GiB, seeded 2835 hot experts in 28.4s",
+    "[ncx] DMTP-5 loaded: MTP block + 512 experts + adapter + 32K head in 3.3s (state history for 32 GDP layers)",
+    "[ncx] serve: speculative decode on (experts in VRAM 20%)",
+    "[pp-pool] prefill chunk 2048 (decode chunk 512): 1.42 GiB of row scratch borrowed from 692 hot slots (692 experts evicted, 22% of the hot region), 0 ms",
+    "[pp-pool] restored 692 experts into their hot slots, 18 ms issue (prefill 1.49s since begin)",
+    "[pp-pool] prefill chunk 2048 (decode chunk 512): 1.42 GiB of row scratch borrowed from 692 hot slots (692 experts evicted, 22% of the hot region), 0 ms",
+    "[pp-pool] restored 692 experts into their hot slots, 17 ms issue (prefill 1.46s since begin)",
+    "[pp-pool] prefill chunk 2048 (decode chunk 512): 1.42 GiB of row scratch borrowed from 692 hot slots (692 experts evicted, 22% of the hot region), 1 ms",
+    "[pp-pool] restored 692 experts into their hot slots, 62 ms issue (prefill 2.32s since begin)"
+  ],
+  "document_seconds": 3.1550538480005343
+}
