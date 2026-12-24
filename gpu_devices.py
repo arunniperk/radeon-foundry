@@ -1,21 +1,18 @@
 """Resolve the RX 9070 XT to its stable PCI device path."""
 from pathlib import Path
+from gpu_inventory import inventory
 
 def devices(root=Path('/sys/class/drm')):
-    found = []
-    for card in root.glob('card[0-9]*'):
-        if not card.name[4:].isdigit(): continue
-        gpu = (card/'device').resolve()
-        try:
-            if (gpu/'vendor').read_text().strip() != '0x1002': continue
-            if (gpu/'device').read_text().strip() != '0x7550': continue
-        except OSError: continue
-        found.append(gpu)
-    return sorted(found)
+    return sorted((root / card['card'] / 'device').resolve()
+                  for card in inventory(root.parent) if reference(card))
+
+def reference(card):
+    return (card['device_id'], card['revision'], card['gfx'], card.get('driver')) == (
+        '0x7550', '0xc0', 'gfx1201', 'amdgpu')
 
 def name(gpu):
     ident = (gpu/'device').read_text().strip()
-    return 'RX 9070 XT' if ident == '0x7550' else 'AMD '+ident
+    return 'RX 9070 XT' if ident == '0x7550' and (gpu/'revision').read_text().strip() == '0xc0' else 'AMD '+ident
 
 def prime(gpu):
     return 'pci-'+gpu.name.replace(':','_').replace('.','_')+'!'
@@ -31,7 +28,7 @@ def status(gpu):
 def primary():
     cards = devices()
     if len(cards) != 1:
-        raise OSError('Expected one AMD 0x7550 device. Check the RX 9070 XT and DRM access.')
+        raise OSError('Expected one validated RX 9070 XT (7550:c0, gfx1201). Check DRM and KFD access with python3 gpu_inventory.py.')
     return cards[0]
 
 def hip_id():
