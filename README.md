@@ -1,6 +1,16 @@
 ![Radeon Foundry v0.2 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
 
-# Radeon Foundry v0.2
+# Radeon Foundry · Community GPU testing
+
+This experimental branch adds Linux hardware checks and small reference benchmarks to v0.2. **Only the RX 9070 XT has been tested locally.** We especially need RX 9070 and RX 9060 XT 16 GB reports. The seven desktop model installers below remain restricted to the reference hardware.
+
+```bash
+git clone --depth 1 --branch community/gpu-testing https://github.com/arunniperk/radeon-foundry.git rf-gpu-test
+cd rf-gpu-test
+./community-test.sh hardware
+```
+
+The hardware check downloads no weights. Keep its terminal output private. See [independent board review](BOARD_REVIEW.md) and [test options](COMMUNITY_TEST.md) for the full procedure. Other cards require a compatible, trusted local HIP server. [Discuss testing and share reviewed reports](https://github.com/arunniperk/radeon-foundry/discussions). No automatic uploads.
 
 [Website](https://arunniperk.github.io/radeon-foundry/) · [Benchmarks](https://arunniperk.github.io/radeon-foundry/#benchmarks) · [Reddit: u/radeonfoundry](https://www.reddit.com/user/radeonfoundry/)
 
