@@ -1,0 +1,72 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "tokens": 260,
+      "decode_tok_s": 280.56446537303697,
+      "wall_tok_s": 250.88,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "python",
+      "tokens": 631,
+      "decode_tok_s": 265.3355526055109,
+      "wall_tok_s": 253.05,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "math",
+      "tokens": 253,
+      "decode_tok_s": 255.58949892287285,
+      "wall_tok_s": 219.18,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "recall",
+      "tokens": 120,
+      "decode_tok_s": 224.46435072271865,
+      "wall_tok_s": 85.34,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "warm",
+      "tokens": 120,
+      "decode_tok_s": 226.84857762129252,
+      "wall_tok_s": 199.44,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "adventure",
+      "tokens": 1024,
+      "decode_tok_s": 211.535355870499,
+      "wall_tok_s": 201.84,
+      "check": null,
+      "finish": "length"
+    }
+  ],
+  "engine_excerpt": [
+    "0.04.869.812 I slot print_timing: id  0 | task 0 | prompt eval time =     111.47 ms /    31 tokens (    3.60 ms per token,   278.09 tokens per second)",
+    "0.04.869.815 I slot print_timing: id  0 | task 0 |        eval time =     923.14 ms /   260 tokens (    3.56 ms per token,   280.56 tokens per second)",
+    "0.04.869.823 I slot print_timing: id  0 | task 0 | draft acceptance = 0.99029 (  204 accepted /   206 generated), mean len =  4.64",
+    "0.07.363.499 I slot print_timing: id  0 | task 60 | prompt eval time =      68.52 ms /    41 tokens (    1.67 ms per token,   598.37 tokens per second)",
+    "0.07.363.502 I slot print_timing: id  0 | task 60 |        eval time =    2374.35 ms /   631 tokens (    3.77 ms per token,   265.34 tokens per second)",
+    "0.07.363.507 I slot print_timing: id  0 | task 60 | draft acceptance = 0.89541 (  488 accepted /   545 generated), mean len =  4.41",
+    "0.08.517.854 I slot print_timing: id  0 | task 207 | prompt eval time =      66.31 ms /    46 tokens (    1.44 ms per token,   693.67 tokens per second)",
+    "0.08.517.858 I slot print_timing: id  0 | task 207 |        eval time =     985.96 ms /   253 tokens (    3.91 ms per token,   255.59 tokens per second)",
+    "0.08.517.865 I slot print_timing: id  0 | task 207 | draft acceptance = 0.85520 (  189 accepted /   221 generated), mean len =  4.00",
+    "0.09.923.900 I slot print_timing: id  0 | task 274 | prompt eval time =     861.35 ms /  2344 tokens (    0.37 ms per token,  2721.30 tokens per second)",
+    "0.09.923.904 I slot print_timing: id  0 | task 274 |        eval time =     530.15 ms /   120 tokens (    4.46 ms per token,   224.46 tokens per second)",
+    "0.09.923.911 I slot print_timing: id  0 | task 274 | draft acceptance = 0.84314 (   86 accepted /   102 generated), mean len =  3.61",
+    "0.10.525.625 I slot print_timing: id  0 | task 313 | prompt eval time =      73.11 ms /     1 tokens (   73.11 ms per token,    13.68 tokens per second)",
+    "0.10.525.629 I slot print_timing: id  0 | task 313 |        eval time =     524.58 ms /   120 tokens (    4.41 ms per token,   226.85 tokens per second)",
+    "0.10.525.637 I slot print_timing: id  0 | task 313 | draft acceptance = 0.84314 (   86 accepted /   102 generated), mean len =  3.61",
+    "0.15.599.030 I slot print_timing: id  0 | task 348 | prompt eval time =      71.57 ms /    51 tokens (    1.40 ms per token,   712.62 tokens per second)",
+    "0.15.599.033 I slot print_timing: id  0 | task 348 |        eval time =    4836.07 ms /  1024 tokens (    4.73 ms per token,   211.54 tokens per second)",
+    "0.15.599.037 I slot print_timing: id  0 | task 348 | draft acceptance = 0.68787 (  692 accepted /  1006 generated), mean len =  3.10"
+  ]
+}

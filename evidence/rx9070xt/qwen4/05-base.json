@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "tokens": 94,
+      "decode_tok_s": 223.1,
+      "wall_tok_s": 84.25,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "python",
+      "tokens": 99,
+      "decode_tok_s": 245.0,
+      "wall_tok_s": 165.3,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "math",
+      "tokens": 103,
+      "decode_tok_s": 212.6,
+      "wall_tok_s": 160.42,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "recall",
+      "tokens": 43,
+      "decode_tok_s": 186.3,
+      "wall_tok_s": 41.06,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "warm",
+      "tokens": 43,
+      "decode_tok_s": 208.5,
+      "wall_tok_s": 202.84,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "adventure",
+      "tokens": 1024,
+      "decode_tok_s": 160.6,
+      "wall_tok_s": 157.5,
+      "check": null,
+      "finish": "length"
+    }
+  ],
+  "engine_excerpt": [
+    "[server] loaded   14.1GiB 5.9s  cuda0=12.4GiB ram=1.7GiB",
+    "[server] s1 done  pp=37/0c 0.1s  tg=94 223.1t/s acc=95% dl=6.7  ttft=0.2s  end=stop  hit=99.6%  pcie=0.0%",
+    "[server] s1 done  pp=53/0c 0.2s  tg=99 245.0t/s acc=82% dl=5.5  ttft=0.2s  end=stop  hit=95.9%  pcie=0.0%",
+    "[server] s1 done  pp=59/0c 0.2s  tg=103 212.6t/s acc=78% dl=3.8  ttft=0.2s  end=stop  hit=98.3%  pcie=0.0%",
+    "[server] s1 done  pp=2358/0c 0.8s 2897t/s  tg=43 186.3t/s acc=89% dl=3.9  ttft=0.9s  end=stop  hit=99.3%  pcie=0.0%",
+    "[server] s1 done  pp=2358/2354c 0.0s  tg=43 208.5t/s acc=80% dl=3.9  ttft=0.0s  end=stop  hit=99.6%  pcie=0.0%",
+    "[server] s1 done  pp=62/0c 0.2s  tg=1024 160.6t/s acc=76% dl=2.9  ttft=0.2s  end=length  hit=89.3%  pcie=0.0%"
+  ]
+}

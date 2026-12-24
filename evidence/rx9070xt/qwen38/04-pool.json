@@ -1,0 +1,75 @@
+{
+  "results": [
+    {
+      "task": "count",
+      "tokens": 108,
+      "decode_tok_s": 62.9,
+      "wall_tok_s": 44.44,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "python",
+      "tokens": 118,
+      "decode_tok_s": 71.3,
+      "wall_tok_s": 52.2,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "math",
+      "tokens": 104,
+      "decode_tok_s": 69.2,
+      "wall_tok_s": 49.92,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "recall",
+      "tokens": 76,
+      "decode_tok_s": 89.4,
+      "wall_tok_s": 25.88,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "warm",
+      "tokens": 75,
+      "decode_tok_s": 99.6,
+      "wall_tok_s": 92.33,
+      "check": true,
+      "finish": "stop"
+    },
+    {
+      "task": "adventure",
+      "tokens": 1024,
+      "decode_tok_s": 83.6,
+      "wall_tok_s": 79.9,
+      "check": null,
+      "finish": "length"
+    }
+  ],
+  "engine_excerpt": [
+    "strata generate: expert cache auto: 11.33 GiB free, 1536 MiB reserved (+143 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 7026 slots",
+    "strata serve: prompt chunk auto: 17920 tokens, a 96-slot ring",
+    "strata serve: prompt 4177 tokens = 0 reused + 4177 read in 3179 ms (1313.8 tok/s), 78 generated in 1311 ms (59.5 tok/s), drafts accepted 47 of 58, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 4177 tokens = 4172 reused + 5 read in 48 ms (103.7 tok/s), 78 generated in 995 ms (78.4 tok/s), drafts accepted 45 of 55, 1 checkpoints",
+    "strata serve: prompt 4177 tokens = 0 reused + 4177 read in 2169 ms (1925.8 tok/s), 62 generated in 686 ms (90.4 tok/s), drafts accepted 35 of 43, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 4176 tokens = 0 reused + 4176 read in 2251 ms (1855.2 tok/s), 75 generated in 752 ms (99.7 tok/s), drafts accepted 44 of 52, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 67 tokens = 0 reused + 67 read in 710 ms (94.4 tok/s), 108 generated in 1718 ms (62.9 tok/s), drafts accepted 69 of 74, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 83 tokens = 0 reused + 83 read in 603 ms (137.6 tok/s), 118 generated in 1655 ms (71.3 tok/s), drafts accepted 73 of 83, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 89 tokens = 0 reused + 89 read in 577 ms (154.2 tok/s), 104 generated in 1504 ms (69.2 tok/s), drafts accepted 62 of 70, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 2388 tokens = 0 reused + 2388 read in 2082 ms (1147.0 tok/s), 76 generated in 850 ms (89.4 tok/s), drafts accepted 47 of 51, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 2388 tokens = 2383 reused + 5 read in 57 ms (88.4 tok/s), 75 generated in 753 ms (99.6 tok/s), drafts accepted 45 of 48, 1 checkpoints",
+    "strata serve: prompt 92 tokens = 0 reused + 92 read in 585 ms (157.4 tok/s), 512 generated in 6967 ms (73.5 tok/s), drafts accepted 230 of 307, 1 checkpoints",
+    "strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh",
+    "strata serve: prompt 622 tokens = 603 reused + 19 read in 198 ms (95.9 tok/s), 494 generated in 5061 ms (97.6 tok/s), drafts accepted 305 of 354, 1 checkpoints"
+  ]
+}
