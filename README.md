@@ -114,6 +114,20 @@ chmod +x setup.sh run.sh
 
 [Bolt](BOLT.md) requires three local files and the Gemma HIP build. `./setup.sh all` installs the other six profiles.
 
+### Choose downloads by size
+
+Run `./setup.sh downloads` to select one pack by number or name, smallest first. Use `./setup.sh downloads --files` for individual files, including drafts, projectors, shards and engine archives. Option 0 checks AMD hardware offline. Browsing is local; each transfer requires confirmation.
+
+```bash
+./setup.sh downloads --plan             # list sizes without a prompt
+./setup.sh downloads smol --plan        # inspect the pinned source and path
+./setup.sh downloads smol               # 105.45 MB SmolLM2 reference model
+./setup.sh downloads smol --verify      # verify the local copy offline
+./setup.sh downloads gemma-engine       # cache archives without extracting
+```
+
+Sizes use decimal bytes and include all listed files even if cached. Setup reuses verified downloads. Allow extra space for dependencies, Qwen3.8 MTP, extraction and conversion. A single shard is insufficient to run a model. The three Q4_K_M reference files (`smol`, `qwen05`, `qwen17`) are download-only community testing options under `models/reference/`; they have no runtime profiles or benchmark results yet. They are excluded from `setup.sh all`.
+
 Allow additional space for compilers, environments, downloaded archives, build products and caches. For the six downloadable profiles, budget **at least 300 GiB free**. Setup displays free space but does not reserve it. Several profiles approach the 16 GB VRAM limit; close other GPU-heavy applications first.
 
 ```bash

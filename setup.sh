@@ -7,6 +7,7 @@ usage() {
     cat <<'EOF'
 Radeon Foundry • Linux x86_64 • RX 9070 XT
 Usage: ./setup.sh MODEL [--plan|--verify|--yes]
+       ./setup.sh downloads [--files] [SELECTION] [--plan|--verify]
 Models: qwen4 inkling gemma qwen38 compact glimmer all
 --plan    Print sources without downloading anything
 --verify  Check cached archives and model files against the manifests
@@ -16,6 +17,7 @@ EOF
 }
 die() { echo "$*" >&2; exit 1; }
 case ${1:-} in
+    downloads) shift; exec "${PYTHON:-python3}" -B downloads.py "$@" ;;
     ''|-h|--help) usage; exit 0 ;;
     qwen4|inkling|gemma|qwen38|compact|glimmer|all) target=$1 ;;
     *) usage; exit 2 ;;
