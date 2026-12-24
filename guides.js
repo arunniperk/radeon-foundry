@@ -119,6 +119,7 @@ const pages = {
   setup: "Installation",
   downloads: "Downloads",
   reference: "Lightweight benchmarks",
+  "gpu-testing": "Help test your GPU",
   optimizations: "Optimizations",
   hardware: "Hardware",
   releases: "Releases",
@@ -131,6 +132,30 @@ const terminal = (text) =>
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
 function content(page, id) {
+  if (page === "gpu-testing") {
+    const branch = `${repo}/tree/community/gpu-testing`;
+    const testingDocs = `${repo}/blob/community/gpu-testing`;
+    return (
+      `<p>Do you run Linux on an RX 9070 or RX 9060 XT 16 GB? These are the first two cards we’d like to test beyond our RX 9070 XT. Other Radeon owners are welcome, too.</p>` +
+      stats([
+        ["Candidate configurations", "43"],
+        ["Tested locally", "1"],
+        ["Standard model", "1.28 GB"],
+      ]) +
+      section(
+        "Check your hardware",
+        `<p>Use the separate testing branch as a normal user. This checks your Linux GPU inventory without downloading a model or changing drivers. Keep the terminal output private.</p>${terminal(`git clone --depth 1 --branch community/gpu-testing ${repo}.git rf-gpu-test\ncd rf-gpu-test\n./community-test.sh hardware`)}<a href="${branch}">Inspect the testing branch ↗</a>`,
+      ) +
+      section(
+        "Run three launches",
+        `<p>Use one AMD GPU, Python 3.11+ and a trusted HIP llama-server built for your card. Replace the example path below. Stop any service on port 8081. The runner asks before fetching missing weights.</p>${terminal("./community-test.sh standard --server /absolute/path/to/llama-server")}<p>Each launch generates 512 tokens with Qwen3 1.7B at 4K context. The runner checks full GPU placement and reports the median. The optional stability test is scored separately.</p><a href="${testingDocs}/COMMUNITY_TEST.md">Read the protocol ↗</a>`,
+      ) +
+      section(
+        "Share a reviewed report",
+        `<p>Replace TIMESTAMP with the number in the printed folder name. Validation stays on your machine. Review the JSON before sharing. Exclude private paths, prompts, serial numbers and raw logs.</p>${terminal("python3 -B validate_report.py logs/community-TIMESTAMP/report.json")}<p>Include your GPU and VRAM, driver, engine revision and any failed checks. If the engine won’t start, describe the failure without posting your raw log.</p><a href="${repo}/discussions/2">Join the testing discussion ↗</a> · <a href="${testingDocs}/BOARD_REVIEW.md">Review checklist ↗</a>`,
+      )
+    );
+  }
   if (page === "reference")
     return (
       `<p>RX 9070 XT · HIP · Q4_K_M · 4K context. Six launches per setting, 512 generated tokens each. Rates exclude prompt processing.</p><label for="statistic">Decode tokens per second</label><select id="statistic"><option>Median</option><option>Mean</option></select><div id="refRates" aria-live="polite"></div>` +
