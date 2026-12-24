@@ -117,6 +117,7 @@ const pages = {
   benchmarks: "Benchmarks",
   models: "Models",
   setup: "Installation",
+  downloads: "Downloads",
   optimizations: "Optimizations",
   hardware: "Hardware",
   releases: "Releases",
@@ -129,6 +130,22 @@ const terminal = (text) =>
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
 function content(page, id) {
+  if (page === "downloads")
+    return (
+      `<p>Choose a model, engine archive or individual file, smallest first. The AMD hardware check runs offline.</p>` +
+      section(
+        "Choose a download",
+        `<label for="category">Category</label><select id="category"><option>Models</option><option>Engines</option><option>Files</option><option>Hardware</option></select><label for="package">Size and selection</label><select id="package"></select><div id="selection" aria-live="polite"></div>`,
+      ) +
+      section(
+        "First time here?",
+        `<p>Clone the v0.2 update from main once. The original release ZIP predates the menu. Use Python 3.11+ and curl on Linux.</p>${terminal(clone)}<p>Run your selected command inside radeon-foundry. Review the source and terms before confirming. The menu verifies SHA-256 and reuses valid files.</p><a href="${repo}/blob/main/README.md#choose-downloads-by-size">Read the download guide ↗</a>`,
+      ) +
+      section(
+        "Storage and setup",
+        `<p>Decimal sizes exclude dependencies, Qwen3.8 MTP and converted copies. Bolt requires local files. For a runnable profile, follow the installation steps after downloading.</p><a href="#setup">Installation →</a>`,
+      )
+    );
   if (page === "models") {
     if (!profiles[id])
       return `<p>Choose a profile for memory measurements, launch settings and capabilities. Context is the size configured for the tuned run.</p><div class="catalog">${models.map(([key, name, engine, , , ,]) => `<a href="#models/${key}"><b>${name}</b><span>${engine}</span><span>${profiles[key][1]} · ${profiles[key][2]}</span><span>${models.find((m) => m[0] === key)[5].toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
@@ -185,7 +202,7 @@ function content(page, id) {
     return (
       section(
         "v0.2 · 23 Dec 2026",
-        `<p>Seven profiles, including local Bolt. Adds learned expert placement, saved prompts, document checkpoints and concurrent Glimmer requests.</p><a href="${repo}/releases/tag/v0.2">Release notes ↗</a> · <a href="${repo}/releases/download/v0.2/radeon-foundry-v0.2.zip">Download ZIP</a> · <a href="${repo}/releases/download/v0.2/radeon-foundry-v0.2.zip.sha256">SHA-256</a><p>Save both files in one directory and check the archive before extraction.</p>${terminal("sha256sum -c radeon-foundry-v0.2.zip.sha256")}<p>Expected SHA-256: <code>cb5c1d017d1b52ca022dabc447bb72156077885fde180e1b8e6661d790f91319</code></p>`,
+        `<p>Seven profiles, including local Bolt. Adds learned expert placement, saved prompts, document checkpoints and concurrent Glimmer requests.</p><p>The <a href="#downloads">smallest-first download menu</a> is available on main after this archive.</p><a href="${repo}/releases/tag/v0.2">Release notes ↗</a> · <a href="${repo}/releases/download/v0.2/radeon-foundry-v0.2.zip">Download ZIP</a> · <a href="${repo}/releases/download/v0.2/radeon-foundry-v0.2.zip.sha256">SHA-256</a><p>Save both files in one directory and check the archive before extraction.</p>${terminal("sha256sum -c radeon-foundry-v0.2.zip.sha256")}<p>Expected SHA-256: <code>cb5c1d017d1b52ca022dabc447bb72156077885fde180e1b8e6661d790f91319</code></p>`,
       ) +
       section(
         "v0.1 · 22 Dec 2026",
@@ -287,6 +304,35 @@ function route() {
     el("guide").innerHTML =
       `<a href="#home">Home</a>${page === "models" && id ? ' / <a href="#models">Models</a>' : ""}<h1>${title}</h1>` +
       content(page, page === "troubleshooting" ? key : id);
+    if (page === "downloads") {
+      const category = el("category"),
+        pick = el("package");
+      pick.onchange = () => {
+        const [key, size, title, group] = downloadOptions.find((row) => row[0] === pick.value);
+        const action = `./setup.sh downloads ${group === "Files" ? "--files " : ""}${key}`;
+        const note =
+          group === "Hardware"
+            ? "Inspect AMD devices locally without changing drivers."
+            : title.includes("reference")
+              ? "Reference weights only. No built-in launcher or benchmark yet."
+              : group === "Files"
+                ? "One file only. A shard may require other files."
+                : group === "Engines"
+                  ? "Caches archives without building the engine."
+                  : "Downloads model files only. Engine setup is separate.";
+        el("selection").innerHTML =
+          `<p style="overflow-wrap:anywhere"><b>${size}</b> · ${title}</p><p>${note}</p>` + terminal(action);
+      };
+      category.onchange = () => {
+        pick.replaceChildren(
+          ...downloadOptions
+            .filter((row) => row[3] === category.value)
+            .map(([key, size, title]) => new Option(`${size} · ${title.split("/").pop()}`, key)),
+        );
+        pick.onchange();
+      };
+      category.onchange();
+    }
     if (page === "troubleshooting")
       el("symptom").oninput = (e) => {
         const items = [...document.querySelectorAll("#guide details")];
