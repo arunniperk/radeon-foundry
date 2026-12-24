@@ -9,6 +9,7 @@ Radeon Foundry • Linux x86_64 • RX 9070 XT
 Usage: ./setup.sh MODEL [--plan|--verify|--yes]
        ./setup.sh downloads [--files] [SELECTION] [--plan|--verify]
 Models: qwen4 inkling gemma qwen38 compact glimmer all
+Individual reference models (excluded from all): smol qwen05 qwen17
 --plan    Print sources without downloading anything
 --verify  Check cached archives and model files against the manifests
 --yes     Approve all download and build steps for the selected model(s)
@@ -18,13 +19,22 @@ EOF
 die() { echo "$*" >&2; exit 1; }
 case ${1:-} in
     downloads) shift; exec "${PYTHON:-python3}" -B downloads.py "$@" ;;
+    smol|qwen05|qwen17) target=$1 ;;
     ''|-h|--help) usage; exit 0 ;;
     qwen4|inkling|gemma|qwen38|compact|glimmer|all) target=$1 ;;
     *) usage; exit 2 ;;
 esac
 (( $# <= 2 )) || exit 2
 case ${2:-} in
-    --plan|--verify) exec "${PYTHON:-python3}" -B fetch.py "$target" "${2#--}" ;;
+    --plan|--verify)
+        case $target in
+            smol|qwen05|qwen17)
+                if [[ -x build/nemo-hip/bin/llama-server ]]; then
+                    echo 'Using existing build/nemo-hip/bin/llama-server; checking model files only.'
+                    exec "${PYTHON:-python3}" -B downloads.py "$target" "$2"
+                fi ;;
+        esac
+        exec "${PYTHON:-python3}" -B fetch.py "$target" "${2#--}" ;;
     --yes|'') mode=${2:-ask} ;;
     *) usage; exit 2 ;;
 esac
@@ -36,6 +46,18 @@ confirm() {
     fi
 }
 selected() { [[ $target == all || $target == "$1" ]]; }
+reference=false
+case $target in
+    smol|qwen05|qwen17)
+        reference=true
+        if [[ -x build/nemo-hip/bin/llama-server ]]; then
+            (( EUID != 0 )) || die 'Run setup without sudo.'
+            confirm "Reuse the local HIP server and fetch only $target? Check the model terms with ./setup.sh $target --plan."
+            "${PYTHON:-python3}" -B fetch.py "$target" models
+            echo "Ready: ./run.sh $target"
+            exit 0
+        fi ;;
+esac
 echo '1/5 Checking the host and permissions'
 (( EUID != 0 )) || die 'Run setup as a normal user, without sudo.'
 [[ $(uname -sm) == 'Linux x86_64' && $PWD != *[[:space:]]* && -w . ]] || die 'Use a writable Linux x86_64 checkout without spaces.'
@@ -89,7 +111,7 @@ if selected qwen38; then
     "$python_bin" src/strata-current/terminal/tools/mtp_fetch.py fetch --out models/qwen38/mtp
 fi
 confirm '5/5 Run downloaded build and conversion code locally. This can take a long time.'
-if selected gemma || selected inkling; then bash build-llama; fi
+if selected gemma || selected inkling || "$reference"; then bash build-llama; fi
 if selected gemma; then "$python_bin" build-rdna4-mmvq.py moe; fi
 if selected qwen4; then bash build-caldera; fi
 if selected inkling; then bash build-ie-eval; fi

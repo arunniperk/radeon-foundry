@@ -2,8 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 umask 077
-[[ $# == 1 ]] || { echo 'Usage: ./run.sh qwen4|inkling|gemma|qwen38|compact|glimmer|bolt'; exit 2; }
+[[ $# == 1 ]] || { echo 'Usage: ./run.sh smol|qwen05|qwen17|qwen4|inkling|gemma|qwen38|compact|glimmer|bolt'; exit 2; }
 scripts=$PWD
+case $1 in
+    smol|qwen05|qwen17)
+        py=${PYTHON:-python3}
+        if [[ -x tools/native-python/bin/python ]]; then py=tools/native-python/bin/python; fi
+        exec "$py" -B reference.py "$1" ;;
+esac
 case $1 in qwen4|inkling|gemma|qwen38|compact|glimmer|bolt) ;; *) exit 2 ;; esac
 if [[ $1 == bolt && ! -x build/nemo-hip/bin/llama-server ]]; then
     echo 'Bolt requires the local llama.cpp HIP build used by Gemma. See BOLT.md.' >&2; exit 1
