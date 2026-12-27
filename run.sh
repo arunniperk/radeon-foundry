@@ -62,6 +62,11 @@ case $1 in
         fi
         if [[ -n ${STQ_PREFILL:-} ]]; then stq_opts+=(--prefill "$STQ_PREFILL"); fi
         if [[ -n ${STQ_SWAPS:-} ]]; then stq_opts+=(--adapt-swaps "$STQ_SWAPS"); fi
+        case ${STQ_DECAY:-} in
+            '') ;;
+            0.7|0.70|0.85|0.95) stq_opts+=(--adapt-decay "$STQ_DECAY") ;;
+            *) echo 'STQ_DECAY must be 0.70, 0.85 or 0.95' >&2; exit 2 ;;
+        esac
         case ${STQ_EVERY:-} in
             '') ;;
             1|2) stq_opts+=(--adapt-every "$STQ_EVERY") ;;

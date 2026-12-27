@@ -1,6 +1,4 @@
-![Radeon Foundry v0.2 — Local AI / RDNA 4 / Linux](./assets/radeon-foundry.png)
-
-# Radeon Foundry v0.2
+# Radeon Foundry v0.3
 
 [Website](https://arunniperk.github.io/radeon-foundry/) · [Benchmarks](https://arunniperk.github.io/radeon-foundry/#benchmarks) · [Reddit: u/radeonfoundry](https://www.reddit.com/user/radeonfoundry/)
 
@@ -21,6 +19,24 @@ On a single RX 9070 XT with 64 GB system RAM, Qwen3.8 Flash Next **122B** ran wi
 The installer fetches the engine, weights and draft model for six profiles. A seventh profile, [Nemotron 3.5 Bolt REAP50](BOLT.md), uses files you supply. All servers listen on localhost.
 
 The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.1 storage comparison](#v01-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
+
+## Profile A at 32K
+
+![Desktop and experimental decode speed for seven models](assets/profile-a.svg)
+
+| Model | Desktop tok/s | Experiment tok/s | Change | Experimental configuration |
+|---|---:|---:|---:|---|
+| Gemma 4 26B | 86.30 | **223.67** | +159.2% | Standalone Mofumofu prototype |
+| Qwen4 35B STQ | 152.81 | **174.07** | +13.9% | Caldera packed, DFlash2-8 |
+| Inkling 2 Mini | 151.72 | **168.84** | +11.3% | Greedy DSpark-6 |
+| Muse Glimmer 1.5 | 95.84 | **95.34** | -0.5% | EXL3, extra cache page |
+| Nemotron Bolt | 53.30 | **83.13** | +56.0% | LiLiCorr-3, eight CPU layers |
+| Qwen3.8 122B | 72.26 | **82.77** | +14.5% | MTP-4, 4K checkpoints |
+| Mistral 5 Nano | 77.40 | **82.10** | +6.1% | EXL3, split 352 |
+
+The RX 9070 XT ran one short Adventure prompt at a time, generating 1,024 tokens including reasoning. Percentages compare **separate desktop and experimental runs**, not v0.2 against v0.3. Context is capacity, not prompt length. Muse and Mistral moved from 32,512 to 32,768 usable tokens. Gemma changed engines; Bolt’s best result came from a single launch. None of these results establishes code quality or sustained performance.
+
+**Existing server defaults remain in place.** The standalone Gemma prototype and workstation-specific `*_local.py` launchers require private builds outside this package. Use `setup.sh` and `run.sh` for the supported profiles. See the [changelog](CHANGELOG.md), [Profile A decision](PROFILE-A.md), [experiments](V03.md) and [community test guide](COMMUNITY_TEST.md).
 
 ## What's new in v0.2
 

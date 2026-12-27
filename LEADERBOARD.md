@@ -4,6 +4,16 @@
 
 ## Community results
 
+### Lightweight compatibility evidence (separate, unranked)
+
+Use the [reference review procedure](COMMUNITY_TEST.md#review-a-report). For each hardware and protocol combination, record **Maintainer**, **Community reviewed** or **Independently reproduced** with the source. Require matching engine, model, placement and at least three independent fixed launches for reproduction. Quick runs, failed checks and adaptive results are diagnostics only. Check duplicate measurement fingerprints and consent before listing a submission. A single report cannot establish support for unrelated profiles.
+
+| GPU | Scope | Evidence | Status |
+|---|---|---|---|
+| RX 9070 XT | Three lightweight HIP models | [Published reference data](evidence/reference/README.md) | Maintainer |
+
+### Desktop coding scores
+
 No independent results have been reviewed yet. The first qualifying entry starts a ranking for its profile and configuration. Each row will link to its public report. Maintainers update this page manually after review.
 
 | Profile and settings | Rank | GPU | Median decode tok/s | Peak board MiB | Runs | Report |

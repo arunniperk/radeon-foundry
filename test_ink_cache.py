@@ -3,10 +3,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
 
-from ink_cache import acquire
+from ink_cache import acquire, check_restore
 
 
 class CacheTests(TestCase):
+    def test_disk_restore_guard(self):
+        check_restore({'IE_KV_H2D_PIPE':'0'})
+        for key in ('IE_DISK_CACHE','INK_CACHE_MOUNT'):
+            check_restore({key:'/example'})
+            with self.assertRaisesRegex(ValueError, 'GPU fault'):
+                check_restore({key:'/example','IE_KV_H2D_PIPE':'0'})
+
     def test_missing_mount(self):
         with TemporaryDirectory() as tmp, self.assertRaises(ValueError):
             acquire(tmp,'32:5')

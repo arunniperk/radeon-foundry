@@ -1,0 +1,44 @@
+gfx	form	GiB	Radeon RX
+gfx1030	desktop	16	6950 XT
+gfx1030	desktop	16	6900 XT
+gfx1030	desktop	16	6800 XT
+gfx1030	desktop	16	6800
+gfx1030	desktop	16	6800 3456SP
+gfx1031	desktop	12	6750 XT
+gfx1031	desktop	12	6750 GRE
+gfx1031	desktop	10	6750 GRE
+gfx1031	desktop	12	6700 XT
+gfx1031	desktop	10	6700
+gfx1032	desktop	8	6650 XT
+gfx1032	desktop	8	6600 XT
+gfx1032	desktop	8	6600
+gfx1031	mobile	12	6850M XT
+gfx1031	mobile	12	6800M
+gfx1031	mobile	10	6700M
+gfx1032	mobile	8	6650M XT
+gfx1032	mobile	8	6650M
+gfx1032	mobile	8	6600M
+gfx1032	mobile	8	6800S
+gfx1032	mobile	8	6700S
+gfx1100	desktop	24	7900 XTX
+gfx1100	desktop	20	7900 XT
+gfx1100	desktop	16	7900 GRE
+gfx1101	desktop	16	7800 XT
+gfx1101	desktop	12	7700 XT
+gfx1101	desktop	16	7700
+gfx1102	desktop	16	7600 XT
+gfx1102	desktop	8	7650 GRE
+gfx1102	desktop	8	7600
+gfx1100	mobile	16	7900M
+gfx1101	mobile	12	7800M
+gfx1102	mobile	8	7700S
+gfx1102	mobile	8	7600S
+gfx1102	mobile	8	7600M XT
+gfx1102	mobile	8	7600M
+gfx1201	desktop	16	9070 XT
+gfx1201	desktop	16	9070
+gfx1201	desktop	12	9070 GRE
+gfx1200	desktop	16	9060 XT
+gfx1200	desktop	8	9060 XT
+gfx1200	desktop	16	9060 XT LP
+gfx1200	desktop	8	9060

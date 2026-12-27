@@ -1,5 +1,16 @@
 # Radeon Foundry changelog
 
+## v0.3 — 32K experiments and community testing
+
+- Compare seven Profile A experiments with their earlier desktop measurements. Qwen4 reached 174.07 tok/s (+13.9%), Inkling 168.84 (+11.3%) and Bolt 83.13 (+56.0%). Muse dipped 0.5%. Gemma’s 223.67 tok/s came from a standalone prototype. These are separate runs, not guaranteed gains after upgrading.
+- Run `./community-test.sh hardware` for a local inventory, then choose a fixed reference benchmark or adaptive diagnostic. The catalog lists 43 configurations. Only the RX 9070 XT has been tested by the maintainer.
+- Validate consent and measurements on reference issues. Contributor credit and leaderboard approval still require human review.
+- Add desktop memory planning, benchmark comparison and trace analysis tools. Keep all seven serving defaults and the original Caldera STQ drafter. Block the unsafe Inkling disk restore combination.
+
+![Profile A decode rates](assets/profile-a.svg)
+
+[Results and limitations](README.md#profile-a-at-32k) · [Final Qwen4 comparison](PROFILE-A.md)
+
 ## v0.2 — 2026-12-23
 
 ### Download menu · December 24 update on main

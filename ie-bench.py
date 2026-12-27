@@ -48,6 +48,8 @@ def trial(spec):
     env = dict(os.environ, HIP_VISIBLE_DEVICES='0', ROCR_VISIBLE_DEVICES=hip_id(),
                LD_LIBRARY_PATH=str(next(root.glob('tools/hip/lib/python*/site-packages/_rocm_sdk_devel/lib'))),
                IE_DS_SPLIT='0' if 'serial' in flags else '1', IE_DS_SHORTLIST='0' if 'full' in flags else '1')
+    from ink_cache import check_restore
+    check_restore(env)
     if k >= 128 or 'cache' in flags:
         env.update(IE_INK_GLOB_KV='q4rot',IE_DS_GLOB_WIN='8192',IE_DS_ROPE_OTF='1',IE_MOE_CACHE_SLOTS='auto')
         for option in flags:

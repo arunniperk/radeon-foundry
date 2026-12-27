@@ -16,12 +16,12 @@ PROMPT = ('Write a detailed guide to the solar system. Give each planet a separa
           'of at least 300 words. Start with Mercury.')
 
 
-def trial(key, mode, path):
+def trial(key, mode, path, *, command=None):
     with socket.socket() as sock:
         if sock.connect_ex(('127.0.0.1', 8081)) == 0:
             raise SystemExit('Stop the service on port 8081 first.')
     with path.with_suffix('.log').open('w') as log:
-        proc = subprocess.Popen(['./run.sh', key], env=dict(os.environ, RF_REFERENCE=mode),
+        proc = subprocess.Popen(command or ['./run.sh', key], env=dict(os.environ, RF_REFERENCE=mode),
                                 stdout=log, stderr=subprocess.STDOUT)
         try:
             end = time.monotonic() + 120
@@ -45,6 +45,7 @@ def trial(key, mode, path):
             row['decode_tps'] = round(512000 / t['predicted_ms'], 3)
             path.write_text(json.dumps(row, indent=2) + '\n')
             print(path.name, row['decode_tps'], row['exact_answer'], flush=True)
+            return row
         finally:
             proc.terminate()
             try:

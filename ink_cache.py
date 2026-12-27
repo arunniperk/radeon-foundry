@@ -7,6 +7,12 @@ import re
 import shutil
 
 
+def check_restore(env):
+    # A restart with this combination faulted on gfx1201. Cause unconfirmed.
+    if (env.get('INK_CACHE_MOUNT') or env.get('IE_DISK_CACHE')) and env.get('IE_KV_H2D_PIPE') == '0':
+        raise ValueError('Disk restore with IE_KV_H2D_PIPE=0 is blocked after a GPU fault; disable disk checkpoints')
+
+
 def acquire(mount, spec, gb='64'):
     mount = Path(mount).resolve(strict=True)
     if not mount.is_mount() or mount == Path('/'):
