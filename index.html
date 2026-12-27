@@ -20,17 +20,18 @@
     />
     <meta
       property="og:image"
-      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png"
+      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.3/assets/social-preview.png"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="preload" href="space.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="site.css?v=guides1" />
+    <link rel="stylesheet" href="site.css?v=03" />
     <link rel="stylesheet" href="guides.css?v=articles" />
-    <script src="site.js?v=guides1" defer></script>
+    <script src="profile-a.js?v=03" defer></script>
+    <script src="site.js?v=03" defer></script>
     <script src="downloads.js?v=02" defer></script>
     <link rel="stylesheet" href="leaderboard.css?v=1" />
     <script src="leaderboard.js?v=1" defer></script>
-    <script src="guides.js?v=board1" defer></script>
+    <script src="guides.js?v=03" defer></script>
   </head>
   <body>
     <header>
@@ -99,7 +100,7 @@
         <div class="stage">
           <div class="wrap hero">
             <div class="intro">
-              <a class="version" href="#releases"><i></i>v0.2 released <span>View changes ↗</span></a>
+              <a class="version" href="#releases"><i></i>v0.3 released <span>View changes ↗</span></a>
               <h1>Local AI on<br /><em>AMD Radeon.</em></h1>
               <p>
                 Choose from seven models tested on one 16 GB RX&nbsp;9070&nbsp;XT. Install a profile and tune
@@ -168,13 +169,13 @@
         <section id="benchmarks" class="wrap">
           <div class="title">
             <h2>Interactive benchmarks</h2>
-            <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/OPTIMIZATIONS.md"
+            <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.3/PROFILE-A.md"
               >Test methodology ↗</a
             >
           </div>
           <p>
-            Final v0.2 performance uses the tuned profile for each model. Same coding prompt, capped at 1,024
-            tokens.
+            Compare desktop and experimental speeds at 32K. The short coding prompt measures decode across
+            1,024 tokens, including reasoning. It doesn’t test code quality or a full context window.
             <a href="qwen38.html" style="color: var(--orange); text-decoration: underline"
               >How I ran a 122B model on 16 GB of VRAM</a
             >
@@ -196,7 +197,8 @@
           <div class="panel">
             <div class="chart-head">
               <div class="tabs" role="group" aria-label="Comparison">
-                <button aria-pressed="true">Default vs v0.2</button>
+                <button aria-pressed="true">v0.3 · 32K</button>
+                <button aria-pressed="false">Default vs v0.2</button>
                 <button aria-pressed="false">v0.1 vs v0.2</button>
               </div>
               <div class="legend"><span>Default</span><span>Tuned</span></div>
@@ -206,8 +208,7 @@
             </div>
             <p id="empty" hidden>No matching profiles. Clear the filter to see all seven.</p>
             <div id="rows">
-              <a
-                href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/README.md#decode-tokens-per-second-original-through-v02"
+              <a href="https://github.com/arunniperk/radeon-foundry/blob/v0.3/README.md#profile-a-at-32k"
                 >See the seven-model benchmark table on GitHub</a
               >
             </div>
@@ -274,7 +275,7 @@ cd radeon-foundry</code></pre>
       <div class="wrap links">
         <a href="https://github.com/arunniperk/radeon-foundry/releases/tag/v0.2"
           >Release ZIP &amp; checksum ↗</a
-        ><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/SOURCES.md"
+        ><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.3/SOURCES.md"
           >Sources &amp; credits ↗</a
         ><a href="https://github.com/arunniperk/radeon-foundry/issues">Report an issue ↗</a>
         <a href="https://www.reddit.com/user/radeonfoundry/">Reddit · u/radeonfoundry ↗</a>
@@ -284,7 +285,7 @@ cd radeon-foundry</code></pre>
       <div class="wrap">
         <a class="brand" href="#home"><img src="mark.svg" width="30" height="29" alt="" />Radeon Foundry</a
         ><span>Independent project. Unaffiliated with AMD.</span
-        ><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.2/LICENSE">MITNC-1.0 license</a>
+        ><a href="https://github.com/arunniperk/radeon-foundry/blob/v0.3/LICENSE">MITNC-1.0 license</a>
       </div>
     </footer>
   </body>

@@ -339,6 +339,7 @@ section a:hover,
   flex-wrap: wrap;
 }
 .tabs {
+  flex-wrap: wrap;
   background: #090b10;
   padding: 4px;
   border-radius: 10px;
@@ -689,6 +690,9 @@ footer .brand {
     flex: 1;
     padding: 8px 3px;
     text-wrap: balance;
+  }
+  .tabs button:first-child {
+    grid-column: 1 / -1;
   }
   .labels {
     display: none;

@@ -112,17 +112,25 @@ let active = 0;
 function compare(mode) {
   active = mode;
   tabs.forEach((button, index) => button.setAttribute("aria-pressed", String(index === mode)));
-  const labels = [mode ? "v0.1" : "Default", "v0.2 tuned"];
+  const labels = mode === 0 ? ["Desktop", "Experiment"] : [mode === 2 ? "v0.1" : "Default", "v0.2 tuned"];
   document.querySelectorAll(".legend span").forEach((item, i) => (item.textContent = labels[i]));
   const query = el("filter").value.trim().toLowerCase();
   const scores = rows.map((row, i) => {
-    const [id, name, engine, , , target, previous] = models[i];
-    const value = mode ? previous : original[id];
+    const [id, name, engine, , , tunedRate, previous] = models[i];
+    const [base, experiment, variant] = profileA[id];
+    const value = mode === 0 ? base : mode === 2 ? previous : original[id];
+    const target = mode === 0 ? experiment : tunedRate;
+    row.querySelector(".bars i:last-child").style.width = `${target / 2.35}%`;
+    const detail = row.querySelector("p");
+    if (!detail.dataset.history) detail.dataset.history = detail.innerHTML;
+    detail.innerHTML = mode
+      ? detail.dataset.history
+      : `${variant} · ${id === "gemma" ? "Standalone prototype, separate from the HTTP server." : id === "bolt" ? "One experimental launch; the repeat was slower." : "Serving defaults retained."} <a href="#models/${id}">View profile →</a>`;
     const gain = value === null ? null : (target / value - 1) * 100;
     const delta = gain === null ? "New" : (gain > 0 ? "+" : "") + gain.toFixed(1) + "%";
-    row.hidden = !`${name} ${engine} ${id}`.toLowerCase().includes(query);
+    row.hidden = !`${name} ${engine} ${id} ${mode ? "" : variant}`.toLowerCase().includes(query);
     const first = value === null ? "—" : value.toFixed(2);
-    row.querySelector(".bars i").style.width = `${(value || 0) / 2.2}%`;
+    row.querySelector(".bars i").style.width = `${(value || 0) / 2.35}%`;
     row.querySelector(".rates span").textContent = first;
     row.querySelector(".rates b").textContent = target.toFixed(2);
     const tag = row.querySelector(".delta") || document.createElement("small");
@@ -133,7 +141,7 @@ function compare(mode) {
       .querySelector("summary")
       .setAttribute(
         "aria-label",
-        `${name}, ${labels[0]} ${value === null ? "unavailable" : first}, v0.2 tuned ${target.toFixed(2)} tokens per second, ${delta}`,
+        `${name}, ${labels[0]} ${value === null ? "unavailable" : first}, ${labels[1]} ${target.toFixed(2)} tokens per second, ${delta}`,
       );
     const [memory, power] = desktopStats[id];
     return { row, index: i, rate: -target, gain: gain === null ? Infinity : -gain, memory, power };
@@ -142,10 +150,12 @@ function compare(mode) {
   el("rows").replaceChildren(...scores.sort((a, b) => a[key] - b[key]).map((x) => x.row));
   el("empty").hidden = rows.some((row) => !row.hidden);
   el("note").textContent =
-    (mode
-      ? "Bolt debuted in v0.2. Glimmer’s v0.1 result remains faster on this prompt."
-      : "Default uses the original measurements, including Bolt’s three-run median without drafting. ") +
-    " Hardware load, engines, context and quantization varied. These rates include reasoning and do not measure code quality.";
+    mode === 0
+      ? "Separate 32K runs. Gemma used a standalone prototype. Muse and Mistral moved from 32,512 to 32,768 usable tokens. The desktop defaults are unchanged."
+      : (mode === 2
+          ? "Bolt debuted in v0.2. Glimmer’s v0.1 result remains faster on this prompt."
+          : "Default uses the original measurements, including Bolt’s three-run median without drafting. ") +
+        " Hardware load, engines, context and quantization varied. These rates include reasoning and do not measure code quality.";
 }
 tabs.forEach((button, index) => (button.onclick = () => compare(index)));
 el("filter").oninput = el("sort").onchange = () => compare(active);
