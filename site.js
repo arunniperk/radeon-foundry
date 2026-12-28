@@ -111,24 +111,24 @@ const original = {
 let active = 0;
 function compare(mode) {
   active = mode;
-  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String(index === mode)));
-  const labels = mode === 0 ? ["Desktop", "Experiment"] : [mode === 2 ? "v0.1" : "Default", "v0.2 tuned"];
+  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String((index + 3) % 4 === mode)));
+  const labels = mode === 3 ? ["v0.3", "v0.4"] : mode === 0 ? ["Desktop", "Experiment"] : [mode === 2 ? "v0.1" : "Default", "v0.2 tuned"];
   document.querySelectorAll(".legend span").forEach((item, i) => (item.textContent = labels[i]));
   const query = el("filter").value.trim().toLowerCase();
   const scores = rows.map((row, i) => {
     const [id, name, engine, , , tunedRate, previous] = models[i];
     const [base, experiment, variant] = profileA[id];
-    const value = mode === 0 ? base : mode === 2 ? previous : original[id];
-    const target = mode === 0 ? experiment : tunedRate;
+    const value = mode === 3 ? experiment : mode === 0 ? base : mode === 2 ? previous : original[id];
+    const target = mode === 3 ? profileB[id][0] : mode === 0 ? experiment : tunedRate;
     row.querySelector(".bars i:last-child").style.width = `${target / 2.35}%`;
     const detail = row.querySelector("p");
     if (!detail.dataset.history) detail.dataset.history = detail.innerHTML;
-    detail.innerHTML = mode
+    detail.innerHTML = mode === 3 ? `${engine} · ${profileB[id][1]} <a href="#models/${id}">View profile →</a>` : mode
       ? detail.dataset.history
       : `${variant} · ${id === "gemma" ? "Standalone prototype, separate from the HTTP server." : id === "bolt" ? "One experimental launch; the repeat was slower." : "Serving defaults retained."} <a href="#models/${id}">View profile →</a>`;
     const gain = value === null ? null : (target / value - 1) * 100;
     const delta = gain === null ? "New" : (gain > 0 ? "+" : "") + gain.toFixed(1) + "%";
-    row.hidden = !`${name} ${engine} ${id} ${mode ? "" : variant}`.toLowerCase().includes(query);
+    row.hidden = !`${name} ${engine} ${id} ${mode === 3 ? profileB[id][1] : mode ? "" : variant}`.toLowerCase().includes(query);
     const first = value === null ? "—" : value.toFixed(2);
     row.querySelector(".bars i").style.width = `${(value || 0) / 2.35}%`;
     row.querySelector(".rates span").textContent = first;
@@ -150,13 +150,13 @@ function compare(mode) {
   el("rows").replaceChildren(...scores.sort((a, b) => a[key] - b[key]).map((x) => x.row));
   el("empty").hidden = rows.some((row) => !row.hidden);
   el("note").textContent =
-    mode === 0
+    mode === 3 ? "Separate 32K experiments. Gemma ran standalone. Mistral’s gain is unconfirmed because idle VRAM varied. Only Inkling cleared the paired improvement rule in the final recheck." : mode === 0
       ? "Separate 32K runs. Gemma used a standalone prototype. Muse and Mistral moved from 32,512 to 32,768 usable tokens. The desktop defaults are unchanged."
       : (mode === 2
           ? "Bolt debuted in v0.2. Glimmer’s v0.1 result remains faster on this prompt."
           : "Default uses the original measurements, including Bolt’s three-run median without drafting. ") +
         " Hardware load, engines, context and quantization varied. These rates include reasoning and do not measure code quality.";
 }
-tabs.forEach((button, index) => (button.onclick = () => compare(index)));
+tabs.forEach((button, index) => (button.onclick = () => compare((index + 3) % 4)));
 el("filter").oninput = el("sort").onchange = () => compare(active);
-compare(0);
+compare(3);

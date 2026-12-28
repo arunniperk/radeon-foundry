@@ -1,5 +1,5 @@
 const repo = "https://github.com/arunniperk/radeon-foundry",
-  doc = repo + "/blob/v0.3/";
+  doc = repo + "/blob/v0.4/";
 const profiles = {
   qwen4: [
     "STQ 3-bit Basalt",
@@ -135,8 +135,8 @@ const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profil
 function content(page, id) {
   if (page === "leaderboard") return `<div id="board"></div>`;
   if (page === "gpu-testing") {
-    const branch = `${repo}/tree/v0.3`;
-    const testingDocs = `${repo}/blob/v0.3`;
+    const branch = `${repo}/tree/v0.4`;
+    const testingDocs = `${repo}/blob/v0.4`;
     return (
       `<p>Do you run Linux on an RX 9070 or RX 9060 XT 16 GB? These are the first two cards we’d like to test beyond our RX 9070 XT. Other Radeon owners are welcome, too. <a href="#leaderboard/coverage">Check GPU coverage →</a></p>` +
       stats([
@@ -146,7 +146,7 @@ function content(page, id) {
       ]) +
       section(
         "Check your hardware",
-        `<p>Use the v0.3 release as a normal user. This checks your Linux GPU inventory without downloading a model or changing drivers. Keep the terminal output private.</p>${terminal(`git clone --depth 1 --branch v0.3 ${repo}.git rf-gpu-test\ncd rf-gpu-test\n./community-test.sh hardware`)}<a href="${branch}">Inspect the release ↗</a>`,
+        `<p>Use the v0.4 release as a normal user. This checks your Linux GPU inventory without downloading a model or changing drivers. Keep the terminal output private.</p>${terminal(`git clone --depth 1 --branch v0.3 ${repo}.git rf-gpu-test\ncd rf-gpu-test\n./community-test.sh hardware`)}<a href="${branch}">Inspect the release ↗</a>`,
       ) +
       section(
         "Run three launches",
@@ -175,7 +175,7 @@ function content(page, id) {
       ) +
       section(
         "First time here?",
-        `<p>Use the v0.3 archive or clone the repository. Use Python 3.11+ and curl on Linux.</p>${terminal(clone)}<p>Run your selected command inside radeon-foundry. Review the source and terms before confirming. The menu verifies SHA-256 and reuses valid files.</p><a href="${repo}/blob/main/README.md#choose-downloads-by-size">Read the download guide ↗</a>`,
+        `<p>Use the v0.4 archive or clone the repository. Use Python 3.11+ and curl on Linux.</p>${terminal(clone)}<p>Run your selected command inside radeon-foundry. Review the source and terms before confirming. The menu verifies SHA-256 and reuses valid files.</p><a href="${repo}/blob/main/README.md#choose-downloads-by-size">Read the download guide ↗</a>`,
       ) +
       section(
         "Storage and setup",
@@ -184,11 +184,12 @@ function content(page, id) {
     );
   if (page === "models") {
     if (!profiles[id])
-      return `<p>Choose a profile for memory measurements, launch settings and capabilities. The catalog shows historical v0.2 tuned rates and context sizes. Open a model for the v0.3 experiment.</p><div class="catalog">${models.map(([key, name, engine, , , ,]) => `<a href="#models/${key}"><b>${name}</b><span>${engine}</span><span>${profiles[key][1]} · ${profiles[key][2]}</span><span>${models.find((m) => m[0] === key)[5].toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
+      return `<p>Choose a profile for memory measurements, launch settings and capabilities. The catalog shows historical v0.2 tuned rates and context sizes. Open a model for both 32K experiments.</p><div class="catalog">${models.map(([key, name, engine, , , ,]) => `<a href="#models/${key}"><b>${name}</b><span>${engine}</span><span>${profiles[key][1]} · ${profiles[key][2]}</span><span>${models.find((m) => m[0] === key)[5].toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
     const [, name, engine, size, , rate, , note] = models.find((m) => m[0] === id),
       [format, ctx, draft, cap, cmd, why, , fallback] = profiles[id];
     return (
       `<p>${engine} · ${format} · ${draft}</p>${stats([
+        ["v0.4 · 32K experiment", profileB[id][0].toFixed(2) + " tok/s"],
         ["v0.3 · 32K experiment", profileA[id][1].toFixed(2) + " tok/s"],
         ["v0.2 tuned", rate.toFixed(2) + " tok/s"],
         ["v0.2 context", ctx],
@@ -197,7 +198,7 @@ function content(page, id) {
       ])}<p>${cap}</p><p>Tested on 16 GB VRAM and 64 GB system RAM. Minimum RAM has not been established. Desktop peaks include other applications.</p><a href="#setup/${id}">Install ${name} →</a>` +
       section(
         "32K experiment",
-        `<p>${profileA[id][2]}: ${profileA[id][0].toFixed(2)} → ${profileA[id][1].toFixed(2)} tok/s across separate runs. The command below uses the earlier serving profile.</p><a href="#benchmarks">Compare all seven →</a>`,
+        `<p>v0.4: ${profileB[id][1]}</p><p>v0.3: ${profileA[id][2]}: ${profileA[id][0].toFixed(2)} → ${profileA[id][1].toFixed(2)} tok/s across separate runs. The command below uses the earlier serving profile.</p><a href="#benchmarks">Compare all seven →</a>`,
       ) +
       section(
         "Tuned launch · v0.2",
@@ -241,6 +242,10 @@ function content(page, id) {
     );
   if (page === "releases")
     return (
+      section(
+        "v0.4 · Profile B and 32K validation",
+        `<p>Inkling reached 182.05 tok/s with greedy DSpark-6. Compare all seven profiles and explore the separate Qwen4 and Gemma experiments.</p><a href="#benchmarks">Compare results →</a> · <a href="${doc}FINAL-04.md">Validation ↗</a> · <a href="${doc}CHANGELOG.md">Changelog ↗</a><p>The source ZIP includes Rust and Electron client prototypes. They require a separate workstation service. Weights, compiled engines and private builds are excluded.</p><a href="${repo}/releases/tag/v0.4">Release notes ↗</a> · <a href="${repo}/releases/download/v0.4/RadeonFoundry-0.4-source.zip">Download ZIP</a> · <a href="${repo}/releases/download/v0.4/RadeonFoundry-0.4-source.zip.sha256">SHA-256</a>${terminal("sha256sum -c RadeonFoundry-0.4-source.zip.sha256")}`,
+      ) +
       section(
         "v0.3 · 32K experiments and community testing",
         `<p>Six experimental rates exceeded the earlier desktop measurements. Muse slipped 0.5%. Gemma used a standalone engine. Server defaults stay unchanged.</p><a href="#benchmarks">Explore the chart →</a> · <a href="profile-a.svg">Open graphic ↗</a> · <a href="${doc}CHANGELOG.md">Changelog ↗</a><p>Check AMD hardware locally, run a fixed reference test or compare your own settings.</p><a href="${repo}/releases/tag/v0.3">Release notes ↗</a> · <a href="${repo}/releases/download/v0.3/radeon-foundry-v0.3.zip">Download ZIP</a> · <a href="${repo}/releases/download/v0.3/radeon-foundry-v0.3.zip.sha256">SHA-256</a>${terminal("sha256sum -c radeon-foundry-v0.3.zip.sha256")}`,

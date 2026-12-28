@@ -691,9 +691,7 @@ footer .brand {
     padding: 8px 3px;
     text-wrap: balance;
   }
-  .tabs button:first-child {
-    grid-column: 1 / -1;
-  }
+
   .labels {
     display: none;
   }
@@ -764,3 +762,7 @@ footer .brand {
     gap: 6px;
   }
 }
+
+.profile-b { margin: 1.5rem 0; }
+.profile-b summary { cursor:pointer; font-weight:700; }
+.profile-b img { width:100%; height:auto; }
