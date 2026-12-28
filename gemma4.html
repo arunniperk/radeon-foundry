@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How I Achieved 211 Tokens per Second with Gemma 4 on an AMD Radeon GPU</title>
+    <meta
+      property="og:title"
+      content="How I Achieved 211 Tokens per Second with Gemma 4 on an AMD Radeon GPU"
+    />
+    <meta
+      name="description"
+      content="Gemma 4 26B-A4B on a 16 GB Radeon RX 9070 XT: adaptive drafting, a paired 9% decode gain and the cost in VRAM."
+    />
+    <link rel="canonical" href="https://arunniperk.github.io/radeon-foundry/gemma4.html" />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:image"
+      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png"
+    />
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="site.css?v=guides1" />
+    <style>
+      .story {
+        width: min(90%, 710px);
+        margin: 3rem auto 6rem;
+        font:
+          500 clamp(1rem, 2vw, 1.15rem) / 1.75 Manrope,
+          sans-serif;
+      }
+      .story a {
+        color: var(--orange);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .story h1,
+      .story h2 {
+        font-family: Space, sans-serif;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 1.5em 0 0.6em;
+        font-size: clamp(1.6rem, 4vw, 2rem);
+      }
+      .story h1 {
+        font-size: clamp(2.35rem, 6vw, 4rem);
+        margin-top: 1em;
+      }
+      .story p {
+        margin: 1.25em 0;
+      }
+      .story small {
+        color: var(--muted);
+      }
+      .story table {
+        width: 100%;
+        font-size: clamp(0.8rem, 2vw, 1rem);
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .story th,
+      .story td {
+        padding: 0.65rem 0.15rem;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+      }
+      .story tr > :first-child {
+        text-align: left;
+      }
+      .story td:last-child {
+        color: var(--orange);
+      }
+      .story pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        padding: 1em;
+        background: #181c26;
+        font-size: 0.85em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="story">
+      <a href="./">Radeon Foundry</a> / <a href="articles.html">Technical articles</a>
+      <article>
+        <h1>How I Achieved 211 Tokens per Second with Gemma 4 on an AMD Radeon GPU</h1>
+        <small>Arun Verma · Radeon Foundry · 28 December 2026</small>
+        <p>
+          I gave Gemma 4 room to draft six tokens instead of four. The result went from 211.01 to 210.98
+          tokens per second. That tiny difference was the most useful part of the experiment: I could stop
+          chasing a deeper draft and look at what each round of verification cost.
+        </p>
+        <p>
+          I ran Gemma 4 26B-A4B on a single 16 GB Radeon RX 9070 XT driving my Linux desktop, with a Ryzen 7
+          5800X and 64 GB of RAM. I used the QAT Q4_0 weights, the matching assistant, an 8K context limit and
+          an F16 key/value cache. I left the GPU clocks and drivers alone.
+        </p>
+        <h2>What the stopwatch measured</h2>
+        <p>
+          The prompt asked for a text adventure. I capped the response at 1,024 generated tokens. The 211.01
+          figure is the mean decode rate for the adaptive configuration with a four-token ceiling in the
+          release comparison. It includes reasoning tokens and excludes prompt processing. An 8K limit
+          describes the available context; the prompt didn’t fill it.
+        </p>
+        <p>
+          The control in that comparison already had speculative decoding and Radeon-specific optimizations.
+          It averaged 193.56 tokens per second. Moving to the optional RDNA Boosts engine with adaptive
+          drafting raised throughput by 9.0%. At those rates, 1,024 tokens would take about 5.29 versus 4.85
+          seconds to generate. That calculation leaves out the wait before decoding starts.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>8K F16 KV</th>
+              <th>Decode, tok/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Optimized control</td>
+              <td>193.56</td>
+            </tr>
+            <tr>
+              <td>Adaptive, up to 4</td>
+              <td>211.01</td>
+            </tr>
+            <tr>
+              <td>Adaptive, up to 6</td>
+              <td>210.98</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          The project chart also shows 108.03 tokens per second for the original configuration. Comparing that
+          number directly with 211.01 would roll several changes and test sessions into one. To decide whether
+          to switch engines today, I’d use the paired comparison.
+        </p>
+        <h2>Why four proposals were enough</h2>
+        <p>
+          The assistant proposes a continuation. The main model checks the proposed tokens together. When
+          several agree, one verification round advances the response by several tokens. When an early
+          proposal misses, work on the rest of that draft can go to waste.
+        </p>
+        <p>
+          Adaptive drafting lets the engine vary how far ahead it looks. Four is an upper limit here. The
+          useful quantity is how many tokens the engine accepts for the time spent drafting and verifying
+          them. A six-token ceiling gave me no measurable advantage on this prompt. I would retest it for a
+          different language or sampling setup.
+        </p>
+        <h2>Separating the engine from the drafting policy</h2>
+        <p>
+          I used the r595 build of stew675’s llama-cpp-rdna-boosts for the optional engine. In an earlier test
+          with the draft depth fixed at four, the Foundry build averaged 190.14 tokens per second and the
+          alternative build averaged 202.48. In another comparison within r595, fixed drafting averaged 199.02
+          and adaptive drafting reached 204.22.
+        </p>
+        <p>
+          Those controls differ, so the percentages can’t be added. They do show why I wouldn’t credit the
+          entire improvement to adaptive drafting. The engine changed too.
+        </p>
+        <h2>A kernel change I left out</h2>
+        <p>
+          The default Foundry build has a specialized path for single-column Q4_0 work and another for
+          multi-token expert operations. Verification changes the shape of the work: several token positions
+          can be processed together. That makes it worth testing how a GPU kernel divides its output rows
+          among groups of threads called waves.
+        </p>
+        <p>
+          I tried a scheduling table inspired by vectorweft’s R9700 Gemma work for operations with two to
+          eight columns. SQLite generation improved from 191.79 to 201.68 tokens per second. The adventure
+          prompt moved only from 188.77 to 190.20, and short-request throughput including overhead fell from
+          164.87 to 162.57. I kept the existing schedule. This experiment ran on the Foundry build, separately
+          from the 211.01 result.
+        </p>
+        <h2>The other number I watch: free VRAM</h2>
+        <p>
+          In a separate four-launch comparison, I ran the control, the candidate twice, then the control
+          again. Adaptive RDNA Boosts reached 204.22 versus 189.54 tokens per second. Peak board use rose from
+          15,620 to 15,774 MiB. On a card reporting 16,304 MiB, that left just 530 MiB for unexpected demand.
+        </p>
+        <p>
+          All 20 short checks passed in that comparison. The long test checked generation length. It didn’t
+          establish that the adventure code would run correctly. I’d also want to know whether the same setup
+          could keep my desktop responsive with my usual applications open. That narrow memory margin is why
+          the faster build remains optional.
+        </p>
+        <h2>Repeat the comparison</h2>
+        <p>
+          With the Gemma profile installed in Radeon Foundry, close other inference servers. Build the
+          optional engine, preview the test and run it from the repository root:
+        </p>
+        <pre><code>bash build-llama boosts
+python3 tune.py gemma --boosts-adaptive
+python3 tune.py gemma --boosts-adaptive --run</code></pre>
+        <p>
+          Keep the context, cache precision and desktop workload fixed. Record peak board memory alongside
+          decode speed. Then try a prompt you actually use, measure the time to a complete answer and check
+          the output. If the faster setup crosses your memory limit, keep the standard profile.
+        </p>
+        <p>
+          For this machine, 211 tokens per second answered one question: how quickly could this configuration
+          generate a long coding response? The 530 MiB margin from the earlier test answered another: how much
+          room might I have left to do anything else?
+        </p>
+        <p><a href="https://arunniperk.github.io/radeon-foundry/#benchmarks">Interactive benchmarks</a></p>
+        <p><a href="https://github.com/arunniperk/radeon-foundry/blob/main/CHANGELOG.md">Measurements</a></p>
+        <p>
+          <a href="https://github.com/arunniperk/radeon-foundry/blob/main/OPTIMIZATIONS.md"
+            >Kernel experiments</a
+          >
+        </p>
+        <p><a href="https://github.com/stew675/llama-cpp-rdna-boosts">Engine</a></p>
+        <p><a href="https://github.com/vectorweft/r9700-gemma4">Scheduling reference</a></p>
+      </article>
+    </main>
+  </body>
+</html>
