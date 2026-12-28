@@ -16,7 +16,7 @@
     <meta property="og:type" content="article" />
     <meta
       property="og:image"
-      content="https://raw.githubusercontent.com/arunniperk/radeon-foundry/v0.2/assets/social-preview.png"
+      content="https://arunniperk.github.io/radeon-foundry/gemma4-cover.png"
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="site.css?v=guides1" />
@@ -51,6 +51,7 @@
       .story small {
         color: var(--muted);
       }
+      .story img {display: block; width: 100%; height: auto; margin: 1.5em 0;}
       .story table {
         width: 100%;
         font-size: clamp(0.8rem, 2vw, 1rem);
@@ -94,6 +95,7 @@
           5800X and 64 GB of RAM. I used the QAT Q4_0 weights, the matching assistant, an 8K context limit and
           an F16 key/value cache. I left the GPU clocks and drivers alone.
         </p>
+        <img src="gemma4-cover.png" width="1600" height="900" alt="Gemma 4 26B-A4B on one RX 9070 XT: 211.01 decode tokens per second with an 8K context limit and F16 KV." />
         <h2>What the stopwatch measured</h2>
         <p>
           The prompt asked for a text adventure. I capped the response at 1,024 generated tokens. The 211.01
@@ -135,6 +137,7 @@
           to switch engines today, I’d use the paired comparison.
         </p>
         <h2>Why four proposals were enough</h2>
+        <img src="gemma4-compare.png" width="1600" height="900" alt="The optimized control averaged 193.56 tok/s. Adaptive drafting averaged 211.01 with four proposals and 210.98 with six." />
         <p>
           The assistant proposes a continuation. The main model checks the proposed tokens together. When
           several agree, one verification round advances the response by several tokens. When an early
