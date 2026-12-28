@@ -1,5 +1,20 @@
 # Radeon Foundry changelog
 
+## v0.4 — Profile B · 32K validation
+
+![Matched decode comparisons](assets/profile-b.svg)
+
+- Add the `p65` greedy Inkling profile. At 32K, DSpark6 at 0.65 reached 182.05 tok/s versus 165.97 at 0.70. Both launch orders improved by more than 9%. Sampled chat stays unchanged.
+- Use a 1,536 MiB reserve or fit target on supported engines. Record the [32K recheck](FINAL-04.md#32k-reserve-recheck) separately from the first 20-launch screen. Qwen4 completed 15 consecutive 1,024-token replies at 164.65 decode tok/s over 95.8 seconds in the earlier stability test.
+
+- Package React Design Lab as a standalone Electron desktop client alongside the Rust Control Center. Both use the workstation model service. React supports 32K–256K selection, streaming, per-model chats, generation settings, activity and board telemetry.
+
+- Compare Qwen4 STQ draft thresholds, kernels, expert placement and storage. Local calibration selected `fixed115` for all three workload choices. No additional variant beat that control by more than 2% on pooled throughput in both launch orders.
+- Compare Gemma 4 26B KVMem with native rolling attention. Long-prompt decode improved 8.16% while mean whole-launch time increased by 0.14 seconds. The 256K capacity test used a 24,052-token recall prompt.
+- Add checks for GPU identity, board memory, temperature and available host RAM to local validation. The experiment scripts depend on workstation paths, private builds and saved measurements outside the portable setup. All seven serving defaults remain unchanged.
+
+[Profile B experiments](PROFILE-B.md) · [Final v0.4 validation](FINAL-04.md)
+
 ## v0.3 — 32K experiments and community testing
 
 - Compare seven Profile A experiments with their earlier desktop measurements. Qwen4 reached 174.07 tok/s (+13.9%), Inkling 168.84 (+11.3%) and Bolt 83.13 (+56.0%). Muse dipped 0.5%. Gemma’s 223.67 tok/s came from a standalone prototype. These are separate runs, not guaranteed gains after upgrading.

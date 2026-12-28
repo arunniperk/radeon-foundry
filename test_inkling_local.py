@@ -10,6 +10,7 @@ class InklingTest(unittest.TestCase):
 
     def test_depth_and_placement(self):
         self.assertEqual(PROFILES['greedy'], '32:6:p0.7')
+        self.assertEqual(PROFILES['p65'], '32:6:p0.65')
         self.assertEqual(PROFILES['lean'], '32:6:p0.7:rot:lean')
         self.assertEqual(PROFILES['low-vram'], '32:6:p0.7:cache:slots112:lean')
         self.assertEqual(PROFILES['sampled'], '32:5:p0.7:t1:low')

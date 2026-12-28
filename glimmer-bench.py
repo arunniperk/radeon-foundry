@@ -28,10 +28,14 @@ def api(path, data=None, timeout=300):
 
 def trial(spec, folder):
     ctx, depth, *opts = spec.split(':')
+    if profile == 'glimmer' and not 0 <= int(depth) <= 15:
+        raise ValueError('The installed Glimmer DFlash2 assistant supports at most 15 draft tokens')
     chunk = opts[0] if opts else '1024'
     tuning = opts[1] if len(opts)>1 else 'tuned'
     if tuning not in ('stock','tuned','dynamic','adaptive','q6','q8','packed','group0','xhigh'): raise ValueError(tuning)
     size = int(ctx)*1024
+    if size == 32768 and os.getenv('RF_EXL_FULL32') == '1':
+        size += 256
     slots=int(os.getenv('RF_EXL_SLOTS','1'))
     if slots not in (1,2): raise ValueError('Expected one or two slots')
     changes = dict(model_dir=json.dumps(str(models/'models')), draft_model_dir=json.dumps(str(models/'drafts')), max_seq_len=size-256,

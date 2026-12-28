@@ -1,0 +1,48 @@
+#studio, #studio viewport, #studio stack { background:#101115; color:#f2f3f6; }
+#studio * {font-family: 'Noto Sans'; font-size: 14px; color:#f4f4f7; box-shadow:none; text-shadow:none;}
+#studio button {min-height:24px;}
+#studio button.nav {padding:9px 12px;}
+#studio .composer text, #studio .composer {background:#22242b;}
+#studio .composer:focus, #studio spinbutton:focus {border-color:#ff5870;}
+#studio .source text {font-family:monospace; font-size:13px;background:#13151b;}
+#studio .conversation text, #studio .conversation {background:#101115;font-size:15px;border:0;}
+#studio .rail {background:#16171c; border-right:1px solid #292a31; padding:22px 14px;}
+#studio .muted {color:#adb0bc; font-size:9pt;}
+#studio .title {font-size:18pt; font-weight:700; letter-spacing:-.6px;}
+#studio .big {font-size:15pt;font-weight:700;}
+#studio .bold {font-weight:bold;}
+#studio .red {color:#ff5870;font-weight:bold;}
+#studio .panel {background:#1b1c22; border:1px solid #2e3039; border-radius:12px; padding:17px;}
+#studio .hero {background:#1c1d24;border-left:3px solid #f5264b;}
+#studio button, #studio entry, #studio spinbutton, #studio textview, #studio text {background:#25262e; border:1px solid #353640; border-radius:7px; padding:9px 12px;}
+#studio spinbutton button, #studio spinbutton entry {padding:3px;border:0;}
+#studio button:hover {background:#353740;}
+#studio button.nav {background:transparent;border-color:transparent;padding:9px 12px;}
+#studio button.nav:hover {background:#282931;}
+#studio button.selected {background:#3f1c28;border-color:#7b263f;}
+#studio button.selected * {color:#ff7690;font-weight:bold;}
+#studio button.primary {background:#d90e38;border-color:#fa244e;}
+#studio button.primary:hover {background:#ee1844;}
+#studio button.primary label {font-weight:700;}
+#studio button:disabled, #studio button:disabled * {opacity:.6;}
+#studio button:focus {outline:1px solid #ff9eae;outline-offset:-3px;}
+#studio textview, #studio text {background:#191a20; padding:0; caret-color:#ff5572;}
+#studio text selection, #studio label selection {background:#94233f;}
+#studio progressbar trough {background:#33353e;border:0;min-height:6px;border-radius:4px;}
+#studio progressbar progress {background:#f5264b;min-height:6px;border:0;border-radius:4px;}
+#studio scrollbar slider {background:#565864;min-width:6px;}
+#studio .mono {font-family:monospace;font-size:10pt;}
+#studio button.pill {border-radius:22px;padding:9px 18px;}
+#studio .brand {font-size:16px;font-weight:800;letter-spacing:-.4px;}
+#studio .hardware, #studio .foot {border-top:1px solid #31323b;padding-top:12px;}
+#studio button.flat {background:transparent;border-color:transparent;}
+#studio button.flat:hover {background:#292b34;}
+#studio button.flat label {color:#c8cad4;}
+#studio .inputarea {background:#22242b;border:1px solid #424550;border-radius:16px;padding:6px;}
+#studio .inputarea textview {border:0;}
+#studio .sourcepane {background:#13151b;border:1px solid #30333f;border-radius:12px;padding:14px;}
+#studio .metric {padding:4px 12px;}
+#studio .modelrow {padding:12px 16px;}
+#studio .modelrow.selected .muted {font-weight:400;color:#ead0d6;}
+#studio paned separator {background:#2b2d34;min-width:2px;}
+#studio .rail viewport {background:#16171c;}

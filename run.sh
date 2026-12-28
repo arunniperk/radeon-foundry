@@ -77,7 +77,7 @@ case $1 in
         if [[ -n ${STQ_PLE:-} ]]; then stq_opts+=(--ple-io "$STQ_PLE"); fi
         exec tools/native-python/bin/python -m serve.server --engine-bin "$PYTHONPATH/bin/basalt" \
             --model "$model" --host 127.0.0.1 --port 8081 \
-            --max-context "${STQ_CTX:-32768}" --drafter "${DRAFTER:-dflash2}" --spec "${WIDTH:-8}" --vram-reserve-mib "${STQ_RESERVE:-1024}" "${stq_opts[@]}" ;;
+            --max-context "${STQ_CTX:-32768}" --drafter "${DRAFTER:-dflash2}" --spec "${WIDTH:-8}" --vram-reserve-mib "${STQ_RESERVE:-1536}" "${stq_opts[@]}" ;;
     gemma)
         case ${GEMMA_RESERVE:=1536} in
             1536|2048|2304|3072) ;;

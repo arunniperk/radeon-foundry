@@ -6,6 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent / 'rf-final-validation'
 PROFILES = {'greedy': '32:6:p0.7', 'rotated': '32:6:p0.7:rot',
+            'p65': '32:6:p0.65',
             'lean': '32:6:p0.7:rot:lean',
             'low-vram': '32:6:p0.7:cache:slots112:lean',
             'sampled': '32:5:p0.7:t1:low'}
@@ -24,7 +25,7 @@ def main(args):
     if not args:
         args = ['greedy']
     if len(args) != 1 or args[0] not in PROFILES:
-        sys.exit('Usage: python3 inkling_local.py [--wait] greedy|rotated|lean|low-vram|sampled')
+        sys.exit('Usage: python3 inkling_local.py [--wait] '+ '|'.join(PROFILES))
     python = ROOT / 'tools/native-python/bin/python'
     with (ROOT.parent/'rf-gpu.lock').open('a') as lock:
         try:

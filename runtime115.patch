@@ -1,0 +1,56 @@
+--- a/tune.py
++++ b/tune.py
+@@ -114,7 +114,13 @@
+         sock.bind(('127.0.0.1', 8081))
+     guarded = model in ('qwen4','qwen38','compact') and env.get('RF_CONFIRM') == '1'
++    monitor = None
+     if guarded:
+         board = primary()
+         hw = next(board.glob('hwmon/hwmon*'))
++        if env.get('RF_DEV_PROFILE')=='B':
++            sys.path.insert(0,str(ROOT.parent/'rf-v04'))
++            from runtime115 import Guard, read_sample
++            monitor=Guard()
++            monitor.sample(*read_sample(board,hw))
+     proc = subprocess.Popen(['./run.sh', model], env=env, stdout=log,
+                              stderr=subprocess.STDOUT, start_new_session=True)
+@@ -125,8 +131,13 @@
+             while proc.poll() is None:
+                 try:
++                    if monitor:
++                        monitor.sample(*read_sample(board,hw))
++                        time.sleep(.15)
++                        continue
+                     if (not 0 < int((board/'mem_info_vram_used').read_text()) <= 15850*1048576 or
+                         not all(0 < int((hw/f'temp{idx}_input').read_text()) < 100000 for idx in (2,3))):
+                         break
+-                except (ValueError, OSError):
++                except (ValueError, OSError) as exc:
++                    if monitor:monitor.stop_reason=str(exc)
+                     break
+                 time.sleep(.07)
+@@ -181,4 +192,7 @@
+         proc.wait()
+         if guard: guard.join()
++        if monitor:
++            Path(log.name).with_suffix('.runtime.json').write_text(json.dumps(monitor.summary()))
++            if monitor.stop_reason:raise ValueError(monitor.stop_reason)
+
+
+--- a/confirm-speed.py
++++ b/confirm-speed.py
+@@ -17,5 +17,6 @@
+ prelim=t.os.getenv('RF_PRELIM')=='1' and not endurance
+ universal=key=='RF_UNIVERSAL' and b=='both'
+-for i,value in enumerate([a,'stage1','stage2','stage2','stage1',a] if universal else [b] if endurance else [a,b] if prelim else [b,a,a,b]):
++single=t.os.getenv('RF_DEV_PROFILE')=='B' and key=='RF_CALIBRATED'
++for i,value in enumerate([a,'stage1','stage2','stage2','stage1',a] if universal else [b] if endurance or single else [a,b] if prelim else [b,a,a,b]):
+     if universal or t.os.getenv('RF_DEV_PROFILE'):
+         import signal
+@@ -50,5 +51,5 @@
+         short=rows[:5]
+         if screen or prelim or universal:
+-            if len(rows)!=9 or not all(row['check'] is True for row in rows[:-1]):
++            if len(rows)!=9 or not all(row['check'] is True for row in rows[:-1]) or (single and (tokens!=1024 or rows[5]['tokens']!=1024)):
+                 raise ValueError('screen checks failed')
+             rates.append((t.checked_rate(tokens,rate),t.checked_rate(rows[5]['tokens'],rows[5]['decode_tok_s'])))

@@ -4,6 +4,8 @@ import gi
 gi.require_version('Gtk','3.0')
 from gi.repository import Gtk, Gdk
 from desktop_policy import capacity
+import auto_resources
+import subprocess
 
 FILES={
  'qwen4':('Qwen4-35B/STQ/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt',),
@@ -39,7 +41,7 @@ def choose(models,status,preview=None):
     if preview:Gtk.Settings.get_default().set_property('gtk-enable-animations',False)
     style=Gtk.CssProvider();style.load_from_data(CSS)
     Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),style,800)
-    window=Gtk.OffscreenWindow() if preview else Gtk.Window(title='Radeon Foundry')
+    window=Gtk.OffscreenWindow() if preview else Gtk.Window(title='Radeon Foundry · Control Center')
     window.set_name('foundry');window.set_border_width(24)
     window.set_position(Gtk.WindowPosition.CENTER)
     window.set_icon_from_file(str(Path.home()/'.local/share/rf-launcher/mark.svg'))
@@ -52,8 +54,9 @@ def choose(models,status,preview=None):
         b=Gtk.Button(label=text);b.connect('clicked',fn);return b
     root=box(True,22);window.add(root)
     heading=box();root.add(heading)
-    heading.pack_start(label('Radeon Foundry','title'),True,True,0)
-    heading.add(label(f"RX 9070 XT    /    {status['usage']:,} MiB in use",'info'))
+    heading.pack_start(label('Radeon Foundry  /  Control Center','title'),True,True,0)
+    resources=auto_resources.snapshot()
+    heading.add(label(f"RX 9070 XT    ·    {(resources['total']-resources['used'])/1024:.1f} GiB VRAM free    ·    {resources['ram']/1024:.1f} GiB RAM available",'info'))
     main=box(False,26);root.add(main)
     listing=Gtk.ListBox();listing.set_selection_mode(Gtk.SelectionMode.SINGLE);main.add(listing)
     keys=list(models);available={k:installed(models[k][1]) for k in keys}
@@ -65,7 +68,9 @@ def choose(models,status,preview=None):
     title=label('','title');detail=label('','info');panel.add(title);panel.add(detail)
     panel.add(label('Context window'));buttons=box(False,7);panel.add(buttons)
     tokens=label('','info');panel.add(tokens)
-    panel.pack_start(label('The monitor opens with the model.\nChat continues in Open WebUI.','info'),True,True,0)
+    panel.add(label('Automatic settings','title'))
+    summary=label('','info');panel.add(summary)
+    panel.pack_start(label('Memory is checked again at launch.\nThe monitor opens with the model.','info'),True,True,0)
     result=[];choices={};current=[None];updating=[False]
     def finish(key,k=None):
         result.extend([key,k]);window.destroy()
@@ -77,6 +82,11 @@ def choose(models,status,preview=None):
         updating[0]=False
         m=models[keys[listing.get_selected_row().get_index()]][1]
         tokens.set_text(f'{capacity(m,k):,} usable tokens')
+        try:
+            text=auto_resources.choose(m,capacity(m,k),resources,{})['label']
+        except ValueError as exc:text=str(exc)
+        if status['active']:text='Recheck after unloading the current model.'
+        summary.set_text(text+f'\nRAM budget: {auto_resources.RAM[m]+2} GiB including OS reserve')
     for k in (32,64,128,256):
         b=Gtk.ToggleButton(label=f'{k}K');choices[k]=b;buttons.add(b)
         b.connect('clicked',lambda _,n=k:select(n) if current[0]!=n or not _.get_active() else None)
@@ -88,7 +98,16 @@ def choose(models,status,preview=None):
         start.set_sensitive(available[key]);select(round(status['contexts'][key]/1024))
     listing.connect('row-selected',show)
     foot=box();root.add(foot)
-    foot.pack_start(label('One model at a time  ·  Local only','info'),True,True,0)
+    def sharing():return subprocess.run(['systemctl','--user','is-active','--quiet','rf-laptop']).returncode==0
+    def toggle(widget):
+        cmd='stop' if sharing() else 'start'
+        ok=subprocess.run(['systemctl','--user',cmd,'rf-laptop']).returncode==0
+        widget.set_label('Stop laptop access' if sharing() else 'Start laptop access')
+        address.set_text(endpoint if sharing() else 'Desktop only' if ok else 'Check LAN address and service')
+    endpoint='https://192.168.10.9:11439/v1'
+    address=label(endpoint if sharing() else 'Desktop only','info')
+    foot.pack_start(address,True,True,0)
+    foot.add(button('Stop laptop access' if sharing() else 'Start laptop access',toggle))
     unload=button('Unload',lambda _:finish('Unload'));unload.set_sensitive(bool(status['active']));foot.add(unload)
     foot.add(button('Open WebUI',lambda _:finish('Open WebUI')))
     listing.select_row(listing.get_row_at_index(keys.index(status['active']) if status['active'] in keys else 0))

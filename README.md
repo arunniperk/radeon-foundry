@@ -1,4 +1,4 @@
-# Radeon Foundry v0.3
+# Radeon Foundry v0.4 · Profile B
 
 [Website](https://arunniperk.github.io/radeon-foundry/) · [Benchmarks](https://arunniperk.github.io/radeon-foundry/#benchmarks) · [Reddit: u/radeonfoundry](https://www.reddit.com/user/radeonfoundry/)
 
@@ -7,7 +7,6 @@
 [![Tested GPU: AMD Radeon RX 9070 XT](https://img.shields.io/badge/AMD_Radeon-RX_9070_XT-c33320)](#decode-tokens-per-second-original-through-v02)
 [![Linux ROCm HIP](https://img.shields.io/badge/Linux-ROCm_%2F_HIP-353941)](#1-prepare-linux)
 [![RDNA 4 gfx1201](https://img.shields.io/badge/RDNA_4-gfx1201-353941)](OPTIMIZATIONS.md)
-[![Latest release](https://img.shields.io/github/v/release/arunniperk/radeon-foundry)](https://github.com/arunniperk/radeon-foundry/releases/latest)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 **Local LLM inference on AMD Radeon · 16 GB VRAM · 7 tested profiles**
@@ -20,7 +19,26 @@ The installer fetches the engine, weights and draft model for six profiles. A se
 
 The reference machine was a Ryzen 7 5800X with 64 GB RAM and one RX 9070 XT running both inference and the desktop. The original performance table uses the system drive. The [v0.1 storage comparison](#v01-benchmark-qwen4-on-gen4-and-gen3-nvme) covers a second NVMe drive. This is an independent project, unaffiliated with AMD or the upstream model and engine teams.
 
+## v0.4 · Profile B on the RX 9070 XT
+
+[Download v0.4 source](https://github.com/arunniperk/radeon-foundry/releases/download/v0.4/RadeonFoundry-0.4-source.zip) · [Checksum and release notes](https://github.com/arunniperk/radeon-foundry/releases/tag/v0.4) · [Interactive comparison](https://arunniperk.github.io/radeon-foundry/#benchmarks)
+
+The [32K validation](FINAL-04.md#32k-reserve-recheck) uses a 1,536 MiB reserve where the engine supports one. The greedy Inkling preset `INK_SPEC=32:6:p0.65 ./run.sh inkling` reached 182.05 tok/s versus 165.97 at 0.70 on the same warm coding test. Both launch orders gained over 9%. This result includes reasoning tokens; sampled chat has a separate preset.
+
+![Measured decode gains for Qwen4 and Gemma](assets/profile-b.svg)
+
+**For normal use**, follow the [Linux setup](#1-prepare-linux) and start a server with `run.sh`. All seven desktop profiles keep their v0.3 defaults. The reference workstation also has two separate desktop clients: [Rust Control Center](control-center/) and [React Design Lab](design-lab/). Both depend on its existing `rf-models` service, outside the portable CLI setup.
+
+- **Qwen4 35B STQ:** Scaling the DFlash2 selection threshold to 115% raised pooled Adventure and SQLite decode by 6.69% and 5.81% in opposite launch orders against matched controls. Adventure drove both gains. The local calibration selected `fixed115` for Adventure, SQLite and pooled throughput. The 115% setting refers to the threshold. The 168.44 tok/s pooled replay verified the launch path.
+- **Gemma 4 26B:** After a 24,066-token prompt at 32K capacity, KVMem raised pooled decode from 30.691 to 33.194 tok/s (+8.16%) versus native rolling attention. Mean time for the whole launch rose from 37.42 to 37.56 seconds. Separate recall tests used only 24,052 tokens even at 256K capacity.
+
+**Reproducing Profile B** requires the original workspace layout, private engine builds and saved evidence under `Profiles/B/`. Commands such as `./rf-test` in the experiment notes run from that workspace. `setup.sh` does not provision those dependencies. The coding tests measured generation speed; generated code was never executed.
+
+[Profile B methods and results](PROFILE-B.md) · [Final v0.4 validation](FINAL-04.md) · [Changelog](CHANGELOG.md)
+
 ## Profile A at 32K
+
+**Historical v0.3 results.** The table compares short-prompt runs. Its rates are separate from the v0.4 pooled and long-prompt measurements above.
 
 ![Desktop and experimental decode speed for seven models](assets/profile-a.svg)
 
@@ -132,7 +150,7 @@ chmod +x setup.sh run.sh
 
 ### Choose downloads by size
 
-This v0.2 update is available on `main`, after the original release ZIP. Clone with `git clone https://github.com/arunniperk/radeon-foundry.git` and run the commands inside `radeon-foundry` with Python 3.11+ and curl.
+Run the download menu from the source package root with Python 3.11+ and curl.
 
 | Model files (smallest first) | Download | Menu key |
 |---|---:|---|

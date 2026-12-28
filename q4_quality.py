@@ -23,11 +23,20 @@ def main():
     root=Path(__file__).resolve().parents[2]
     os.chdir(root/'build/rf-final-validation');sys.path.insert(0,os.getcwd())
     import tune, benchmark
-    folder=root/'Profiles/A/runs'/f'{time.time_ns()}-quality';folder.mkdir(mode=0o700)
+    control='--control' in sys.argv
+    folder=root/('Profiles/B/runs' if control else 'Profiles/A/runs')/f'{time.time_ns()}-quality';folder.mkdir(mode=0o700)
     print(folder,flush=True)
     env=dict(os.environ,STQ_VISION='1',STQ_CTX='32768',STQ_RESERVE='2304',WIDTH='8',RF_CONFIRM='1',RF_DEV_OUTPUT=str(folder),RF_UNIVERSAL='stock',RF_HOT=str(Path.cwd()/'logs/hot-1798023568420009953/expert.bin'),STQ_DECAY='0.85',STQ_EVERY='1')
     def run():
         model=benchmark.request('models')['data'][0]['id']
+        if control:
+            for name,prompt,limit in [
+                ('warm','Reply only with the result of 14 times 8.',512),
+                ('adventure','Write a self-contained Python implementation of a text adventure game with at least 12 rooms, an inventory, NPC dialogue, puzzles, and save/load. Include the complete runnable code and unit tests.',1024),
+                ('sqlite','Write a complete Python SQLite inventory management application with migrations, transaction handling, a command line interface, CSV export, audit history and unit tests. Include all code and a detailed explanation.',1024)]:
+                reply=benchmark.request('chat/completions',dict(model=model,temperature=0,seed=42,max_tokens=limit,messages=[dict(role='user',content=prompt)]),timeout=180)
+                (folder/(name+'.json')).write_text(json.dumps(reply))
+                print(name,reply['usage']['completion_tokens'],reply.get('timings',{}).get('predicted_per_second'),flush=True)
         for name,prompt,expected in cases():
             reply=benchmark.request('chat/completions',dict(model=model,temperature=0,seed=42,max_tokens=2048 if name!='ledger' else 1024,messages=[dict(role='user',content=prompt)]),timeout=180)
             c=reply['choices'][0]; text=(c['message'].get('content') or '').strip()

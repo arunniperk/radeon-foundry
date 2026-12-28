@@ -20,9 +20,12 @@ def command(directory, depth, vision, cpu_moe='4'):
         if not path.is_file() or not path.stat().st_size:
             raise FileNotFoundError(f'Missing {path}; see BOLT.md')
         return str(path)
+    context = os.getenv('BOLT_CTX', '8192')
+    if context not in ('8192', '32768'):
+        raise ValueError('BOLT_CTX must be 8192 or 32768')
     args = ['build/nemo-hip/bin/llama-server', '-m', weight(TARGET), '--alias', 'bolt-reap50',
-            '--host', '127.0.0.1', '--port', '8081', '-np', '1', '-t', '8', '-c', '8192',
-            '-ub', '128', '--fit-target', '2048', '-fa', 'on', '--jinja',
+            '--host', '127.0.0.1', '--port', '8081', '-np', '1', '-t', '8', '-c', context,
+             '-ub', '128', '--fit-target', '1536', '-fa', 'on', '--jinja',
             '-ctk', 'q8_0', '-ctv', 'q8_0', '--n-cpu-moe', cpu_moe]
     if depth != '0':
         args += ['--spec-type', 'draft-lilicorr', '--spec-draft-model', weight(DRAFT),

@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 from bolt import command, TARGET, DRAFT, PROJECTOR
 
 
@@ -16,6 +17,13 @@ class LocalBolt(unittest.TestCase):
         self.assertNotIn('--spec-type', args)
         self.assertNotIn('--mmproj', args)
         self.assertIn('127.0.0.1', args)
+
+    def test_32k_context(self):
+        with patch.dict('os.environ', BOLT_CTX='32768'):
+            args=command(self.root,'0','0')
+            self.assertEqual(args[args.index('-c')+1], '32768')
+        with patch.dict('os.environ', BOLT_CTX='invalid'):
+            with self.assertRaises(ValueError):command(self.root,'0','0')
 
     def test_missing_and_empty_companions(self):
         (self.root/DRAFT).touch()

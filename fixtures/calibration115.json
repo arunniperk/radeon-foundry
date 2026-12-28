@@ -1,0 +1,578 @@
+{
+  "draft115-tile4": {
+    "pairs": [
+      {
+        "key": "RF_SAVED_KERNEL",
+        "control": "draft115",
+        "candidate": "draft115-tile4",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 166.9,
+            "candidate": 138.5,
+            "gain_pct": -17.0162
+          },
+          "sqlite": {
+            "control": 170.8,
+            "candidate": 174.0,
+            "gain_pct": 1.8735
+          }
+        },
+        "pooled": {
+          "control": 168.83,
+          "candidate": 154.23,
+          "gain_pct": -8.64
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "draft115",
+            "peak_mib": 14668,
+            "hot_c": 74.0
+          },
+          {
+            "name": "draft115-tile4",
+            "peak_mib": 14674,
+            "hot_c": 81.0
+          }
+        ]
+      }
+    ],
+    "retained": [],
+    "confirmed": []
+  },
+  "draft115-tile4-groups32": {
+    "pairs": [
+      {
+        "key": "RF_SAVED_KERNEL",
+        "control": "draft115",
+        "candidate": "draft115-tile4-groups32",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 158.9,
+            "candidate": 167.1,
+            "gain_pct": 5.1605
+          },
+          "sqlite": {
+            "control": 183.7,
+            "candidate": 173.2,
+            "gain_pct": -5.7158
+          }
+        },
+        "pooled": {
+          "control": 170.4,
+          "candidate": 170.1,
+          "gain_pct": -0.18
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "draft115",
+            "peak_mib": 14505,
+            "hot_c": 83.0
+          },
+          {
+            "name": "draft115-tile4-groups32",
+            "peak_mib": 14668,
+            "hot_c": 84.0
+          }
+        ]
+      }
+    ],
+    "retained": [
+      "adventure"
+    ],
+    "confirmed": []
+  },
+  "draft115-tile4-groups48": {
+    "pairs": [
+      {
+        "key": "RF_SAVED_KERNEL",
+        "control": "draft115",
+        "candidate": "draft115-tile4-groups48",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 160.7,
+            "candidate": 155.9,
+            "gain_pct": -2.9869
+          },
+          "sqlite": {
+            "control": 160.7,
+            "candidate": 177.8,
+            "gain_pct": 10.6409
+          }
+        },
+        "pooled": {
+          "control": 160.7,
+          "candidate": 166.13,
+          "gain_pct": 3.38
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "draft115",
+            "peak_mib": 14641,
+            "hot_c": 84.0
+          },
+          {
+            "name": "draft115-tile4-groups48",
+            "peak_mib": 14688,
+            "hot_c": 84.0
+          }
+        ]
+      },
+      {
+        "key": "RF_SAVED_KERNEL",
+        "control": "draft115",
+        "candidate": "draft115-tile4-groups48",
+        "reverse": true,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 154.6,
+            "candidate": 163.5,
+            "gain_pct": 5.7568
+          },
+          "sqlite": {
+            "control": 173.8,
+            "candidate": 166.3,
+            "gain_pct": -4.3153
+          }
+        },
+        "pooled": {
+          "control": 163.64,
+          "candidate": 164.89,
+          "gain_pct": 0.76
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "draft115-tile4-groups48",
+            "peak_mib": 14669,
+            "hot_c": 85.0
+          },
+          {
+            "name": "draft115",
+            "peak_mib": 14674,
+            "hot_c": 85.0
+          }
+        ]
+      }
+    ],
+    "retained": [
+      "adventure",
+      "pooled",
+      "sqlite"
+    ],
+    "confirmed": []
+  },
+  "cache115-interval": {
+    "pairs": [
+      {
+        "key": "STQ_EVERY",
+        "control": "1",
+        "candidate": "2",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 168.2,
+            "candidate": 162.8,
+            "gain_pct": -3.2105
+          },
+          "sqlite": {
+            "control": 182.6,
+            "candidate": 185.8,
+            "gain_pct": 1.7525
+          }
+        },
+        "pooled": {
+          "control": 175.1,
+          "candidate": 173.54,
+          "gain_pct": -0.89
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "1",
+            "peak_mib": 14505,
+            "hot_c": 85.0
+          },
+          {
+            "name": "2",
+            "peak_mib": 14674,
+            "hot_c": 86.0
+          }
+        ]
+      }
+    ],
+    "retained": [],
+    "confirmed": []
+  },
+  "cache115-decay": {
+    "pairs": [
+      {
+        "key": "STQ_DECAY",
+        "control": "0.85",
+        "candidate": "0.70",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 156.2,
+            "candidate": 147.4,
+            "gain_pct": -5.6338
+          },
+          "sqlite": {
+            "control": 175.7,
+            "candidate": 177.3,
+            "gain_pct": 0.9106
+          }
+        },
+        "pooled": {
+          "control": 165.38,
+          "candidate": 160.97,
+          "gain_pct": -2.66
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "0.85",
+            "peak_mib": 14674,
+            "hot_c": 86.0
+          },
+          {
+            "name": "0.70",
+            "peak_mib": 14657,
+            "hot_c": 86.0
+          }
+        ]
+      }
+    ],
+    "retained": [],
+    "confirmed": []
+  },
+  "cache115-swaps": {
+    "pairs": [
+      {
+        "key": "STQ_SWAPS",
+        "control": "auto",
+        "candidate": "16",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 171.1,
+            "candidate": 168.0,
+            "gain_pct": -1.8118
+          },
+          "sqlite": {
+            "control": 185.3,
+            "candidate": 178.8,
+            "gain_pct": -3.5078
+          }
+        },
+        "pooled": {
+          "control": 177.92,
+          "candidate": 173.23,
+          "gain_pct": -2.63
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "auto",
+            "peak_mib": 14506,
+            "hot_c": 86.0
+          },
+          {
+            "name": "16",
+            "peak_mib": 14667,
+            "hot_c": 86.0
+          }
+        ]
+      }
+    ],
+    "retained": [],
+    "confirmed": []
+  },
+  "ple115-ram": {
+    "pairs": [
+      {
+        "key": "STQ_PLE",
+        "control": "direct",
+        "candidate": "ram",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 155.2,
+            "candidate": 183.4,
+            "gain_pct": 18.1701
+          },
+          "sqlite": {
+            "control": 171.9,
+            "candidate": 187.4,
+            "gain_pct": 9.0169
+          }
+        },
+        "pooled": {
+          "control": 163.12,
+          "candidate": 185.38,
+          "gain_pct": 13.64
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "direct",
+            "peak_mib": 14657,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false
+          },
+          {
+            "name": "ram",
+            "peak_mib": 14507,
+            "hot_c": 86.0,
+            "ple": "ram",
+            "ram_placement": true
+          }
+        ]
+      },
+      {
+        "key": "STQ_PLE",
+        "control": "direct",
+        "candidate": "ram",
+        "reverse": true,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 161.7,
+            "candidate": 154.2,
+            "gain_pct": -4.6382
+          },
+          "sqlite": {
+            "control": 173.2,
+            "candidate": 174.8,
+            "gain_pct": 0.9238
+          }
+        },
+        "pooled": {
+          "control": 167.25,
+          "candidate": 163.86,
+          "gain_pct": -2.03
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "ram",
+            "peak_mib": 14651,
+            "hot_c": 84.0,
+            "ple": "ram",
+            "ram_placement": true
+          },
+          {
+            "name": "direct",
+            "peak_mib": 14692,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false
+          }
+        ]
+      }
+    ],
+    "retained": [
+      "adventure",
+      "pooled",
+      "sqlite"
+    ],
+    "confirmed": []
+  },
+  "ple115-rows": {
+    "pairs": [
+      {
+        "key": "STQ_ROWS",
+        "control": "1048576",
+        "candidate": "4194304",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 169.8,
+            "candidate": 160.8,
+            "gain_pct": -5.3004
+          },
+          "sqlite": {
+            "control": 176.7,
+            "candidate": 160.3,
+            "gain_pct": -9.2813
+          }
+        },
+        "pooled": {
+          "control": 173.18,
+          "candidate": 160.55,
+          "gain_pct": -7.29
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "1048576",
+            "peak_mib": 14673,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false,
+            "configured_rows": 1048576
+          },
+          {
+            "name": "4194304",
+            "peak_mib": 14634,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false,
+            "configured_rows": 4194304
+          }
+        ]
+      },
+      {
+        "key": "STQ_ROWS",
+        "control": "1048576",
+        "candidate": "4194304",
+        "reverse": true,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 169.4,
+            "candidate": 154.6,
+            "gain_pct": -8.7367
+          },
+          "sqlite": {
+            "control": 179.0,
+            "candidate": 173.5,
+            "gain_pct": -3.0726
+          }
+        },
+        "pooled": {
+          "control": 174.07,
+          "candidate": 163.51,
+          "gain_pct": -6.07
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "4194304",
+            "peak_mib": 14693,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false,
+            "configured_rows": 4194304
+          },
+          {
+            "name": "1048576",
+            "peak_mib": 14687,
+            "hot_c": 86.0,
+            "ple": "direct",
+            "ram_placement": false,
+            "configured_rows": 1048576
+          }
+        ]
+      }
+    ],
+    "retained": [],
+    "confirmed": []
+  },
+  "ple115-drive": {
+    "pairs": [
+      {
+        "key": "RF_PLE_DRIVE",
+        "control": "system",
+        "candidate": "dedicated",
+        "reverse": false,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 152.8,
+            "candidate": 157.1,
+            "gain_pct": 2.8141
+          },
+          "sqlite": {
+            "control": 174.6,
+            "candidate": 173.1,
+            "gain_pct": -0.8591
+          }
+        },
+        "pooled": {
+          "control": 162.97,
+          "candidate": 164.71,
+          "gain_pct": 1.07
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "system",
+            "peak_mib": 14659,
+            "hot_c": 85.0,
+            "ple": "direct",
+            "ram_placement": false
+          },
+          {
+            "name": "dedicated",
+            "peak_mib": 14674,
+            "hot_c": 85.0,
+            "ple": "direct",
+            "ram_placement": false
+          }
+        ]
+      },
+      {
+        "key": "RF_PLE_DRIVE",
+        "control": "system",
+        "candidate": "dedicated",
+        "reverse": true,
+        "scale": 115,
+        "tasks": {
+          "adventure": {
+            "control": 172.0,
+            "candidate": 168.5,
+            "gain_pct": -2.0349
+          },
+          "sqlite": {
+            "control": 179.4,
+            "candidate": 185.6,
+            "gain_pct": 3.456
+          }
+        },
+        "pooled": {
+          "control": 175.62,
+          "candidate": 176.64,
+          "gain_pct": 0.58
+        },
+        "different_answers": [],
+        "arms": [
+          {
+            "name": "dedicated",
+            "peak_mib": 14504,
+            "hot_c": 85.0,
+            "ple": "direct",
+            "ram_placement": false
+          },
+          {
+            "name": "system",
+            "peak_mib": 14639,
+            "hot_c": 85.0,
+            "ple": "direct",
+            "ram_placement": false
+          }
+        ]
+      }
+    ],
+    "retained": [
+      "adventure",
+      "sqlite"
+    ],
+    "confirmed": []
+  }
+}
