@@ -354,7 +354,8 @@ class Handler(BaseHTTPRequestHandler):
             snap['events']=[downloads05.display(e) for e in snap.get('events',[])]
             return self.reply(200,dict(active=pool.key,contexts=contexts,profile=downloads05.display(pool.selected or '') if pool.key else None,headroom=15850-round(pool.used()),**LABELS.get(pool.key,{}),**snap))
         if self.path.rstrip('/')!='/v1/models':return self.reply(404,{})
-        self.reply(200,dict(object='list',data=[dict(id=k,name=v[0],object='model',created=0,owned_by='Radeon Foundry',context_length=v[2],**LABELS.get(k,{})) for k,v in MODELS.items()]))
+        active=pool.status()['active']
+        self.reply(200,dict(object='list',data=[dict(id=k,name=v[0],object='model',created=0,owned_by='Radeon Foundry',context_length=v[2],loaded=k==active,**LABELS.get(k,{})) for k,v in MODELS.items()]))
     def do_POST(self):
         if not self.authorized():return self.reply(401,{})
         if self.path not in ('/load','/stop','/v1/chat/completions','/v1/completions','/core/v1/downloads'):return self.reply(404,{})
@@ -415,7 +416,10 @@ class Handler(BaseHTTPRequestHandler):
                             except Exception:
                                 MODELS[key]=before;pool.stop();raise
                     if fast_worker(key) and self.path!='/load':
-                        pool.start(key,greedy=self.path=='/v1/chat/completions' and bridge.eligible(data))
+                        # LAN coding agents alternate plain summaries with tool turns.
+                        # Keep their requests on the same tool-capable backend.
+                        pool.start(key,greedy=self.headers.get('X-Foundry-Agent')!='1'
+                                   and self.path=='/v1/chat/completions' and bridge.eligible(data))
                     else:pool.start(key,**mode)
                     if self.path=='/load':return self.reply(200,{'active':key})
                     data['model']=pool.alias

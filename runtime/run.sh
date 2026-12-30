@@ -64,6 +64,10 @@ case $1 in
             if [[ ${STQ_FALLBACK:-0} == 1 ]]; then fallback=(--fallback); fi
             model=$(python3 offload.py "$STQ_OFFLOAD" "${fallback[@]}")
         fi
+        # Limit temporary prompt buffers on long, high-entropy tool transcripts.
+        case ${STQ_CTX:-32768} in
+            65536|131072|262144) : "${STQ_PREFILL:=1024}" ;;
+        esac
         if [[ -n ${STQ_PREFILL:-} ]]; then stq_opts+=(--prefill "$STQ_PREFILL"); fi
         if [[ -n ${STQ_SWAPS:-} ]]; then stq_opts+=(--adapt-swaps "$STQ_SWAPS"); fi
         case ${STQ_DECAY:-} in
@@ -128,6 +132,18 @@ case $1 in
                 export LD_LIBRARY_PATH="$overlay${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" ;;
             *) exit 2 ;;
         esac
+        # Use explicit placement for long tool transcripts. Dynamic expert caching
+        # can consume the headroom needed for prompt processing on a 16 GiB card.
+        if [[ ${GEMMA_MTP:-0} == 0 ]]; then
+            case ${GEMMA_CTX:-8192} in
+                65536|131072|262144)
+                    server=build/nemo-hip/bin/llama-server
+                    layers=14
+                    if [[ $GEMMA_CTX == 262144 ]]; then layers=22; fi
+                    spec+=(--fit off -ngl all --n-cpu-moe "$layers" --jinja)
+                    ;;
+            esac
+        fi
         listing=$("$server" --list-devices 2>&1)
         [[ $listing == *'ROCm0: AMD Radeon RX 9070 XT'* && $listing != *ROCm1:* ]] || { echo 'Cannot isolate RX 9070 XT' >&2; exit 1; }
         exec "$server" -m "$model" --device ROCm0 --host 127.0.0.1 --port 8081 --parallel 1 \

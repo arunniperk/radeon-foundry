@@ -25,6 +25,23 @@ PRIVATE = [ipaddress.ip_network(s) for s in ('10.0.0.0/8','172.16.0.0/12','192.1
 GETS = {'/v1/models','/monitor','/status','/core/v1/status'}
 POSTS = {'/load','/v1/chat/completions','/v1/completions'}
 
+def public_error(status, raw):
+    # Never forward a backend's free-form text: it can contain prompt fragments.
+    message = {400:'Invalid request. Check the model context and request parameters.',
+               401:'Check your RF Connect credentials.',
+               403:'This device does not have permission for that action.',
+               409:'Load the selected model on the desktop and retry when idle.',
+               429:'Server queue full. Try again later.',
+               503:'Model unavailable. Check desktop memory and model status.'}.get(status,'Request refused by RF Connect')
+    code = 'rf_connect_error'
+    if status == 400:
+        match = re.search(rb'request \(([0-9]{1,9}) tokens\) exceeds the available context size \(([0-9]{1,9}) tokens\)',raw)
+        if match or any(s in raw.lower() for s in (b'context_length_exceeded',b'exceed_context_size_error',b'maximum context length')):
+            code='context_length_exceeded'
+            detail = f'{int(match[1]):,} tokens requested, {int(match[2]):,} available. ' if match else ''
+            message='Context length exceeded. '+detail+'Compact the chat or load a larger context on the desktop.'
+    return {'error':{'message':message,'type':'invalid_request_error' if status==400 else 'rf_connect_error','code':code}}
+
 
 def address(ip, port, test=False):
     ip = ipaddress.IPv4Address(ip)
@@ -271,8 +288,9 @@ class Handler(BaseHTTPRequestHandler):
     def forward(self,conn,body,key,device=None,token=None):
         headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'}
         if device and self.path.startswith('/v1/'):headers['X-Foundry-Active-Only']='1'
+        if device and device.get('agent'):headers['X-Foundry-Agent']='1'
         conn.request(self.command,self.path,body,headers);r=conn.getresponse()
-        if r.status>=400:return self.reply(r.status,{'error':'Request refused by RF Connect'})
+        if r.status>=400:return self.reply(r.status,public_error(r.status,r.read(8192) if r.status==400 else b''))
         if device and self.path in ('/monitor','/core/v1/status','/status'):
             data=json.load(r)
             result={k:data[k] for k in ('version','active','contexts','window','route','policy','profile','usage','headroom','count','waiting','uptime','coding_limits') if k in data}

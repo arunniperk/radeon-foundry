@@ -12,6 +12,16 @@ import rf_connect as rf
 
 
 class Startup(unittest.TestCase):
+    def test_public_error(self):
+        raw=b'private text: request (85138 tokens) exceeds the available context size (32768 tokens)'
+        error=rf.public_error(400,raw)['error']
+        self.assertEqual(error['code'],'context_length_exceeded')
+        self.assertIn('85,138',error['message'])
+        self.assertIn('32,768',error['message'])
+        self.assertNotIn('private',str(error))
+        self.assertEqual(rf.public_error(400,json.dumps(error).encode())['error']['code'],error['code'])
+        self.assertIn('Load',rf.public_error(409,b'')['error']['message'])
+
     def test_mode_and_missing_remote(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(rf,'STATE',Path(tmp)):
             c=rf.Controller()
@@ -31,7 +41,12 @@ class Core(BaseHTTPRequestHandler):
     def exchange(self):
         if self.headers['Authorization']!='Bearer local':return self.send_error(401)
         self.server.calls.append((self.path,self.headers.get('X-Foundry-Active-Only')))
+        self.server.agent=self.headers.get('X-Foundry-Agent')
         if self.command=='POST':self.server.last=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.command=='POST' and self.server.last.get('model')=='oversized':
+            self.send_response(400);self.end_headers()
+            self.wfile.write(b'{"error":{"message":"private prompt: request (85138 tokens) exceeds the available context size (32768 tokens)"}}')
+            return
         self.send_response(200)
         if self.path=='/v1/chat/completions':
             self.send_header('Content-Type','text/event-stream');self.end_headers()
@@ -86,6 +101,7 @@ class Connect(unittest.TestCase):
         status,body=self.request('/v1/chat/completions','client',{'model':'qwen4-35b'},proxy)
         self.assertEqual(status,200);self.assertIn(b'[DONE]',body);self.assertIn(b'112',body)
         self.assertEqual(self.core.calls[-1][1],'1');self.reg.change(ident)
+        self.assertIsNone(self.core.agent)
         self.assertEqual(self.request('/monitor','client',proxy=proxy)[0],401)
 
     def test_expired_and_locked(self):
@@ -104,6 +120,11 @@ class Connect(unittest.TestCase):
 
     def test_agents(self):
         key=self.reg.enroll('test',agent=True);self.assertEqual(self.request('/v1/models',key)[0],200)
+        status,body=self.request('/v1/chat/completions',key,{'model':'oversized'})
+        self.assertEqual(status,400)
+        self.assertEqual(self.core.agent,'1')
+        self.assertEqual(json.loads(body)['error']['code'],'context_length_exceeded')
+        self.assertIn(b'85,138',body);self.assertNotIn(b'private prompt',body)
         self.assertEqual(self.request('/monitor',key)[0],403)
         self.assertEqual(self.request('/load',key,{'model':'x'})[0],403)
 

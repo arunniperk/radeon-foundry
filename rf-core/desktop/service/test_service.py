@@ -33,6 +33,7 @@ class ServiceTest(unittest.TestCase):
         modules['gpu_devices'].primary.return_value = gpu
         modules['gpu_devices'].hip_id.return_value = '0'
         modules['cascade'].ID = 'stub'
+        modules['cascade'].NAME = 'Test model'
         modules['desktop_policy'].capacity.side_effect = lambda model, k: k * 1024
         modules['desktop_policy'].cache_args.return_value = []
         modules['inkling_local'].PROFILES = {'greedy': 'stub'}
@@ -90,6 +91,17 @@ class ServiceTest(unittest.TestCase):
         with self.connect(self.port, 'GET' if data is None else 'POST', path,
                           None if data is None else json.dumps(data), self.headers if auth else {}, 2) as r:
             return r.status, json.load(r)
+
+    def test_catalog_reports_loaded_model_and_window(self):
+        f=self.f
+        for key in (None,'gemma4-26b','qwen4-35b'):
+            f.pool.key='exited-worker' if key is None else key
+            f.pool.ready=(Mock(poll=lambda:1 if key is None else None),{'active':f.pool.key})
+            with self.connect(self.port,'GET','/v1/models',None,self.headers,2) as r:
+                self.assertEqual(r.status,200)
+                rows=json.load(r)['data']
+            self.assertEqual([m['id'] for m in rows if m['loaded']], [key] if key else [])
+            self.assertEqual({m['id']:m['context_length'] for m in rows},{k:v[2] for k,v in f.MODELS.items()})
 
     def test_download_catalog(self):
         f=self.f

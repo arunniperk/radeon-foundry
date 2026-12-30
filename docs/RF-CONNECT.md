@@ -26,4 +26,26 @@ The client retries status after a disconnect. Resend interrupted prompts manuall
 
 ## External coding agent
 
+For large projects, set the desktop context **before** starting the agent. The entire request counts: instructions, tool descriptions, previous turns and tool results. For example, an 85,138-token request requires a larger window than 32K or 64K. Choose 128K and leave room for output. Refresh the client’s limits using `context_length` in `GET /v1/models`. Check that the agent selected the loaded model; the catalogue also includes inactive models.
+
+The `loaded` flag in the RF Core catalogue identifies the current model. Older installations may omit this flag. On these systems, check the selection in the desktop window. An exported agent key may only use the active model. Reload it after idle unload.
+
+If a short request succeeds but the next turn fails, check for HTTP 400 (input length or request shape), 409 (model unavailable or busy), or 502/503 (worker interruption or load failure). An oversized request cannot be fixed by retrying the same body. Compact the chat or load a larger supported context. Never disable the desktop memory guard. For a streaming reply, HTTP 200 confirms that the stream started. Check for the final `[DONE]` event before treating it as complete.
+
 Select **Export agent credentials** on the desktop and choose a private folder. Transfer the generated subfolder securely. Use `base-url.txt` for the OpenAI-compatible API base URL, `agent.key` as the bearer key, and `desktop.crt` as the trusted certificate. Keep TLS verification enabled. Use `/v1/models` and text chat completions with the active model ID. Revoke that agent separately in Server settings. Never share the desktop’s local service key.
+
+### Long-input checks on the RX 9070 XT
+
+The workstation sent synthetic text through its own TLS LAN endpoint. These are successful retrieval examples with a tool definition present, temperature zero, and a 128K window. Each returned the exact reference and finished streaming. The reference was embedded halfway through the input. No tool was invoked. This covers the desktop server, not a physical laptop connection.
+
+| Model | Input tokens | Fixture | Output budget |
+|---|---:|---|---:|
+| Qwen4 | 98,305 and 87,859 | Python text, reasoning off | 4,096 |
+| Inkling 2 Mini | 86,122 | Random words | 1,024 |
+| Gemma 4 | 97,953 | Python text, low reasoning | 4,096 |
+| Cascade-3 | 86,283 | Random words | 1,024 |
+| Qwen3.8 | 86,329 | Random words | 1,024 |
+| Muse Glimmer | 87,486 | Python text, low reasoning | 4,096 |
+| Mistral 5 Nano | 86,104 | Random words | 1,024 |
+
+Qwen4 interrupted a second stream with 4,096-token prefill chunks. Both consecutive coding requests completed with 1,024-token chunks. Gemma Standard moved 14 expert layers to the CPU at 64K and 128K, passing additional 44,088- and 86,088-token checks. Muse missed the randomized reference at the original settings; low reasoning with a 3,072-token budget passed at 86,687 tokens. These checks do not establish maximum capacity or general recall accuracy.
