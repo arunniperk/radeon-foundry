@@ -1,6 +1,6 @@
 set -eu
-node_modules/.bin/esbuild app.jsx --define:__DESKTOP__=false --bundle --minify --outfile=out.js --legal-comments=inline
-node_modules/.bin/esbuild app.jsx --define:__DESKTOP__=true --bundle --minify --outfile=dist/app.js --legal-comments=inline
+node_modules/.bin/esbuild app.jsx --loader:.md=text --define:__DESKTOP__=false --bundle --minify --outfile=out.js --legal-comments=inline
+node_modules/.bin/esbuild app.jsx --loader:.md=text --define:__DESKTOP__=true --bundle --minify --outfile=dist/app.js --legal-comments=inline
 node_modules/.bin/tailwindcss -i style.css --content './*.jsx' -o out.css --minify
 python3 - <<'PY'
 from pathlib import Path as P

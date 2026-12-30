@@ -5,7 +5,16 @@ pub fn screens() -> Value {
         .and_then(|raw| serde_json::from_slice(&raw).ok())
         .unwrap_or(Value::Null)
 }
-fn highlight(code: &str) -> eg::text::LayoutJob {
+fn comparison_label(label: &str) -> String {
+    let label = display_label(label);
+    if label.starts_with("E8P12") || label.starts_with("Fast Mix") {
+        format!("RF HIP Lattice / {label}")
+    } else {
+        label
+    }
+}
+
+pub(super) fn highlight(code: &str) -> eg::text::LayoutJob {
     let mut job = eg::text::LayoutJob::default();
     for token in code.split_inclusive(|c: char| !c.is_alphanumeric() && c != '_') {
         let word = token.trim_end_matches(|c: char| !c.is_alphanumeric() && c != '_');
@@ -131,8 +140,12 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                 muted(
                     ui,
                     format!(
-                        "{} tokens    /    {}",
+                        "{} tokens    /    {}    /    {}",
                         self.data["contexts"][self.active()],
+                        self.data["core"]["route"].as_str().unwrap_or_else(|| MODELS
+                            .iter()
+                            .find(|m| m.0 == self.active())
+                            .map_or("—", |m| m.2)),
                         text(&self.data["profile"])
                     ),
                 )
@@ -168,9 +181,51 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
         ui.add_space(5.);
         self.graph(ui);
     }
+    pub(super) fn effective_temp(&self) -> f32 {
+        if !self.temp_changed
+            && ((self.active().is_empty()
+                && self.coding_limit().is_some()
+                && !self.predicts_fallback()
+                && !self.prefer_standard())
+                || matches!(
+                    self.data["core"]["route"].as_str(),
+                    Some("RF HIP Direct" | "RF HIP Rapid")
+                ))
+        {
+            0.0
+        } else {
+            self.temp
+        }
+    }
     pub fn models(&mut self, ui: &mut Ui) {
+        if let Some(downloads) = &mut self.downloads {
+            ui.horizontal(|ui| {
+                if ui
+                    .selectable_label(self.show_downloads, "Setup & downloads")
+                    .clicked()
+                {
+                    self.show_downloads = true;
+                }
+                if ui
+                    .selectable_label(!self.show_downloads, "Load a model")
+                    .clicked()
+                {
+                    self.show_downloads = false;
+                }
+            });
+            if self.show_downloads {
+                downloads.show(ui);
+                return;
+            }
+        }
         let ready = self.connected;
         ui.columns(2, |cols| {
+            let installed = |id: &str, dir: &str| {
+                self.downloads
+                    .as_ref()
+                    .and_then(|d| d.ready(id))
+                    .unwrap_or_else(|| home().join("Models").join(dir).is_dir())
+            };
             let left = &mut cols[0];
             left.horizontal(|ui| {
                 let clear = !self.search.is_empty();
@@ -188,8 +243,8 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
             });
             let query = self.search.trim().to_lowercase();
             let mut found = 0;
-            for (i, &(id, name, engine, dir, _)) in MODELS.iter().enumerate() {
-                if !format!("{id} {name} {engine}")
+            for (i, &(id, name, engine, dir, _, details)) in MODELS.iter().enumerate() {
+                if !format!("{id} {name} {engine} {details}")
                     .to_lowercase()
                     .contains(&query)
                 {
@@ -222,8 +277,8 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                 let active = ready && self.active() == id;
                 let status = if active {
                     Some(("Ready", GREEN))
-                } else if !home().join("Models").join(dir).is_dir() {
-                    Some(("Missing", RED))
+                } else if !installed(id, dir) {
+                    Some(("Setup needed", RED))
                 } else {
                     None
                 };
@@ -254,23 +309,30 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                         color,
                     );
                 }
-                if response.clicked() {
+                if response.clicked() && self.selected != i {
                     self.selected = i;
+                    if let Some((_, k)) = self.downloads.as_ref().and_then(|d| d.saved(MODELS[i].0))
+                    {
+                        self.window = k;
+                    }
                 }
             }
             if found == 0 {
                 muted(left, "No matches. Clear the search to see all models.");
             }
             let ui = &mut cols[1];
-            let (id, name, engine, dir, ram) = MODELS[self.selected];
+            let (id, name, engine, dir, ram, details) = MODELS[self.selected];
             let folder = home().join("Models").join(dir);
-            let ok = folder.is_dir() && self.data["contexts"][id].is_number();
+            let ok = installed(id, dir) && self.data["contexts"][id].is_number();
             card().show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
                 ui.horizontal(|ui| {
                     title(ui, name);
                 });
-                muted(ui, engine);
+                muted(ui, format!("{engine}   /   {details}"));
+                if let Some((label, k)) = self.downloads.as_ref().and_then(|d| d.saved(id)) {
+                    muted(ui, format!("Saved profile: {label} · {k}K"));
+                }
                 ui.horizontal_wrapped(|ui| {
                     ui.monospace(id);
                     if ui.small_button("Copy ID").clicked() {
@@ -338,45 +400,48 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                     }
                 }
                 let same = self.active() == id
-                    && self.data["contexts"][id].as_u64() == Some(tokens as u64);
+                    && self.data["core"]["window"].as_u64().map_or_else(
+                        || self.data["contexts"][id].as_u64() == Some(tokens as u64),
+                        |k| k == self.window as u64,
+                    );
                 if !ready {
                     ui.colored_label(RED, "Service offline. Check Settings.");
                 } else if !ok {
-                    ui.colored_label(RED, "Model files or service entry unavailable.");
+                    ui.colored_label(RED, "Verify or install the model in Setup & downloads.");
                 } else if same {
                     ui.colored_label(GREEN, "Ready at this context");
                 } else if !self.active().is_empty() {
                     muted(
                         ui,
-                        format!(
-                            "Replaces {} and updates OpenCode’s context limit.",
-                            self.name()
-                        ),
+                        format!("Unload {} before switching model or context.", self.name()),
                     );
                 }
                 ui.add_space(3.);
-                ui.add_enabled_ui(!self.busy && ready && ok, |ui| {
-                    let label = if same {
-                        "Open chat".into()
-                    } else {
-                        format!("Load at {}K", self.window)
-                    };
-                    if ui
-                        .add(
-                            Button::new(RichText::new(label).strong())
-                                .fill(ACCENT)
-                                .min_size(vec2(ui.available_width(), 42.)),
-                        )
-                        .clicked()
-                    {
-                        if same {
-                            self.new_chat();
+                ui.add_enabled_ui(
+                    !self.busy && ready && ok && (same || self.active().is_empty()),
+                    |ui| {
+                        let label = if same {
+                            "Open chat".into()
                         } else {
-                            let k = self.window;
-                            self.job("Loading model…", move |_| load(id, k));
+                            format!("Load at {}K", self.window)
+                        };
+                        if ui
+                            .add(
+                                Button::new(RichText::new(label).strong())
+                                    .fill(ACCENT)
+                                    .min_size(vec2(ui.available_width(), 42.)),
+                            )
+                            .clicked()
+                        {
+                            if same {
+                                self.new_chat();
+                            } else {
+                                let k = self.window;
+                                self.job("Loading model…", move |_| load(id, k));
+                            }
                         }
-                    }
-                });
+                    },
+                );
                 if folder.is_dir() && ui.link("Open model folder  ↗").clicked() {
                     open(folder);
                 }
@@ -384,10 +449,16 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
         });
     }
     fn send(&mut self) {
-        if !self.connected || self.busy || self.active().is_empty() {
+        self.send_selected(self.active().to_owned(), None)
+    }
+    pub(super) fn send_selected(&mut self, id: String, autoload: Option<u32>) {
+        if self.remote_host.is_some() && (autoload.is_some() || self.active() != id) {
             return;
         }
-        let id = self.active().to_owned();
+        if !self.connected || self.busy || id.is_empty() {
+            return;
+        }
+        let standard = self.prefer_standard();
         let chat = &mut self.chats[self.current];
         if !chat.model.is_empty() && chat.model != id {
             return;
@@ -398,6 +469,10 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
         }
         chat.input.clear();
         chat.model = id.clone();
+        if self.lab.enabled && !chat.thought.is_empty() && !chat.messages.is_empty() {
+            chat.reasoning
+                .insert(chat.messages.len() - 1, std::mem::take(&mut chat.thought));
+        }
         chat.thought.clear();
         chat.messages.push(json!({"role":"user","content":q}));
         let mut messages = chat.messages.clone();
@@ -406,18 +481,41 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
         }
         chat.messages.push(json!({"role":"assistant","content":""}));
         self.source = 0;
-        let body = json!({"model":id,"messages":messages,"stream":true,"temperature":self.temp,"max_tokens":self.tokens});
+        let mut body = json!({"model":id,"messages":messages,"stream":true,"temperature":self.temp,"max_tokens":self.tokens});
+        if self.lab.enabled && self.effective_temp() > 0. {
+            self.lab.sampling.apply(&mut body);
+        }
+        if self.remote_host.is_none() && staged() && !self.temp_changed {
+            body["rf_default_temperature"] = json!(true);
+        }
         self.writing = true;
-        self.job("Generating…", move |tx| {
-            let usage = call("/v1/chat/completions", body, |s, t| {
-                let _ = tx.send(Event::Chunk(s, t));
-            })?;
-            Ok(usage["completion_tokens"]
-                .as_u64()
-                .map_or("Reply complete".into(), |n| {
-                    format!("Reply complete   /   {n} tokens")
-                }))
-        });
+        self.job(
+            if autoload.is_some() {
+                "Loading and generating…"
+            } else {
+                "Generating…"
+            },
+            move |tx| {
+                if let Some(k) = autoload {
+                    load_profile(&id, k, standard)?;
+                }
+                let usage = call_watched(
+                    "/v1/chat/completions",
+                    body,
+                    |s, t| {
+                        let _ = tx.send(Event::Chunk(s, t));
+                    },
+                    |socket| {
+                        let _ = tx.send(Event::ChatSocket(socket));
+                    },
+                )?;
+                Ok(usage["completion_tokens"]
+                    .as_u64()
+                    .map_or("Reply complete".into(), |n| {
+                        format!("Reply complete   /   {n} tokens")
+                    }))
+            },
+        );
     }
     pub fn chat(&mut self, ui: &mut Ui) {
         let id = self.active().to_owned();
@@ -554,7 +652,7 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                         ui.image((self.logo.id(), vec2(58., 55.)));
                         if id.is_empty() {
                             title(ui, "Start a local conversation");
-                            let (key, name, _, _, _) = MODELS[self.selected];
+                            let (key, name, ..) = MODELS[self.selected];
                             muted(ui, format!("{name}   /   {}K context", self.window));
                             ui.add_enabled_ui(self.connected && !self.busy, |ui| {
                                 if button(ui, "Load model", true) {
@@ -694,16 +792,29 @@ ui.strong(format!("{} requests     /     {}     /     {} output tokens",d["count
                 if ui.button("Refresh results").clicked(){self.screens=screens()}
             });
             muted(ui,"Decode tok/s · 1,024 tokens per task including reasoning · single launches");
-            if let Some(rows)=self.screens.as_array(){
-                Grid::new("octa").spacing([18.,9.]).striped(true).show(ui,|ui|{
-                    for field in ["Configuration","Adventure","SQLite","Pooled","Strict","Peak MiB"]{ui.strong(field);}ui.end_row();
+            if let Some(rows)=self.screens.as_array().filter(|rows| !rows.is_empty()){
+                let fastest = rows.iter().filter_map(|r| r["combined"].as_f64()).fold(0., f64::max);
+                ScrollArea::horizontal().show(ui, |ui| {
+                Grid::new("octa").spacing([12.,9.]).striped(true).show(ui,|ui|{
+                    for field in ["Configuration","Adventure","SQLite","Pooled","Relative speed","Strict","Peak MiB"]{ui.strong(field);}ui.end_row();
                     for r in rows{
-                        ui.label(text(&r["label"]));
-                        for k in ["adventure","sqlite","combined"]{ui.monospace(format!("{:.2}",r[k].as_f64().unwrap_or_default()));}
+                        let original = text(&r["label"]);
+                        ui.label(comparison_label(original));
+                        for k in ["adventure","sqlite","combined"] {
+                            ui.monospace(r[k].as_f64().map_or("—".into(), |v| format!("{v:.2}")));
+                        }
+                        let (track, _) = ui.allocate_exact_size(vec2(100., 9.), Sense::hover());
+                        ui.painter().rect_filled(track, 2., EDGE);
+                        if let Some(rate) = r["combined"].as_f64().filter(|v| *v > 0.) {
+                            let size = vec2(track.width() * (rate / fastest) as f32, track.height());
+                            ui.painter().rect_filled(Rect::from_min_size(track.min, size), 2., RED);
+                        }
                         ui.label(r["strict"].as_u64().map_or("—".into(),|v|format!("{v}/6")));
                         ui.label(r["peak"].as_u64().map_or("—".into(),|v|v.to_string()));ui.end_row();
                     }
                 });
+                });
+                muted(ui,"Bars compare pooled tok/s to the fastest run.");
                 muted(ui,"Strict scoring includes output format. A dash means unmeasured. Interrupted runs excluded.");
             }else{muted(ui,"No completed comparison available.")}
         });
@@ -720,7 +831,12 @@ for line in &self.bench{ui.label(line);
 }});
     }
     pub fn activity(&self, ui: &mut Ui) {
-        card().show(ui, |ui| {
+        let frame = if ui.visuals().dark_mode {
+            card()
+        } else {
+            Frame::group(ui.style())
+        };
+        frame.show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             title(ui, "Recent requests");
             muted(
@@ -746,7 +862,7 @@ for line in &self.bench{ui.label(line);
                     }
                 });
         });
-        card().show(ui, |ui| {
+        frame.show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             title(ui, "Service events");
             for e in self.data["events"].as_array().into_iter().flatten() {
@@ -754,23 +870,74 @@ for line in &self.bench{ui.label(line);
             }
         });
     }
+    pub(super) fn connect_button(&mut self, ui: &mut Ui) {
+        self.panel_button(ui, "RF Connect", false);
+    }
+    fn panel_button(&mut self, ui: &mut Ui, label: &str, settings: bool) {
+        if !button(ui, label, true) {
+            return;
+        }
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let launch = || -> service::Result<()> {
+                let panel = std::env::var_os("RF_CONNECT_PANEL")
+                    .map(std::path::PathBuf::from)
+                    .filter(|p| p.is_absolute() && p.is_file())
+                    .ok_or("RF Connect is unavailable. Check RF_CONNECT_PANEL.")?;
+                if !Command::new("/usr/bin/python3")
+                    .arg("-B")
+                    .arg(panel)
+                    .arg(if settings { "--settings" } else { "--choose" })
+                    .env(
+                        "RF_CONTROL_BINARY",
+                        std::env::var_os("RF_CONTROL_BINARY")
+                            .unwrap_or(std::env::current_exe()?.into_os_string()),
+                    )
+                    .status()?
+                    .success()
+                {
+                    return Err("RF Connect exited with an error.".into());
+                }
+                Ok(())
+            };
+            if let Err(e) = launch() {
+                let _ = tx.send(Event::PanelError(e.to_string()));
+            }
+        });
+    }
     pub fn connections(&mut self, ui: &mut Ui) {
-        for (name, url) in [
-            ("Desktop   /   OpenCode", "http://127.0.0.1:11438/v1"),
-            (
-                "Local Server   /   Private HTTPS",
-                "https://192.168.10.9:11439/v1",
-            ),
-        ] {
+        let urls: &[(&str, &str)] = if staged() {
+            &[("RF Core   /   This computer", "http://127.0.0.1:11440/v1")]
+        } else {
+            &[
+                ("Desktop   /   OpenCode", "http://127.0.0.1:11438/v1"),
+                (
+                    "Local Server   /   Private HTTPS",
+                    "https://192.168.10.9:11439/v1",
+                ),
+            ]
+        };
+        for &(name, url) in urls {
             card().show(ui,|ui|{ui.set_min_width(ui.available_width());
 title(ui,name);
 ui.horizontal(|ui|{ui.monospace(url);
 if button(ui,"Copy URL",false){ui.ctx().copy_text(url.to_owned())}});
-if url.starts_with("https"){muted(ui,"Active model only · 192.168.10.0/24 · separate agent key and TLS certificate required.");
+if url.starts_with("https"){ui.strong(if self.lan {"LAN access on"} else {"LAN access off"});muted(ui,"Active model only · 192.168.10.0/24 · separate agent key and TLS certificate required.");
 let lan=self.lan;
 ui.add_enabled_ui(!self.busy&&(self.connected||lan),|ui|{if button(ui,if lan{"Stop Local Server"}else if self.confirm{"Confirm LAN access"}else{"Start Local Server"},!lan){if lan||self.confirm{self.confirm=false;
 self.job("Updating Local Server…",move|_|{if !Command::new("systemctl").args(["--user",if lan{"stop"}else{"start"},"rf-laptop"]).status()?.success(){return Err("Could not update Local Server".into())}Ok("Local Server updated".into())})}else{self.confirm=true}}if self.confirm&&ui.button("Cancel").clicked(){self.confirm=false}});
 }});
+        }
+        if staged() {
+            card().show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                title(ui, "Server");
+                muted(
+                    ui,
+                    "Share this computer on a trusted LAN and manage paired devices.",
+                );
+                self.panel_button(ui, "Server settings", true);
+            });
         }
         if !self.active().is_empty() {
             ui.horizontal(|ui| {
@@ -779,29 +946,108 @@ self.job("Updating Local Server…",move|_|{if !Command::new("systemctl").args([
                     ui.ctx().copy_text(self.active().into())
                 }
             });
-        } else {
+        } else if !staged() {
             muted(
                 ui,
                 "Load a model to make it available to clients on your local network.",
             )
         }
     }
+    fn open_workspace(&mut self, workspace: &'static str) {
+        let port = self.webui_port;
+        let tx = self.tx.clone();
+        std::thread::spawn(move || {
+            let result = std::env::var_os("RF_APP_START").map(|launcher| {
+                Command::new("bash")
+                    .arg(launcher)
+                    .arg(workspace)
+                    .arg(port.to_string())
+                    .status()
+            });
+            let why = match result {
+                Some(Ok(status)) if status.success() => return,
+                Some(Ok(status)) if workspace == "webui" => match status.code() {
+                    Some(3) => "Port in use. Check the Open WebUI port.",
+                    Some(4) => "Start Open WebUI locally or install it in ~/.local/share/rf-webui.",
+                    _ => "Open WebUI could not start. Check the local installation.",
+                },
+                _ => "Workspace unavailable. Launch via Radeon Foundry.",
+            };
+            let _ = tx.send(Event::PanelError(why.into()));
+        });
+    }
     pub fn settings(&mut self, ui: &mut Ui) {
+        if staged() {
+            ui.heading("Settings");
+            ui.horizontal_wrapped(|ui| {
+                self.panel_button(ui, "Change startup mode", false);
+                if self.lab.enabled && ui.button("Credits and licenses").clicked() {
+                    self.lab.credits = true;
+                }
+            });
+            self.connections(ui);
+            card().show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                title(ui,"Open WebUI");
+                muted(ui,"Open a local instance in a dedicated window. If offline, start the optional installation in ~/.local/share/rf-webui with RF Core.");
+                ui.horizontal_wrapped(|ui|{
+                    ui.monospace("127.0.0.1 :");
+                    ui.add(DragValue::new(&mut self.webui_port).range(1024..=65535));
+                    if button(ui,"Open WebUI",true){self.open_workspace("webui");}
+                });
+                if self.lab.enabled {ui.collapsing("Other workspaces",|ui|{
+                    if ui.button("Open Classic").clicked(){self.open_workspace("rust");}
+                    if ui.button("Open Design Lab").clicked(){self.open_workspace("lab");}
+                });}
+            });
+        }
         card().show(ui, |ui| {
             ui.set_min_width(ui.available_width());
             title(ui, "Chat defaults");
             muted(ui, "Applies to new messages until the app closes.");
-            ui.add(Slider::new(&mut self.temp, 0.0..=1.5).text("Temperature"));
+            let mut temp = self.effective_temp();
+            if ui
+                .add(Slider::new(&mut temp, 0.0..=1.5).text("Temperature"))
+                .changed()
+            {
+                self.temp = temp;
+                self.temp_changed = true;
+            }
             ui.add(Slider::new(&mut self.tokens, 128..=8192).text("Reply token limit"));
+            if self.lab.enabled {
+                ui.horizontal_wrapped(|ui| {
+                    for (name, t, p, n) in [
+                        ("Precise", 0., None, 2048),
+                        ("Balanced", 0.5, Some(0.9), 2048),
+                        ("Explore", 0.9, Some(0.95), 4096),
+                    ] {
+                        if ui.button(name).clicked() {
+                            self.temp = t;
+                            self.temp_changed = true;
+                            self.lab.sampling.top_p = p;
+                            self.tokens = n;
+                        }
+                    }
+                });
+                self.lab.sampling.controls(ui);
+            }
             ui.strong("System instructions");
             ui.add(
                 TextEdit::multiline(&mut self.system)
                     .desired_width(f32::INFINITY)
                     .desired_rows(5),
             );
-            ui.checkbox(&mut self.show_source, "Show code pane for fenced replies");
+            if self.lab.enabled {
+                if ui.checkbox(&mut self.lab.light, "Light theme").changed() {
+                    self.lab.palette(ui.ctx());
+                }
+            } else {
+                ui.checkbox(&mut self.show_source, "Show code pane for fenced replies");
+            }
             if button(ui, "Reset chat settings", false) {
+                self.lab.sampling.top_p = None;
                 self.temp = 0.2;
+                self.temp_changed = false;
                 self.tokens = 2048;
                 self.system.clear();
                 self.show_source = true
@@ -809,8 +1055,11 @@ self.job("Updating Local Server…",move|_|{if !Command::new("systemctl").args([
         });
         card().show(ui,|ui|{ui.set_min_width(ui.available_width());
 title(ui,"Workstation");
+if button(ui, "Upstream credits and licenses", false) {
+    open(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../THIRD_PARTY_NOTICES.md"));
+}
 muted(ui,"RX 9070 XT   /   0d:00.0    ·    15,850 MiB board limit    ·    100 °C cutoff    ·    15 min idle unload");
-ui.horizontal_wrapped(|ui|{if button(ui,"Model files",false){open(home().join("Models"))}if button(ui,"Connection guide",false){open(home().join("RadeonFoundry/build/rf-v04/CONTROL-CENTER.md"))}if !self.connected&&button(ui,"Start service",true){let _=Command::new("systemctl").args(["--user","start","rf-models"]).spawn();
+ui.horizontal_wrapped(|ui|{if button(ui,"Model files",false){open(home().join("Models"))}if button(ui,"Connection guide",false){open(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/CONTROL-CENTER.md"))}if !staged()&&!self.connected&&button(ui,"Start service",true){let _=Command::new("systemctl").args(["--user","start","rf-models"]).spawn();
 }});
 });
     }
@@ -818,6 +1067,21 @@ ui.horizontal_wrapped(|ui|{if button(ui,"Model files",false){open(home().join("M
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn comparison_preserves_trial_details() {
+        assert_eq!(
+            comparison_label("Caldera STQ • DFlash2-8"),
+            "RF HIP STQ • DFlash2-8"
+        );
+        for trial in ["E8P12 • repeat", "Fast Mix • MTP-3"] {
+            assert_eq!(comparison_label(trial), format!("RF HIP Lattice / {trial}"));
+        }
+        assert_eq!(
+            comparison_label("OctaQuanta • MTP-1"),
+            "RF HIP Lattice • MTP-1"
+        );
+        assert_eq!(comparison_label("Other"), "Other");
+    }
     #[test]
     fn code_preserved() {
         let s = "fn main() {\n    let π = 3;\n}\n";

@@ -1,0 +1,62 @@
+[
+  {
+    "label": "gemma:32@val-stock",
+    "launches": [
+      {
+        "model": "gemma",
+        "variant": "val-stock",
+        "direct": true,
+        "valid": false,
+        "peak": 14151.766,
+        "hot": 84.0,
+        "idle": 303.2109375,
+        "warm": false,
+        "prompts": [],
+        "rates": [],
+        "tps": null
+      }
+    ]
+  },
+  {
+    "label": "gemma:32@val-mtp",
+    "launches": [
+      {
+        "model": "gemma",
+        "variant": "val-mtp",
+        "direct": true,
+        "valid": true,
+        "peak": 15364.727,
+        "hot": 78.0,
+        "idle": 285.45703125,
+        "warm": false,
+        "prompts": [
+          58,
+          58
+        ],
+        "rates": [
+          162.3976819199311,
+          158.87207350419146
+        ],
+        "tps": 160.61553273094918
+      }
+    ]
+  },
+  {
+    "label": "qwen38:32@val-mtp",
+    "launches": [
+      {
+        "model": "qwen38",
+        "variant": "val-mtp",
+        "direct": true,
+        "valid": false,
+        "peak": 14768.797,
+        "hot": 78.0,
+        "idle": 285.45703125,
+        "warm": false,
+        "prompts": [],
+        "rates": [],
+        "tps": null
+      }
+    ]
+  }
+]

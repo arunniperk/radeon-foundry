@@ -1,0 +1,13 @@
+--- foundry.py
++++ foundry.py
+@@ -34,1 +34,2 @@
++LABELS=json.loads((HERE/'rf-variants.json').read_text()) if (HERE/'rf-variants.json').is_file() else {}
+ PREFS=HERE/'windows.json'
+@@ -195,5 +196,5 @@
+         if self.path=='/status':return self.reply(200,{'active':pool.key,'usage':int(pool.used()),'contexts':contexts})
+-        if self.path=='/monitor':return self.reply(200,dict(active=pool.key,contexts=contexts,profile=pool.selected if pool.key else None,headroom=15850-round(pool.used()),**meter.snapshot(pool)))
++        if self.path=='/monitor':return self.reply(200,dict(active=pool.key,contexts=contexts,profile=pool.selected if pool.key else None,headroom=15850-round(pool.used()),**LABELS.get(pool.key,{}),**meter.snapshot(pool)))
+         if self.path.rstrip('/')!='/v1/models':return self.reply(404,{})
+-        self.reply(200,dict(object='list',data=[dict(id=k,name=v[0],object='model',created=0,owned_by='Radeon Foundry',context_length=v[2]) for k,v in MODELS.items()]))
++        self.reply(200,dict(object='list',data=[dict(id=k,name=v[0],object='model',created=0,owned_by='Radeon Foundry',context_length=v[2],**LABELS.get(k,{})) for k,v in MODELS.items()]))
+     def do_POST(self):

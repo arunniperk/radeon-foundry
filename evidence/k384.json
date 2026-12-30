@@ -1,0 +1,94 @@
+{
+  "source": "JackAgentLead/NemoChonk-Diet-95B-A7B-K384-GGUF",
+  "revision": "bf7de48fd81b675c9a27ad6face767cd93fc871f",
+  "files": {
+    "NemoChonk-Diet-95B-A7B-K384.gguf": {
+      "size": 28779992640,
+      "sha256": "c30232d18bf07e250c317068ba78d06c165a50046bd8910aa406f8aebb79c037"
+    },
+    "mmproj-NemoChonk-Nano-95B-A7B-Preview-BF16.gguf": {
+      "size": 3375478720,
+      "sha256": "73afb1538d1e1d8a46d317aab9096f86b02ca5f00cb0146cf77f840000cd74cf"
+    }
+  },
+  "expert_count": 384,
+  "expert_used_count": 10,
+  "expert_tensor_types": [
+    "IQ2_XXS",
+    "IQ2_XS",
+    "IQ2_S",
+    "IQ3_XXS",
+    "IQ3_S"
+  ],
+  "placement": {
+    "version": "0.3.6",
+    "runnable": false,
+    "reason": "The model shape does not have an RDNA4 planner."
+  },
+  "stock": {
+    "model": "compact",
+    "variant": "k384-stock-21-q4",
+    "tokens_per_reply": 1024,
+    "replies": 5,
+    "pooled_tps": 26.68334935055936,
+    "seconds": 192.70804964499985,
+    "peak_mib": 15417.61328125,
+    "hot_c": 78.0,
+    "rate_change_pct": 2.7556206919921777,
+    "growth": false,
+    "stable": false,
+    "idle": 491.4453125,
+    "trend": "cross_request_growth",
+    "rates": [
+      26.274426548440825,
+      26.630807663716467,
+      26.637057437854093,
+      26.887785365349018,
+      26.998450083111948
+    ],
+    "wall_tps": 26.575121317833855
+  },
+  "quality": {
+    "variant": "k384-stock-21-vision",
+    "peak_mib": 15543.035,
+    "hot_c": 81.0,
+    "checks": {
+      "trace": {
+        "prompt": 75,
+        "tokens": 237,
+        "finish": "stop",
+        "exact": true
+      },
+      "code": {
+        "prompt": 106,
+        "tokens": 238,
+        "finish": "stop",
+        "exact": true
+      },
+      "order": {
+        "prompt": 77,
+        "tokens": 280,
+        "finish": "stop",
+        "exact": true
+      },
+      "number": {
+        "prompt": 72,
+        "tokens": 328,
+        "finish": "stop",
+        "exact": true
+      },
+      "ledger": {
+        "prompt": 29188,
+        "tokens": 133,
+        "finish": "stop",
+        "exact": true
+      },
+      "vision": {
+        "prompt": 82,
+        "tokens": 81,
+        "finish": "stop",
+        "exact": true
+      }
+    }
+  }
+}

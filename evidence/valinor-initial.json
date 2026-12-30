@@ -1,0 +1,116 @@
+[
+  {
+    "label": "cascade:32@native",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "native",
+        "direct": false,
+        "valid": true,
+        "peak": 13366.977,
+        "hot": 78.0,
+        "idle": 429.6875,
+        "warm": false,
+        "prompts": [
+          60,
+          60
+        ],
+        "rates": [
+          49.93705636624491,
+          49.946674723232924
+        ],
+        "tps": 49.94186508163652
+      }
+    ]
+  },
+  {
+    "label": "cascade:32@val-auto",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "val-auto",
+        "direct": true,
+        "valid": true,
+        "peak": 14926.754,
+        "hot": 82.0,
+        "idle": 429.6875,
+        "warm": false,
+        "prompts": [
+          60,
+          60
+        ],
+        "rates": [
+          75.52393902154344,
+          75.97958518414428
+        ],
+        "tps": 75.7510769259591
+      }
+    ]
+  },
+  {
+    "label": "gemma:32@val-auto",
+    "launches": [
+      {
+        "model": "gemma",
+        "variant": "val-auto",
+        "direct": true,
+        "valid": true,
+        "peak": 3457.812,
+        "hot": 78.0,
+        "idle": 429.6875,
+        "warm": false,
+        "prompts": [
+          58,
+          58
+        ],
+        "rates": [
+          25.582651771144747,
+          28.05080777277738
+        ],
+        "tps": 26.759938786443836
+      }
+    ]
+  },
+  {
+    "label": "inkling:32@val-auto",
+    "launches": [
+      {
+        "model": "inkling",
+        "variant": "val-auto",
+        "direct": true,
+        "valid": false,
+        "peak": 411.984,
+        "hot": 72.0,
+        "idle": 411.9375,
+        "warm": false,
+        "prompts": [],
+        "rates": [],
+        "tps": null
+      }
+    ]
+  },
+  {
+    "label": "qwen38:32@val-auto",
+    "launches": [
+      {
+        "model": "qwen38",
+        "variant": "val-auto",
+        "direct": true,
+        "valid": true,
+        "peak": 14961.613,
+        "hot": 79.0,
+        "idle": 411.9375,
+        "warm": false,
+        "prompts": [
+          92,
+          92
+        ],
+        "rates": [
+          40.191923309252886,
+          45.54565092237066
+        ],
+        "tps": 42.70163520130795
+      }
+    ]
+  }
+]

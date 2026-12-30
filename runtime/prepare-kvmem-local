@@ -1,0 +1,38 @@
+#!/bin/bash
+# Reproduce the isolated Profile B checkout; never overwrite an existing source tree.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+mkdir -p Profiles/B/kvmem
+cd Profiles/B/kvmem
+[[ ! -e src ]] || { echo 'Existing source tree. Use build-kvmem-local.' >&2; exit 1; }
+fetch() {
+  if [[ ! -f $1 ]]; then
+    curl -fsSL --retry 2 "https://codeload.github.com/$2/tar.gz/$3" -o "$1.part"
+    printf '%s  %s\n' "$4" "$1.part" | sha256sum -c -
+    mv "$1.part" "$1"
+  fi
+  printf '%s  %s\n' "$4" "$1" | sha256sum -c -
+}
+fetch source.tar.gz kvmem/kvmem 10c129296b8c23c2b211823914c0679175efb160 d2abe89223d72dab068d9377b2cd5bf98a2dbf79e7c99a090742a33aa034b42f
+fetch ../../../build/kvmem-llama.tar.gz ggml-org/llama.cpp a946eb541a6d3051496bdcc451a0fa85772b8dfd f0e1db4245e8dec76f4ee30584ecd2468d7154d86d9f068ea8b55cb1f3569029
+stage=$(mktemp -d ./stage.XXXXXX)
+tar -xzf source.tar.gz -C "$stage" --strip-components=1
+mkdir -p "$stage/backends/llamacpp"
+tar -xzf ../../../build/kvmem-llama.tar.gz -C "$stage/backends/llamacpp" --strip-components=1
+(
+cd "$stage"
+python3 -B - <<'PY'
+import json,subprocess,hashlib,pathlib
+m=json.load(open('backends/versions.json'))['llamacpp']
+def git(*args):
+    return subprocess.check_output(['git','-C',m['path'],*args]).decode().strip()
+git('init','-q')
+git('add','-f','.')
+for patch in m['patches']:
+    p=pathlib.Path(patch['path']).resolve()
+    if hashlib.sha256(p.read_bytes()).hexdigest()!=patch['sha256']:raise SystemExit('Patch checksum mismatch')
+    git('apply','--index','--whitespace=nowarn',str(p))
+    if git('write-tree')!=patch['after_tree']:raise SystemExit('Unexpected tree after '+p.name)
+PY
+)
+mv -T "$stage" src

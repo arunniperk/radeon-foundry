@@ -1,5 +1,6 @@
 import React, { useState as state, useEffect as effect, useRef } from "react";
 import { createRoot } from "react-dom/client";
+import { Credits, engineName } from './branding.jsx';
 import {
   Activity,
   ArrowUp,
@@ -43,10 +44,10 @@ import {
 } from "lucide-react";
 const endpoint = "http://127.0.0.1:8000/v1/models";
 const models = [
-  ["Qwen4 35B", "A3B", "IQ2_XS", 12.3, 40, 48, 0.48],
+  ["Qwen4 35B", "A3B", "STQ 3-bit", 12.3, 40, 48, 0.48],
   ["Gemma 4 26B", "A4B", "Q4_0", 13.45, 30, 64, 0.52],
   ["Inkling 2 Mini", "MoE", "IQ3_XXS", 12.7, 36, 48, 0],
-  ["Nemotron Bolt", "A9B", "IQ2_XXS", 12.46, 48, 96, 1.61],
+  ["Nemotron Cascade-3 30B", "A3B", "IQ4_XS", 16.71, 52, 12, 0],
   ["Muse Glimmer 30B", "MoE", "Q4_K_M", 17.8, 48, 96, 0.71],
   ["Mistral 5 Nano", "A7B", "IQ3_XXS", 36.2, 64, 96, 0],
   ["Qwen3.8 122B", "MoE", "IQ2_XS", 43.9, 80, 128, 0],
@@ -452,7 +453,7 @@ function App() {
     (win
       ? env.map((e) => `$env:${e.split("=")[0]}='${e.split("=")[1]}'`).join("; ") + (env.length ? "; " : "")
       : env.join(" ") + (env.length ? " " : "")) +
-    (win ? ".\\llama-server.exe" : "./llama-server") +
+    (win ? "& $env:RF_SERVER" : '"$RF_SERVER"') +
     ` -m "${m.file}" --host 127.0.0.1 --port 8000 --device ${c.backend === "ROCm" ? "ROCm0" : c.backend + c.gpu} -ngl ${c.ngl} -c ${limit * c.slots} -np ${c.slots} -ctk ${c.kv} -ctv ${c.kv} -fa ${c.fa ? "on" : "off"} -b ${c.batch} -ub ${c.ub}` +
     (c.mm ? ' --mmproj "mmproj-' + m.file + '"' : "") +
     (c.extra ? " " + c.extra : "");
@@ -603,6 +604,7 @@ function App() {
           <span className="chip">{v.active}</span>
           {!!v.vision && <Image size={14} aria-label="Vision available" />}
         </span>
+        <small>{engineName(v)}</small>
         <span className={"row fit " + color}>
           <i className="dot" />
           {status}
@@ -641,7 +643,7 @@ function App() {
   const capacity = (
     <div className="section stack">
       <div className="between">
-        <h2>{c.virtual ? "VRAM · KVMem" : "VRAM plan"}</h2>
+        <h2>{c.virtual ? "VRAM · RF Memory" : "VRAM plan"}</h2>
         <output>
           {fmt(p.used)} / {p.cap} GiB
         </output>
@@ -710,7 +712,7 @@ function App() {
       )}
       {!c.virtual && c.ctx >= 16 && (
         <button className="pill" onClick={() => update({ virtual: true, work: 8, slots: 1 })}>
-          Use KVMem · 8K
+          Use RF Memory · 8K
         </button>
       )}
       {hot ? (
@@ -750,7 +752,7 @@ function App() {
     <div className="section stack">
       <div className="between">
         <h2 className="row">
-          <Database size={15} /> KVMem
+          <Database size={15} /> RF Memory
         </h2>
         <Switch label="Virtualize KV" value={c.virtual} set={(virtual) => update({ virtual, slots: 1, disk: 0 })} />
       </div>
@@ -976,7 +978,7 @@ function App() {
                     <div className="stack py-10">
                       <h1>Start a local conversation</h1>
                       <p className="muted">
-                        {m.name} · {c.backend} · GPU {c.gpu} · Simulated responses
+                        {m.name} · {engineName(m)} · {c.backend} · GPU {c.gpu} · Simulated responses
                       </p>
                       <button className="pill" onClick={() => D(intro)}>
                         Explore my context budget
@@ -1288,7 +1290,7 @@ function App() {
                           <select
                             value={c[k]}
                             disabled={c.virtual && k === 'slots'}
-                            title={c.virtual && k === 'slots' ? 'This KVMem preview uses one sequence.' : v}
+                            title={c.virtual && k === 'slots' ? 'This RF Memory preview uses one sequence.' : v}
                             onChange={(e) => {
                               let n = +e.target.value;
                               update({ [k]: n, ...(k === "batch" ? { ub: Math.min(n, c.ub) } : {}) });
@@ -1338,13 +1340,13 @@ function App() {
                       </div>
                       <pre className="box p-3 whitespace-pre-wrap break-all">
                         {c.virtual
-                          ? "KVMem plan only · requires a compatible patched worker. No stock command available."
+                          ? "RF Memory plan only · requires a compatible patched worker. No stock command available."
                           : c.backend === "DirectML"
-                            ? "DirectML needs a separate Windows runtime. No llama-server command available."
+                            ? "DirectML needs a separate Windows runtime. No launch command available."
                             : command}
                       </pre>
                       <small>
-                        Illustrative device aliases and filenames. Verify the installed build before use.
+                        Set RF_SERVER to your server executable. Verify the example device aliases and filenames before use.
                       </small>
                     </div>
                   </>
@@ -1385,6 +1387,7 @@ function App() {
           <span className="sep" /> {c.backend} · {on ? "Server ready" : "Server stopped"}
         </div>
         <div className="row">
+          <Credits copy={copy} />
           <span>Ctrl K · Models</span>
           <span>Ctrl I · Inspector</span>
           <span className="sep" />

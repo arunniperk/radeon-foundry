@@ -1,6 +1,6 @@
 # Lightweight inference on the RX 9070 XT
 
-Linux x86-64, Ryzen 7 5800X, 64 GB RAM, one RX 9070 XT 16 GB driving the desktop. All three [pinned GGUFs](../../reference.tsv) use Q4_K_M. The test reused the existing [llama.cpp HIP build](../../build-llama) at `18e1bd7e513971330432b4d0f5b217cf5237dbc1`, gfx1201. No speculative decoder. These results cover this machine only.
+Linux x86-64, Ryzen 7 5800X, 64 GB RAM, one RX 9070 XT 16 GB driving the desktop. All three [pinned GGUFs](../../runtime/reference.tsv) use Q4_K_M. The test reused the existing [llama.cpp HIP build](../../runtime/build-llama) at `18e1bd7e513971330432b4d0f5b217cf5237dbc1`, gfx1201. No speculative decoder. These results cover this machine only.
 
 | Model | Baseline median | Trial median | Baseline mean | Trial mean | Exact number, baseline / trial |
 |---|---:|---:|---:|---:|---:|

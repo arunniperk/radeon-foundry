@@ -1,0 +1,70 @@
+{
+  "qwen4-35b": {
+    "backend": "caldera",
+    "format": "STQ 3-bit",
+    "weights": [
+      "Qwen4-35B/STQ/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"
+    ],
+    "reason": "Native STQ pack with embedded DFlash2"
+  },
+  "inkling-2-mini": {
+    "backend": "saloqt",
+    "format": "IQ3_XXS",
+    "weights": [
+      "Inkling-2-Mini/Optimized/ie-fast.gguf"
+    ],
+    "reason": "Inkling loop architecture with DSpark verification"
+  },
+  "gemma4-26b": {
+    "backend": "boosts",
+    "format": "QAT Q4_0",
+    "weights": [
+      "Gemma-4-26B/gemma-4-26B_q4_0-it.gguf"
+    ],
+    "reason": "HTTP serving; faster RF HIP MoE is standalone only"
+  },
+  "nemotron-cascade-3-30b": {
+    "backend": "llama",
+    "format": "IQ4_XS",
+    "weights": [
+      "Nemotron-Cascade-3-30B-A3B/Nemotron-Labs-Cascade-3-30B-A3B-IQ4_XS.gguf"
+    ],
+    "reason": "Desktop headroom; RF HIP Adaptive Q4 draft left only 51 MiB to the guard"
+  },
+  "qwen38-122b": {
+    "backend": "strata",
+    "format": "IQ2_XS",
+    "weights": [
+      "Qwen3.8-Flash-Next-122B/pack/dense.bin",
+      "Qwen3.8-Flash-Next-122B/pack/experts.bin"
+    ],
+    "reason": "Prepared RF HIP Hybrid expert pack and compatible MTP"
+  },
+  "muse-glimmer-30b": {
+    "backend": "exl3",
+    "format": "3.0 bpw",
+    "needs": [
+      "tabby"
+    ],
+    "weights": [
+      "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/model-00001-of-00002.safetensors",
+      "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/model-00002-of-00002.safetensors"
+    ],
+    "reason": "RF Serving with DFlash2 and quantized KV"
+  },
+  "mistral5-nano-95b": {
+    "backend": "exl3",
+    "format": "2.60 bpw",
+    "needs": [
+      "tabby"
+    ],
+    "weights": [
+      "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00001-of-00005.safetensors",
+      "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00002-of-00005.safetensors",
+      "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00003-of-00005.safetensors",
+      "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00004-of-00005.safetensors",
+      "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00005-of-00005.safetensors"
+    ],
+    "reason": "2.60 bpw with CPU experts; no speculative draft"
+  }
+}

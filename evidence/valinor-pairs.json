@@ -1,0 +1,482 @@
+[
+  {
+    "label": "cascade-pair",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "val-dflash",
+        "direct": true,
+        "valid": true,
+        "peak": 15808.98,
+        "hot": 82.0,
+        "idle": 398.1875,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          108.12364779382311,
+          111.53841457138721,
+          126.6280304699472
+        ],
+        "tps": 114.8926220068675
+      },
+      {
+        "model": "cascade",
+        "variant": "native",
+        "direct": false,
+        "valid": true,
+        "peak": 13297.113,
+        "hot": 78.0,
+        "idle": 359.09375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          54.06153820137315,
+          54.33028287117541,
+          54.40485187042604
+        ],
+        "tps": 54.265156422628706
+      },
+      {
+        "model": "cascade",
+        "variant": "native",
+        "direct": false,
+        "valid": true,
+        "peak": 13294.777,
+        "hot": 74.0,
+        "idle": 357.09375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          50.816259136495155,
+          50.850561384232805,
+          51.14636093641938
+        ],
+        "tps": 50.93729688462413
+      },
+      {
+        "model": "cascade",
+        "variant": "val-dflash",
+        "direct": true,
+        "valid": true,
+        "peak": 15787.793,
+        "hot": 81.0,
+        "idle": 355.09375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          118.32986247825993,
+          141.05068559181723,
+          135.8463446377942
+        ],
+        "tps": 130.99372591699128
+      }
+    ],
+    "first": 122.41600856760486,
+    "second": 52.54859171614857,
+    "paired_pct": [
+      -52.768806669426425,
+      -61.11470490052149
+    ],
+    "matched": true
+  },
+  {
+    "label": "qwen4-pair",
+    "launches": [
+      {
+        "model": "qwen4",
+        "variant": "packed115",
+        "direct": false,
+        "valid": true,
+        "peak": 15157.309,
+        "hot": 86.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          62,
+          62,
+          62
+        ],
+        "rates": [
+          172.5,
+          160.8,
+          186.7
+        ],
+        "tps": 172.68976606597823
+      },
+      {
+        "model": "qwen4",
+        "variant": "width7",
+        "direct": false,
+        "valid": true,
+        "peak": 15157.32,
+        "hot": 87.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          62,
+          62,
+          62
+        ],
+        "rates": [
+          172.3,
+          160.6,
+          186.7
+        ],
+        "tps": 172.54600910382223
+      },
+      {
+        "model": "qwen4",
+        "variant": "width7",
+        "direct": false,
+        "valid": true,
+        "peak": 15157.312,
+        "hot": 87.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          62,
+          62,
+          62
+        ],
+        "rates": [
+          172.3,
+          161.0,
+          186.5
+        ],
+        "tps": 172.64258473928194
+      },
+      {
+        "model": "qwen4",
+        "variant": "packed115",
+        "direct": false,
+        "valid": true,
+        "peak": 15157.309,
+        "hot": 88.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          62,
+          62,
+          62
+        ],
+        "rates": [
+          172.3,
+          160.8,
+          186.6
+        ],
+        "tps": 172.59439422316143
+      }
+    ],
+    "first": 172.64206697311653,
+    "second": 172.5942834117584,
+    "paired_pct": [
+      -0.08324579124224796,
+      0.027921252215290515
+    ],
+    "matched": true
+  },
+  {
+    "label": "glimmer-pair",
+    "launches": [
+      {
+        "model": "glimmer",
+        "variant": "15-tuned",
+        "direct": false,
+        "valid": true,
+        "peak": 14385.5,
+        "hot": 88.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          191,
+          191,
+          191
+        ],
+        "rates": [
+          103.53892821031344,
+          103.43434343434343,
+          103.2258064516129
+        ],
+        "tps": 103.39952877818916
+      },
+      {
+        "model": "glimmer",
+        "variant": "15-adaptive",
+        "direct": false,
+        "valid": true,
+        "peak": 14389.301,
+        "hot": 90.0,
+        "idle": 855.33203125,
+        "warm": true,
+        "prompts": [
+          191,
+          191,
+          191
+        ],
+        "rates": [
+          88.73483535528597,
+          102.2977022977023,
+          92.66968325791855
+        ],
+        "tps": 94.23312883435582
+      },
+      {
+        "model": "glimmer",
+        "variant": "15-adaptive",
+        "direct": false,
+        "valid": true,
+        "peak": 14389.301,
+        "hot": 90.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          191,
+          191,
+          191
+        ],
+        "rates": [
+          89.12097476066144,
+          102.50250250250251,
+          92.7536231884058
+        ],
+        "tps": 94.4649446494465
+      },
+      {
+        "model": "glimmer",
+        "variant": "15-tuned",
+        "direct": false,
+        "valid": true,
+        "peak": 14385.5,
+        "hot": 90.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          191,
+          191,
+          191
+        ],
+        "rates": [
+          103.32996972754793,
+          103.12185297079557,
+          103.12185297079557
+        ],
+        "tps": 103.19113201209271
+      }
+    ],
+    "first": 103.29522528581036,
+    "second": 94.34889434889435,
+    "paired_pct": [
+      -8.86503067484663,
+      -8.456334563345635
+    ],
+    "matched": false
+  },
+  {
+    "label": "compact-pair",
+    "launches": [
+      {
+        "model": "compact",
+        "variant": "0-352-stock",
+        "direct": false,
+        "valid": true,
+        "peak": 13982.363,
+        "hot": 84.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          56,
+          56,
+          56
+        ],
+        "rates": [
+          77.51703255109766,
+          84.21052631578948,
+          79.31835786212238
+        ],
+        "tps": 80.25078369905957
+      },
+      {
+        "model": "compact",
+        "variant": "0-368-stock",
+        "direct": false,
+        "valid": true,
+        "peak": 13198.129,
+        "hot": 84.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          56,
+          56,
+          56
+        ],
+        "rates": [
+          83.45558272208639,
+          83.2520325203252,
+          83.18440292445166
+        ],
+        "tps": 83.29718004338395
+      },
+      {
+        "model": "compact",
+        "variant": "0-368-stock",
+        "direct": false,
+        "valid": true,
+        "peak": 13222.145,
+        "hot": 84.0,
+        "idle": 721.6171875,
+        "warm": true,
+        "prompts": [
+          56,
+          56,
+          56
+        ],
+        "rates": [
+          83.93442622950819,
+          81.92,
+          83.86568386568386
+        ],
+        "tps": 83.2294771064752
+      },
+      {
+        "model": "compact",
+        "variant": "0-352-stock",
+        "direct": false,
+        "valid": true,
+        "peak": 14113.75,
+        "hot": 86.0,
+        "idle": 279.1796875,
+        "warm": true,
+        "prompts": [
+          56,
+          56,
+          56
+        ],
+        "rates": [
+          88.12392426850258,
+          84.00328137817884,
+          87.59623609923011
+        ],
+        "tps": 86.53521126760563
+      }
+    ],
+    "first": 83.27460016264571,
+    "second": 83.26331481230518,
+    "paired_pct": [
+      3.7960954446854656,
+      -3.820102953129245
+    ],
+    "matched": false
+  },
+  {
+    "label": "inkling-pair",
+    "launches": [
+      {
+        "model": "inkling",
+        "variant": "p65",
+        "direct": false,
+        "valid": true,
+        "peak": 13841.035,
+        "hot": 85.0,
+        "idle": 352.84375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          182.9,
+          183.0,
+          182.9
+        ],
+        "tps": 182.93332118783022
+      },
+      {
+        "model": "inkling",
+        "variant": "greedy",
+        "direct": false,
+        "valid": true,
+        "peak": 13827.211,
+        "hot": 86.0,
+        "idle": 303.2109375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          165.4,
+          165.5,
+          165.4
+        ],
+        "tps": 165.43331990330378
+      },
+      {
+        "model": "inkling",
+        "variant": "greedy",
+        "direct": false,
+        "valid": true,
+        "peak": 13841.004,
+        "hot": 87.0,
+        "idle": 289.4609375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          167.1,
+          168.9,
+          167.0
+        ],
+        "tps": 167.66213712211947
+      },
+      {
+        "model": "inkling",
+        "variant": "p65",
+        "direct": false,
+        "valid": true,
+        "peak": 13840.965,
+        "hot": 87.0,
+        "idle": 299.2109375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          183.3,
+          182.6,
+          182.6
+        ],
+        "tps": 182.8327385287691
+      }
+    ],
+    "first": 182.88301602859755,
+    "second": 166.54027175205923,
+    "paired_pct": [
+      -9.566327867932811,
+      -8.297530042335666
+    ],
+    "matched": true
+  }
+]

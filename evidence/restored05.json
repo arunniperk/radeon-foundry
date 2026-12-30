@@ -1,0 +1,243 @@
+{
+  "attempts": [
+    {
+      "model": "qwen38",
+      "variant": "restored05",
+      "admitted": false
+    },
+    {
+      "model": "glimmer",
+      "variant": "restored05",
+      "tokens_per_reply": 1024,
+      "replies": 12,
+      "pooled_tps": 95.48527469111819,
+      "seconds": 131.06201510099982,
+      "peak_mib": 15015.0546875,
+      "hot_c": 93.0,
+      "rate_change_pct": -9.330406147091097,
+      "growth": false,
+      "memory_trend": {
+        "status": "cross_request_growth",
+        "replies": 12,
+        "stable": false,
+        "phases": {
+          "start": {
+            "net_mib": -2.98828125,
+            "median_shift_mib": 28.474609375,
+            "tail_mib": -1.984375,
+            "span_mib": 38.6015625,
+            "growth": false,
+            "uncertain": true
+          },
+          "min": {
+            "net_mib": -16.72265625,
+            "median_shift_mib": 10.25390625,
+            "tail_mib": -9.734375,
+            "span_mib": 38.36328125,
+            "growth": false,
+            "uncertain": true
+          },
+          "last": {
+            "net_mib": 77.53515625,
+            "median_shift_mib": 28.41796875,
+            "tail_mib": 64.7734375,
+            "span_mib": 80.56640625,
+            "growth": true,
+            "uncertain": true
+          },
+          "peak": {
+            "net_mib": 79.4921875,
+            "median_shift_mib": 57.373046875,
+            "tail_mib": 66.73046875,
+            "span_mib": 163.89453125,
+            "growth": true,
+            "uncertain": true
+          }
+        },
+        "retained_mib": 77.578125,
+        "flagged_replies": 0
+      },
+      "stable": false,
+      "drm_end_mib": [
+        13959.664,
+        13959.723,
+        13959.777,
+        13959.836,
+        13959.891,
+        13959.945,
+        13960.004,
+        13960.059,
+        13960.117,
+        13960.18,
+        13960.234,
+        13960.293
+      ],
+      "warmup_count": 2,
+      "reference_tps": 95.34,
+      "vs_reference_pct": 0.15,
+      "sustained_pass": false,
+      "admitted": true
+    },
+    {
+      "model": "qwen4",
+      "variant": "restored05",
+      "tokens_per_reply": 1024,
+      "replies": 20,
+      "pooled_tps": 169.25153433837434,
+      "seconds": 125.59038209000005,
+      "peak_mib": 15833.0078125,
+      "hot_c": 93.0,
+      "rate_change_pct": 1.5467889748155939,
+      "growth": false,
+      "memory_trend": {
+        "status": "cross_request_growth",
+        "replies": 20,
+        "stable": false,
+        "phases": {
+          "start": {
+            "net_mib": 20.40625,
+            "median_shift_mib": -10.42578125,
+            "tail_mib": 30.98046875,
+            "span_mib": 67.01953125,
+            "growth": false,
+            "uncertain": true
+          },
+          "min": {
+            "net_mib": 19.90625,
+            "median_shift_mib": 0.43359375,
+            "tail_mib": 27.5,
+            "span_mib": 66.4765625,
+            "growth": false,
+            "uncertain": true
+          },
+          "last": {
+            "net_mib": 23.90625,
+            "median_shift_mib": 11.044921875,
+            "tail_mib": 19.21484375,
+            "span_mib": 67.01953125,
+            "growth": true,
+            "uncertain": true
+          },
+          "peak": {
+            "net_mib": 20.40625,
+            "median_shift_mib": 3.197265625,
+            "tail_mib": 20.96484375,
+            "span_mib": 81.78515625,
+            "growth": false,
+            "uncertain": true
+          }
+        },
+        "retained_mib": 18.65625,
+        "flagged_replies": 0
+      },
+      "stable": false,
+      "drm_end_mib": [
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14590.418,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145,
+        14592.145
+      ],
+      "warmup_count": 2,
+      "reference_tps": 174.07,
+      "vs_reference_pct": -2.77,
+      "sustained_pass": false,
+      "admitted": true
+    },
+    {
+      "model": "qwen38",
+      "variant": "restored05",
+      "admitted": false
+    },
+    {
+      "model": "qwen38",
+      "variant": "fallback05",
+      "tokens_per_reply": 1024,
+      "replies": 9,
+      "pooled_tps": 78.27914761913102,
+      "seconds": 124.47636911099971,
+      "peak_mib": 15036.66796875,
+      "hot_c": 84.0,
+      "rate_change_pct": -0.09721467641661263,
+      "growth": true,
+      "memory_trend": {
+        "status": "cross_request_growth",
+        "replies": 9,
+        "stable": false,
+        "phases": {
+          "start": {
+            "net_mib": 180.0546875,
+            "median_shift_mib": 148.0859375,
+            "tail_mib": 184.79296875,
+            "span_mib": 226.67578125,
+            "growth": true,
+            "uncertain": true
+          },
+          "min": {
+            "net_mib": 18.0546875,
+            "median_shift_mib": 48.66796875,
+            "tail_mib": 36.51171875,
+            "span_mib": 178.26171875,
+            "growth": true,
+            "uncertain": true
+          },
+          "last": {
+            "net_mib": 122.46875,
+            "median_shift_mib": 164.1171875,
+            "tail_mib": 12.51953125,
+            "span_mib": 226.67578125,
+            "growth": true,
+            "uncertain": true
+          },
+          "peak": {
+            "net_mib": 156.23046875,
+            "median_shift_mib": 180.7109375,
+            "tail_mib": 44.11328125,
+            "span_mib": 239.8203125,
+            "growth": true,
+            "uncertain": true
+          }
+        },
+        "retained_mib": 133.18359375,
+        "flagged_replies": 4
+      },
+      "stable": false,
+      "drm_end_mib": [
+        13832.145,
+        13833.828,
+        13835.52,
+        13836.781,
+        13837.527,
+        13837.965,
+        13839.551,
+        13839.84,
+        13840.465
+      ],
+      "warmup_count": 2,
+      "reference_tps": 82.77,
+      "vs_reference_pct": -5.43,
+      "sustained_pass": false,
+      "admitted": true
+    }
+  ],
+  "blocked": [
+    "qwen38"
+  ],
+  "complete": false,
+  "passed": false
+}

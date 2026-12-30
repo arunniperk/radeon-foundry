@@ -4,7 +4,9 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('foundry', {
   snapshot: () => ipcRenderer.invoke('foundry:snapshot'),
-  load: (modelId, windowK) => ipcRenderer.invoke('foundry:load', modelId, windowK),
+  server: action => ipcRenderer.invoke('foundry:server', action),
+  downloads: (id, profile) => ipcRenderer.invoke('foundry:downloads', id, profile),
+  load: (modelId, windowK, standard) => ipcRenderer.invoke('foundry:load', modelId, windowK, standard),
   unload: () => ipcRenderer.invoke('foundry:unload'),
   chat: options => ipcRenderer.invoke('foundry:chat', options),
   cancel: () => ipcRenderer.invoke('foundry:cancel'),

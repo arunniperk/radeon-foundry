@@ -48,7 +48,7 @@ The GPU cached experts backed by host memory. The workload was warm, with no con
 
 ## What was timed
 
-Each of the 38 historical launches served a single request at a time, temperature 0, seed 42 except Glimmer (no explicit seed). All 38 adventure requests reached 1,024 generated tokens. Output may include reasoning. No generated program was executed or graded. Qwen3.8, Gemma and Qwen4 ran the [five short checks](../../prompts.py) then adventure; all 90 short checks passed. Qwen3.8 also ran four prefix probes first. Additional workloads are described below. The common adventure prompt was:
+Each of the 38 historical launches served a single request at a time, temperature 0, seed 42 except Glimmer (no explicit seed). All 38 adventure requests reached 1,024 generated tokens. Output may include reasoning. No generated program was executed or graded. Qwen3.8, Gemma and Qwen4 ran the [five short checks](../../runtime/prompts.py) then adventure; all 90 short checks passed. Qwen3.8 also ran four prefix probes first. Additional workloads are described below. The common adventure prompt was:
 
 > Write a self-contained Python implementation of a text adventure game with at least 12 rooms, an inventory, NPC dialogue, puzzles, and save/load. Include the complete runnable code and unit tests.
 
@@ -63,7 +63,7 @@ python3 verify.py
 
 ## Reproduction
 
-Use the checkout containing this directory for the public equivalents of the development launchers. See [host prerequisites](../../README.md), [model revisions and hashes](../../models.tsv) and [engine pins](../../engines.tsv). In a fresh checkout, select one profile and review the download plan first:
+Use the checkout containing this directory for the public equivalents of the development launchers. See [host prerequisites](../../README.md), [model revisions and hashes](../../runtime/models.tsv) and [engine pins](../../runtime/engines.tsv). In a fresh checkout, select one profile and review the download plan first:
 
 ```sh
 profile=qwen4  # or gemma, qwen38, inkling, compact, glimmer. For Bolt see below.
@@ -103,7 +103,7 @@ The model exceeds VRAM. The GPU expert cache uses mapped files backed by host me
 
 ## Gemma
 
-Gemma 4 26B A4B IT QAT Q4_0 with Q4_0 assistant, [RDNA Boosts r595](../../build-llama) `6447e29982630499502115dcbd9c6bc3d7ad1b9c`, 8,192 context, F16 KV, Flash Attention, microbatch 256, adaptive MTP ceiling four. Automatic fit, 1,536 MiB target. The target weights fit the nominal board capacity; the retained log does not establish full GPU residency of every layer and the assistant. Host placement can vary. A later desktop repeat exceeded the guard.
+Gemma 4 26B A4B IT QAT Q4_0 with Q4_0 assistant, [RDNA Boosts r595](../../runtime/build-llama) `6447e29982630499502115dcbd9c6bc3d7ad1b9c`, 8,192 context, F16 KV, Flash Attention, microbatch 256, adaptive MTP ceiling four. Automatic fit, 1,536 MiB target. The target weights fit the nominal board capacity; the retained log does not establish full GPU residency of every layer and the assistant. Host placement can vary. A later desktop repeat exceeded the guard.
 
 ```sh
 bash build-llama boosts
@@ -154,7 +154,7 @@ STQ_PROFILE=off STQ_RESERVE=1536 WIDTH=8 ./run.sh qwen4
 STQ_PROFILE=use STQ_RESERVE=1536 WIDTH=8 ./run.sh qwen4
 ```
 
-Order B/A/A/B then A/B/B/A. The coding prompt was held out of learning. The generated programs differed. Short end-to-end throughput declined 4.3% in the broader [comparison](../../OPTIMIZATIONS.md). Automatic placement remains the default.
+Order B/A/A/B then A/B/B/A. The coding prompt was held out of learning. The generated programs differed. Short end-to-end throughput declined 4.3% in the broader [comparison](../../docs/OPTIMIZATIONS.md). Automatic placement remains the default.
 
 ## Inkling
 
@@ -164,7 +164,7 @@ Inkling 2 Mini AD IQ3_XXS with Q4_K output head and DSpark draft. SaloQT `48cd5b
 python3 ie-bench.py 32:5:p0.7:verify 32:6:p0.7:verify 32:6:p0.7:verify 32:5:p0.7:verify
 ```
 
-The development harness also asked a SQLite question after adventure, before the exact-count and context probes. Both coding requests exhausted the budget on reasoning. Greedy depth 6 won here; the [sampled comparison](../../OPTIMIZATIONS.md) favored depth 5.
+The development harness also asked a SQLite question after adventure, before the exact-count and context probes. Both coding requests exhausted the budget on reasoning. Greedy depth 6 won here; the [sampled comparison](../../docs/OPTIMIZATIONS.md) favored depth 5.
 
 ## Compact
 
@@ -191,7 +191,7 @@ Main/development/development/main compared two harness revisions on the same ins
 
 ## Bolt
 
-Nemotron 3.5 Bolt REAP50 IQ2_XXS (74B parent, 40.94B stored tensor elements), llama.cpp `18e1bd7e` HIP, 8,192 context, microbatch 128, Q8_0 KV and Flash Attention. Experts in the first four layers ran on CPU. LiLiCorr depth 4 peaked at 15,575.65 MiB including desktop. See [Bolt setup](../../BOLT.md) for local weights, prerequisites and file hashes. Their upstream provenance remains unconfirmed.
+Nemotron 3.5 Bolt REAP50 IQ2_XXS (74B parent, 40.94B stored tensor elements), llama.cpp `18e1bd7e` HIP, 8,192 context, microbatch 128, Q8_0 KV and Flash Attention. Experts in the first four layers ran on CPU. LiLiCorr depth 4 peaked at 15,575.65 MiB including desktop. See [Bolt setup](../../docs/BOLT.md) for local weights, prerequisites and file hashes. Their upstream provenance remains unconfirmed.
 
 ```sh
 BOLT_DIR=/path/to/ggufs BOLT_DEPTH=4 BOLT_CPU_MOE=4 ./run.sh bolt

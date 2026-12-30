@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Qwen4 35B A3B · Direct coding · 214.63 decode tok/s</title>
+<desc id="desc">22 changing requests per run · 1,024 tokens each. Thinking disabled. End-to-end rates were 204.60 and 203.58 tok/s. Use Standard for reasoning tasks.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#22262e"/><stop offset="1" stop-color="#101116"/></linearGradient>
+<linearGradient id="speed"><stop stop-color="#c71935"/><stop offset="1" stop-color="#ff5159"/></linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 0H1200V6H0Z M52 63l14-28h12L64 63Zm18 0 14-28h12L82 63Zm18 0 14-28h12l-14 28Z" fill="#ff3949"/>
+<path d="M52 87H1148M52 202H1148M52 559H1148M536 237V407" stroke="#424651"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="129" y="58" fill="#f7f8fa" font-size="25" font-weight="700" text-anchor="start">RADEON FOUNDRY</text>
+<text x="1148" y="57" fill="#b9c1ce" font-size="18" font-weight="700" text-anchor="end">v0.5   /   HIGH SPEED   01 OF 05</text>
+<text x="52" y="159" fill="#f7f8fa" font-size="49" font-weight="700" text-anchor="start">Qwen4 35B A3B</text>
+<text x="1148" y="137" fill="#ff5962" font-size="18" font-weight="700" text-anchor="end">32K CONTEXT</text>
+<text x="1148" y="169" fill="#f7f8fa" font-size="24" font-weight="700" text-anchor="end">Direct coding</text>
+<text x="52" y="342" fill="#f7f8fa" font-size="125" font-weight="700" text-anchor="start">214.63</text>
+<text x="58" y="390" fill="#ff5962" font-size="25" font-weight="700" text-anchor="start">Decode tokens per second</text>
+<text x="579" y="269" fill="#f7f8fa" font-size="22" font-weight="700" text-anchor="start">Run 1</text>
+<text x="1148" y="269" fill="#f7f8fa" font-size="22" font-weight="700" text-anchor="end">214.63 tok/s</text>
+<path d="M579 285h569v17H579Z" fill="#363b46"/><path d="M579 285h488.50l-8 17H579Z" fill="url(#speed)"/>
+<text x="579" y="360" fill="#f7f8fa" font-size="22" font-weight="700" text-anchor="start">Run 2</text>
+<text x="1148" y="360" fill="#f7f8fa" font-size="22" font-weight="700" text-anchor="end">213.48 tok/s</text>
+<path d="M579 376h569v17H579Z" fill="#363b46"/><path d="M579 376h485.88l-8 17H579Z" fill="url(#speed)"/>
+<path d="M52 446H1148V534H52Z" fill="#292c34"/><path d="M52 446v88" stroke="#ff3949" stroke-width="5"/>
+<text x="73" y="482" fill="#f7f8fa" font-size="26" font-weight="700" text-anchor="start">Thinking disabled</text>
+<text x="73" y="515" fill="#b9c1ce" font-size="19" font-weight="400" text-anchor="start">End-to-end rates were 204.60 and 203.58 tok/s. Use Standard for reasoning tasks.</text>
+<text x="52" y="601" fill="#f7f8fa" font-size="19" font-weight="700" text-anchor="start">RF HIP Direct   /   RX 9070 XT 16 GB</text>
+<text x="1148" y="601" fill="#b9c1ce" font-size="19" font-weight="400" text-anchor="end">22 changing requests per run · 1,024 tokens each</text>
+</g></svg>

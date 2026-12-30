@@ -1,0 +1,163 @@
+{
+  "reference": "v0.3",
+  "generated_per_request": 1024,
+  "alternating_greeting": [
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        86.3,
+        179.1
+      ],
+      "exact": true,
+      "peak": 15313.79296875,
+      "hot": 80.0
+    },
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        83.7,
+        83.1
+      ],
+      "exact": true,
+      "peak": 15229.75,
+      "hot": 78.0
+    },
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        177.9,
+        184.4
+      ],
+      "exact": true,
+      "peak": 15299.84375,
+      "hot": 83.0
+    },
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        76.0,
+        80.7
+      ],
+      "exact": true,
+      "peak": 15229.5078125,
+      "hot": 78.0
+    },
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        154.8,
+        176.1
+      ],
+      "exact": true,
+      "peak": 15313.8046875,
+      "hot": 84.0
+    },
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        72.7,
+        84.4
+      ],
+      "exact": true,
+      "peak": 15230.125,
+      "hot": 80.0
+    }
+  ],
+  "qwen38_original_warmup": [
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        74.1
+      ],
+      "exact": true,
+      "documents": 4,
+      "short": 5,
+      "peak": 15248.85546875,
+      "hot": 80.0
+    },
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        83.7
+      ],
+      "exact": true,
+      "documents": 4,
+      "short": 5,
+      "peak": 15248.140625,
+      "hot": 79.0
+    },
+    {
+      "model": "qwen38-122b",
+      "profile": "Profile A \u00b7 MTP-4 \u00b7 4K checkpoints",
+      "context": 32768,
+      "rates": [
+        87.6
+      ],
+      "exact": true,
+      "documents": 4,
+      "short": 5,
+      "peak": 15243.90234375,
+      "hot": 80.0
+    }
+  ],
+  "qwen4_consecutive": [
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        120.9,
+        179.1
+      ],
+      "exact": true,
+      "documents": 0,
+      "short": 0,
+      "peak": 15314.34375,
+      "hot": 84.0
+    },
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        162.1,
+        181.0
+      ],
+      "exact": true,
+      "documents": 0,
+      "short": 0,
+      "peak": 15313.32421875,
+      "hot": 85.0
+    },
+    {
+      "model": "qwen4-35b",
+      "profile": "Profile A \u00b7 DFlash2-8 \u00b7 NVFP4",
+      "context": 32768,
+      "rates": [
+        163.0,
+        180.9
+      ],
+      "exact": true,
+      "documents": 0,
+      "short": 0,
+      "peak": 15313.08984375,
+      "hot": 85.0
+    }
+  ]
+}

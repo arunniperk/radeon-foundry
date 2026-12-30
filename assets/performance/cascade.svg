@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">Radeon Foundry · Cascade-3 30B A3B · RF HIP Standard + Adaptive</title>
+<desc id="desc">32K decode, tokens per second. Frozen v0.3: No v0.3 measurement. v0.5 Capped Q4 assistant: 129.22. 12 replies in 96.61 seconds. Board memory peaked at 15,121 MiB with no sustained growth.. Cascade-3 joined the lineup in v0.5. The capped assistant is opt-in at 32K. There is no earlier Cascade-3 result to compare.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#22262e"/><stop offset="1" stop-color="#101116"/></linearGradient>
+<linearGradient id="speed"><stop stop-color="#c71935"/><stop offset="1" stop-color="#ff5159"/></linearGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<path d="M0 0H1200V6H0Z M52 63l14-28h12L64 63Zm18 0 14-28h12L82 63Zm18 0 14-28h12l-14 28Z" fill="#ff3949"/>
+<path d="M52 87H1148M52 202H1148M52 559H1148" stroke="#424651"/>
+<g font-family="Arial, Liberation Sans, sans-serif">
+<text x="129" y="58" fill="#f7f8fa" font-size="25" font-weight="700" text-anchor="start">RADEON FOUNDRY</text>
+<text x="1148" y="57" fill="#b9c1ce" font-size="18" font-weight="700" text-anchor="end">v0.5     /     PERFORMANCE     04   OF   07</text>
+<text x="52" y="159" fill="#f7f8fa" font-size="51" font-weight="700" text-anchor="start">Cascade-3 30B A3B</text>
+<text x="1148" y="137" fill="#ff5962" font-size="18" font-weight="700" text-anchor="end">32K CONTEXT</text>
+<text x="1148" y="169" fill="#f7f8fa" font-size="24" font-weight="700" text-anchor="end">Decode · tokens/s</text>
+<path d="M302.0 247v136" stroke="#393e49"/>
+<text x="302.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">0</text>
+<path d="M442.0 247v136" stroke="#393e49"/>
+<text x="442.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">50</text>
+<path d="M582.0 247v136" stroke="#393e49"/>
+<text x="582.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">100</text>
+<path d="M722.0 247v136" stroke="#393e49"/>
+<text x="722.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">150</text>
+<path d="M862.0 247v136" stroke="#393e49"/>
+<text x="862.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">200</text>
+<path d="M1002.0 247v136" stroke="#393e49"/>
+<text x="1002.0" y="234" fill="#b9c1ce" font-size="16" font-weight="400" text-anchor="middle">250</text>
+<text x="52" y="273" fill="#b9c1ce" font-size="18" font-weight="700" text-anchor="start">v0.3  /  FROZEN</text>
+<text x="52" y="299" fill="#f7f8fa" font-size="21" font-weight="700" text-anchor="start">No baseline</text>
+<text x="322" y="285" fill="#b9c1ce" font-size="20" font-weight="400" text-anchor="start">No v0.3 measurement</text>
+<text x="1148" y="290" fill="#b9c1ce" font-size="36" font-weight="700" text-anchor="end">N/A</text>
+<text x="52" y="349" fill="#ff5962" font-size="18" font-weight="700" text-anchor="start">v0.5</text>
+<text x="52" y="375" fill="#f7f8fa" font-size="21" font-weight="700" text-anchor="start">Capped Q4 assistant</text>
+<path d="M302 338h361.82l-12 32H302Z" fill="url(#speed)"/>
+<text x="1148" y="366" fill="#f7f8fa" font-size="36" font-weight="700" text-anchor="end">129.22</text>
+<text x="52" y="422" fill="#b9c1ce" font-size="19" font-weight="400" text-anchor="start">12 replies in 96.61 seconds. Board memory peaked at 15,121 MiB with no sustained growth.</text>
+<path d="M52 455H1148V534H52Z" fill="#292c34"/><path d="M52 455v79" stroke="#ff3949" stroke-width="5"/>
+<text x="73" y="487" fill="#f7f8fa" font-size="25" font-weight="700" text-anchor="start">Cascade-3 joined the lineup in v0.5</text>
+<text x="73" y="516" fill="#b9c1ce" font-size="18" font-weight="400" text-anchor="start">The capped assistant is opt-in at 32K. There is no earlier Cascade-3 result to compare.</text>
+<text x="52" y="601" fill="#f7f8fa" font-size="20" font-weight="700" text-anchor="start">RF HIP Standard + Adaptive</text>
+<text x="1148" y="601" fill="#b9c1ce" font-size="18" font-weight="400" text-anchor="end">RX 9070 XT    /    16 GB    /    1,024 tokens per sustained reply</text>
+</g></svg>

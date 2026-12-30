@@ -180,7 +180,7 @@ impl Studio {
                         pair(ui, "GPU expert slots", format!("{current} / {total}"));
                     }
                     pair(ui, "GTT mapped", format!("{:.2} GiB", b.gtt));
-                    if ui.link("KV memory planner").clicked() {
+                    if ui.link("RF Memory planner").clicked() {
                         self.page = 8;
                     }
                     pair(ui, "GPU load", format!("{:.0}%", b.load));
@@ -256,7 +256,7 @@ impl Studio {
                                     RichText::new(if self.lan {
                                         "Local Server · On"
                                     } else {
-                                        "Local Server"
+                                        "Connections"
                                     })
                                     .color(RED),
                                 )
@@ -290,6 +290,7 @@ impl Studio {
         TopBottomPanel::bottom("console-foot")
             .frame(frame(7.))
             .show(ctx, |ui| {
+                self.core_line(ui);
                 let s = if self.busy || !self.connected || self.status.starts_with("Failed") {
                     &self.status
                 } else {

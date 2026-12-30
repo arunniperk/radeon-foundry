@@ -1,0 +1,38 @@
+#!/bin/bash
+# Local gfx1201 build only. No install, device enumeration or server launch.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+sdk=$PWD/build/rf-release-test/tools
+mkdir -p Profiles/C/dory
+cd Profiles/C/dory
+if [[ ! -f source.tar.gz ]]; then
+    curl -fsSL --retry 3 https://codeload.github.com/shan18/llama.cpp/tar.gz/c7a2009584dce855eb7dece379010e89f1ceb521 -o source.tar.gz.part
+    mv source.tar.gz.part source.tar.gz
+fi
+echo '29e2cb8129150a2fe2f25b2ca88434694994e7cf36000632b4cb757af8abbf87  source.tar.gz' | sha256sum -c -
+if [[ ! -d src ]]; then
+    mkdir src
+    tar -xzf source.tar.gz --strip-components=1 -C src
+fi
+mkdir -p tmp cache
+export TMPDIR=$PWD/tmp XDG_CACHE_HOME=$PWD/cache PYTHONDONTWRITEBYTECODE=1
+export PATH="$sdk/python/cmake/data/bin:$sdk/python/bin:$sdk/hip/bin:$PATH" PYTHONPATH="$sdk/python"
+export HIP_VISIBLE_DEVICES=-1 ROCR_VISIBLE_DEVICES=-1 CCACHE_DISABLE=1
+root=$(realpath "$(rocm-sdk path --root)")
+export ROCM_PATH=$root
+clang=$root/lib/llvm/bin/clang++
+[[ -x $clang ]] || clang=$root/llvm/bin/clang++
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+limited=(nice -n 10 taskset -c 0-3 cmake)
+{
+    "${limited[@]}" -S src -B hip -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DGGML_HIP=ON -DGGML_VULKAN=OFF -DAMDGPU_TARGETS=gfx1201 -DGPU_TARGETS=gfx1201 \
+        -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DCMAKE_HIP_COMPILER="$clang" \
+        -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" -DCMAKE_PREFIX_PATH="$root" -DCMAKE_BUILD_RPATH="$root/lib" \
+        -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode" \
+        -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_BORINGSSL=OFF \
+        -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF
+    "${limited[@]}" --build hip --target llama-server -j 4
+    sha256sum hip/bin/llama-server hip/bin/libggml-hip.so
+} >build.log 2>&1

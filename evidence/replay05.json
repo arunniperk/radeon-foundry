@@ -1,0 +1,410 @@
+[
+  {
+    "model": "qwen4",
+    "candidate": "packed115",
+    "baseline_v03_tps": 174.07,
+    "candidate_tps": 173.39907790139742,
+    "vs_v03_pct": -0.38543235399699505,
+    "paired_control_tps": 157.42526847975316,
+    "paired_changes_pct": [
+      14.283015640823571,
+      6.014249204683608
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 7.710192847748987,
+    "growth_warning": false,
+    "meets_v03": false,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 62,
+        "idle": 507.73046875,
+        "peak": 14473.445,
+        "hot": 83.0,
+        "rates": [
+          179.3,
+          131.6
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "packed115",
+        "prompt": 62,
+        "idle": 527.484375,
+        "peak": 15405.395,
+        "hot": 85.0,
+        "rates": [
+          162.6,
+          185.9
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "packed115",
+        "prompt": 62,
+        "idle": 541.234375,
+        "peak": 15405.43,
+        "hot": 86.0,
+        "rates": [
+          162.5,
+          185.7
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 62,
+        "idle": 539.234375,
+        "peak": 14636.918,
+        "hot": 86.0,
+        "rates": [
+          168.7,
+          158.6
+        ],
+        "steady_growth": false
+      }
+    ]
+  },
+  {
+    "model": "inkling",
+    "candidate": "p65",
+    "baseline_v03_tps": 168.84,
+    "candidate_tps": 184.35378498393544,
+    "vs_v03_pct": 9.188453555991138,
+    "paired_control_tps": 159.7499217527141,
+    "paired_changes_pct": [
+      14.106986453517179,
+      16.724019754193222
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 0.12527406151547904,
+    "growth_warning": false,
+    "meets_v03": true,
+    "repeatable": true,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 60,
+        "idle": 537.234375,
+        "peak": 13582.633,
+        "hot": 84.0,
+        "rates": [
+          159.8,
+          159.9
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "p65",
+        "prompt": 60,
+        "idle": 511.734375,
+        "peak": 14049.473,
+        "hot": 85.0,
+        "rates": [
+          182.4,
+          182.4
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "p65",
+        "prompt": 60,
+        "idle": 511.734375,
+        "peak": 14049.555,
+        "hot": 86.0,
+        "rates": [
+          186.2,
+          186.5
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 60,
+        "idle": 511.734375,
+        "peak": 13553.203,
+        "hot": 86.0,
+        "rates": [
+          159.6,
+          159.7
+        ],
+        "steady_growth": false
+      }
+    ]
+  },
+  {
+    "model": "qwen38",
+    "candidate": "4-1536-0.5",
+    "baseline_v03_tps": 82.77,
+    "candidate_tps": 73.17501390965666,
+    "vs_v03_pct": -11.592347578039552,
+    "paired_control_tps": 72.72301474263924,
+    "paired_changes_pct": [
+      2.2147200880328954,
+      -1.1054427648150345
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 12.037057515186845,
+    "growth_warning": true,
+    "meets_v03": false,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 92,
+        "idle": 511.734375,
+        "peak": 14521.613,
+        "hot": 82.0,
+        "rates": [
+          66.5,
+          71.3
+        ],
+        "steady_growth": true
+      },
+      {
+        "variant": "4-1536-0.5",
+        "prompt": 92,
+        "idle": 511.734375,
+        "peak": 15294.961,
+        "hot": 80.0,
+        "rates": [
+          63.2,
+          79.3
+        ],
+        "steady_growth": true
+      },
+      {
+        "variant": "4-1536-0.5",
+        "prompt": 92,
+        "idle": 511.734375,
+        "peak": 15228.555,
+        "hot": 82.0,
+        "rates": [
+          74.3,
+          78.3
+        ],
+        "steady_growth": true
+      },
+      {
+        "variant": "desktop",
+        "prompt": 92,
+        "idle": 458.8515625,
+        "peak": 14468.973,
+        "hot": 82.0,
+        "rates": [
+          77.0,
+          77.2
+        ],
+        "steady_growth": true
+      }
+    ]
+  },
+  {
+    "model": "compact",
+    "candidate": "0-352-stock",
+    "baseline_v03_tps": 82.1,
+    "candidate_tps": 84.55821635012386,
+    "vs_v03_pct": 2.994173386265353,
+    "paired_control_tps": 69.00269541778977,
+    "paired_changes_pct": [
+      28.320802005012524,
+      16.89795918367345
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 7.2625698324022325,
+    "growth_warning": false,
+    "meets_v03": true,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 56,
+        "idle": 458.8515625,
+        "peak": 11771.188,
+        "hot": 82.0,
+        "rates": [
+          68.26666666666667,
+          65.13994910941476
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "0-352-stock",
+        "prompt": 56,
+        "idle": 454.87109375,
+        "peak": 14141.711,
+        "hot": 84.0,
+        "rates": [
+          85.33333333333333,
+          85.76214405360135
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "0-352-stock",
+        "prompt": 56,
+        "idle": 454.87109375,
+        "peak": 14171.73,
+        "hot": 84.0,
+        "rates": [
+          83.45558272208639,
+          83.72853638593622
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 56,
+        "idle": 454.87109375,
+        "peak": 11621.156,
+        "hot": 82.0,
+        "rates": [
+          72.21438645980254,
+          70.81604426002767
+        ],
+        "steady_growth": false
+      }
+    ]
+  },
+  {
+    "model": "glimmer",
+    "candidate": "13-tuned",
+    "baseline_v03_tps": 95.34,
+    "candidate_tps": 101.16078043961473,
+    "vs_v03_pct": 6.105286804714405,
+    "paired_control_tps": 101.96664177246703,
+    "paired_changes_pct": [
+      -0.1969473165928215,
+      -1.3875123885034757
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 1.859296482412054,
+    "growth_warning": false,
+    "meets_v03": true,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 191,
+        "idle": 490.36328125,
+        "peak": 14567.273,
+        "hot": 88.0,
+        "rates": [
+          101.08588351431392,
+          100.9861932938856
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "13-tuned",
+        "prompt": 191,
+        "idle": 460.86328125,
+        "peak": 14567.164,
+        "hot": 90.0,
+        "rates": [
+          100.78740157480316,
+          100.88669950738917
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "13-tuned",
+        "prompt": 191,
+        "idle": 460.86328125,
+        "peak": 14596.359,
+        "hot": 90.0,
+        "rates": [
+          101.38613861386139,
+          101.58730158730158
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 191,
+        "idle": 468.625,
+        "peak": 14572.938,
+        "hot": 90.0,
+        "rates": [
+          103.01810865191148,
+          102.81124497991968
+        ],
+        "steady_growth": false
+      }
+    ]
+  },
+  {
+    "model": "gemma",
+    "candidate": "1536",
+    "baseline_v03_tps": 223.67,
+    "candidate_tps": 194.07650247203287,
+    "vs_v03_pct": -13.230874738662813,
+    "paired_control_tps": 88.39854436199506,
+    "paired_changes_pct": [
+      117.58762436018442,
+      121.53445950083346
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 0.39251783626919057,
+    "growth_warning": false,
+    "meets_v03": false,
+    "repeatable": true,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 58,
+        "idle": 464.625,
+        "peak": 15006.344,
+        "hot": 84.0,
+        "rates": [
+          88.54425200230752,
+          88.59983421524666
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "1536",
+        "prompt": 58,
+        "idle": 464.625,
+        "peak": 15693.637,
+        "hot": 86.0,
+        "rates": [
+          193.72783870935976,
+          191.7261273796155
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "1536",
+        "prompt": 58,
+        "idle": 464.625,
+        "peak": 15693.637,
+        "hot": 86.0,
+        "rates": [
+          195.31112030496791,
+          195.5898784245436
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 58,
+        "idle": 464.625,
+        "peak": 15006.215,
+        "hot": 84.0,
+        "rates": [
+          88.09436896143455,
+          88.35748869879217
+        ],
+        "steady_growth": false
+      }
+    ]
+  }
+]

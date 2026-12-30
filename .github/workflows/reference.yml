@@ -14,4 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Check consent, evidence and duplicate measurements
-        run: python3 -B community_review.py "$GITHUB_EVENT_PATH" >> "$GITHUB_STEP_SUMMARY"
+        run: python3 -B runtime/community_review.py "$GITHUB_EVENT_PATH" >> "$GITHUB_STEP_SUMMARY"

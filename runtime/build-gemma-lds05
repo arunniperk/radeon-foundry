@@ -1,0 +1,23 @@
+#!/bin/bash
+set -euo pipefail
+build=$(cd "$(dirname "$0")/../.." && pwd)
+out=$build/../Profiles/C/rdna05/gemma
+sdk=$build/rf-release-test/tools/hip/lib/python3.12/site-packages/_rocm_sdk_devel
+lib=$build/rf-release-test/build/nemo-hip/bin
+src=("$build"/rf-release-test/src/llama.cpp-18e*)
+cd "$build/rf-mofu-linux"
+mkdir -p "$out"
+for width in 72 80; do
+    python3 - "$out/$width.hip" "$width" <<'PY'
+from pathlib import Path
+import sys
+source=Path('backends/gemma4/kernels_fast.hip').read_text()
+i=source.index('void k_gemm_wmma_q32(')
+j=source.index('const int tid', i)
+if source[i:j].count('[64][72]')!=2:raise ValueError('Unexpected shared layout')
+Path(sys.argv[1]).write_text(source[:i]+source[i:j].replace('[64][72]', '[64]['+sys.argv[2]+']')+source[j:])
+PY
+    "$sdk/lib/llvm/bin/clang++" -std=c++20 -Iinclude -Ibackends/gemma4 -isystem "$sdk/include" --rocm-path="$sdk" --rocm-device-lib-path="$sdk/lib/llvm/amdgcn/bitcode" --offload-arch=gfx1201 -O3 -x hip -c "$out/$width.hip" -o "$out/$width.o"
+    g++ -O2 -std=c++20 -Iinclude -Ibackends/gemma4moe -I"$src/include" -I"$src/ggml/include" ../rf-mofu-bench.cpp backends/gemma4moe/{cpu_q4_0,backend,loader}.cpp backends/gemma4/gguf.cpp engine.hip.o kernels.hip.o kernels_ref.hip.o "$out/$width.o" -L"$sdk/lib" -L"$lib" -Wl,-rpath,"$sdk/lib:$lib" -lllama -lamdhip64 -pthread -o "$out/bench$width"
+    sha256sum "$out/bench$width"
+done

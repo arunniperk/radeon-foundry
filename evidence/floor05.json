@@ -1,0 +1,305 @@
+{
+  "gemma": {
+    "mode": "standalone",
+    "ctx": 32768,
+    "checks": 18,
+    "baseline_v03_tps": 223.67,
+    "launches": [
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15429,
+        "hot_c": 84.0,
+        "experts": 3702,
+        "adventure": 221.971,
+        "sqlite": 250.702
+      },
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15429,
+        "hot_c": 83.0,
+        "experts": 3702,
+        "adventure": 221.656,
+        "sqlite": 250.337
+      },
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15425,
+        "hot_c": 82.0,
+        "experts": 3702,
+        "adventure": 222.701,
+        "sqlite": 250.32
+      }
+    ]
+  },
+  "qwen38": {
+    "model": "qwen38",
+    "hardware": "rx9070xt-16gb",
+    "workload": "greedy-speed",
+    "ctx": 32768,
+    "baseline_v03_tps": 82.77,
+    "control": "3-1536-0.5",
+    "candidate": "4-1536-0.4",
+    "recommended": "3-1536-0.5",
+    "reasons": [
+      "sustained_growth",
+      "below_v03"
+    ],
+    "gains_pct": [
+      6.334318772279381,
+      8.311135239377197
+    ],
+    "control_drift_pct": 0.6508299035269157,
+    "idle_spread_mib": 17.7421875,
+    "peak_mib": 15810.824,
+    "hot_c": 82.0,
+    "runs_per_launch": 3,
+    "coding_warmups": 1,
+    "candidate_launch_tps": [
+      81.55483267482933,
+      83.61163497431947
+    ],
+    "control_tps": 76.94539676009504,
+    "candidate_tps": 82.5704272429498,
+    "growth_window": "post-warmup",
+    "control_launch_tps": [
+      76.69662402171716,
+      77.1957885858461
+    ]
+  },
+  "qwen4": {
+    "model": "qwen4",
+    "hardware": "rx9070xt-16gb",
+    "workload": "greedy-speed",
+    "ctx": 32768,
+    "baseline_v03_tps": 174.07,
+    "control": "packed",
+    "candidate": "packed115",
+    "recommended": "packed",
+    "reasons": [
+      "gain"
+    ],
+    "gains_pct": [
+      0.9564456139329081,
+      0.6965496966645789
+    ],
+    "control_drift_pct": 0.3327512134008621,
+    "idle_spread_mib": 13.75,
+    "peak_mib": 15755.574,
+    "hot_c": 90.0,
+    "runs_per_launch": 3,
+    "coding_warmups": 1,
+    "candidate_launch_tps": [
+      175.53404355148365,
+      174.50150388996943
+    ],
+    "control_tps": 173.58226286775164,
+    "candidate_tps": 175.0162508208948,
+    "growth_window": "post-warmup",
+    "control_launch_tps": [
+      173.87106141072218,
+      173.2944221183673
+    ]
+  },
+  "qwen38-035": {
+    "model": "qwen38",
+    "hardware": "rx9070xt-16gb",
+    "workload": "greedy-speed",
+    "ctx": 32768,
+    "baseline_v03_tps": 82.77,
+    "control": "4-1536-0.4",
+    "candidate": "4-1536-0.35",
+    "recommended": "4-1536-0.4",
+    "reasons": [
+      "sustained_growth",
+      "control_drift",
+      "gain",
+      "below_v03"
+    ],
+    "gains_pct": [
+      -0.7714143127227698,
+      -2.3798311927689246
+    ],
+    "control_drift_pct": 6.288027015671929,
+    "idle_spread_mib": 6.0,
+    "peak_mib": 15676.637,
+    "hot_c": 86.0,
+    "runs_per_launch": 3,
+    "coding_warmups": 2,
+    "candidate_launch_tps": [
+      82.08590657102863,
+      85.83327774682107
+    ],
+    "control_tps": 85.24562839688913,
+    "candidate_tps": 83.91777802438683,
+    "growth_window": "post-warmup",
+    "control_launch_tps": [
+      82.7240517462635,
+      87.92576246852698
+    ],
+    "largest_rise_mib": 0.80859375
+  },
+  "gemma-13984": {
+    "mode": "standalone",
+    "ctx": 32768,
+    "checks": 24,
+    "baseline_v03_tps": 223.67,
+    "launches": [
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15438,
+        "hot_c": 86.0,
+        "experts": 3702,
+        "adventure": 222.263,
+        "sqlite": 251.036
+      },
+      {
+        "budget_mib": 13984,
+        "peak_mib": 15596,
+        "hot_c": 84.0,
+        "experts": 3752,
+        "adventure": 225.899,
+        "sqlite": 245.562
+      },
+      {
+        "budget_mib": 13984,
+        "peak_mib": 15585,
+        "hot_c": 84.0,
+        "experts": 3752,
+        "adventure": 228.29,
+        "sqlite": 247.052
+      },
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15425,
+        "hot_c": 84.0,
+        "experts": 3702,
+        "adventure": 223.607,
+        "sqlite": 251.888
+      }
+    ]
+  },
+  "qwen38-chunk": {
+    "model": "qwen38",
+    "hardware": "rx9070xt-16gb",
+    "workload": "greedy-speed",
+    "ctx": 32768,
+    "baseline_v03_tps": 82.77,
+    "control": "4-1536-0.4",
+    "candidate": "4-chunk2048",
+    "recommended": "4-1536-0.4",
+    "reasons": [
+      "sustained_growth",
+      "gain"
+    ],
+    "gains_pct": [
+      -2.3757624329417015,
+      -4.544290363468789
+    ],
+    "control_drift_pct": 1.603091555784389,
+    "idle_spread_mib": 2.00390625,
+    "peak_mib": 15671.012,
+    "hot_c": 85.0,
+    "runs_per_launch": 3,
+    "coding_warmups": 2,
+    "candidate_launch_tps": [
+      84.7136605236121,
+      84.1597867793002
+    ],
+    "control_tps": 87.46524639059406,
+    "candidate_tps": 84.43581534961966,
+    "growth_window": "post-warmup",
+    "control_launch_tps": [
+      86.77523393247718,
+      88.16632038016087
+    ],
+    "largest_rise_mib": 0.87890625
+  },
+  "gemma-14048": {
+    "mode": "standalone",
+    "ctx": 32768,
+    "checks": 24,
+    "baseline_v03_tps": 223.67,
+    "launches": [
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15438,
+        "hot_c": 86.0,
+        "experts": 3702,
+        "adventure": 222.347,
+        "sqlite": 250.811
+      },
+      {
+        "budget_mib": 14048,
+        "peak_mib": 15640,
+        "hot_c": 85.0,
+        "experts": 3772,
+        "adventure": 220.672,
+        "sqlite": 242.205
+      },
+      {
+        "budget_mib": 14048,
+        "peak_mib": 15621,
+        "hot_c": 84.0,
+        "experts": 3772,
+        "adventure": 220.628,
+        "sqlite": 242.34
+      },
+      {
+        "budget_mib": 13824,
+        "peak_mib": 15421,
+        "hot_c": 84.0,
+        "experts": 3702,
+        "adventure": 224.825,
+        "sqlite": 251.958
+      }
+    ]
+  },
+  "qwen38-sustain": {
+    "model": "qwen38",
+    "variant": "4-1536-0.4",
+    "tokens_per_reply": 1024,
+    "replies": 7,
+    "pooled_tps": 82.65723190495987,
+    "seconds": 91.47482293299981,
+    "peak_mib": 15685.765625,
+    "hot_c": 84.0,
+    "rate_change_pct": 13.439337952270968,
+    "growth": true,
+    "stable": false,
+    "largest_rise_mib": 0.421875,
+    "delta_mib": 6.609375
+  },
+  "gemma-sustain": {
+    "seconds": 329.0699430000095,
+    "wall_seconds": 373.76743599299516,
+    "cycles": 34,
+    "checks": 40,
+    "resident": 3752,
+    "ctx": 32768,
+    "adventure_median": 228.1775,
+    "sqlite_median": 247.20600000000002,
+    "median": 237.2861396892725,
+    "first": 237.24385862351923,
+    "last": 237.33868569854,
+    "drift_pct": 0.03997029704834176,
+    "peak_mib": 15602,
+    "junction": 92.0,
+    "memory": 92.0,
+    "peak_w": 298.0
+  },
+  "qwen38-sustain180": {
+    "model": "qwen38",
+    "variant": "4-1536-0.4",
+    "tokens_per_reply": 1024,
+    "replies": 15,
+    "pooled_tps": 85.37393221474767,
+    "seconds": 190.29544138499477,
+    "peak_mib": 15673.76171875,
+    "hot_c": 88.0,
+    "rate_change_pct": -1.622280447214819,
+    "growth": true,
+    "stable": false,
+    "largest_rise_mib": 1.11328125,
+    "delta_mib": 6.37109375
+  }
+}

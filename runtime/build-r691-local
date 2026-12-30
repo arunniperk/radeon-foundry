@@ -1,0 +1,48 @@
+#!/bin/bash
+# Local gfx1201 build only. No install, device enumeration or server launch.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+sdk=$PWD/build/rf-release-test/tools
+mkdir -p Profiles/C/r691
+cd Profiles/C/r691
+mkdir -p tmp cache
+export TMPDIR=$PWD/tmp XDG_CACHE_HOME=$PWD/cache PYTHONDONTWRITEBYTECODE=1
+export PATH="$sdk/python/cmake/data/bin:$sdk/python/bin:$sdk/hip/bin:$PATH" PYTHONPATH="$sdk/python"
+export HIP_VISIBLE_DEVICES=-1 ROCR_VISIBLE_DEVICES=-1 CCACHE_DISABLE=1
+manifest=aea0447f9ca07913a876cfe8299ad56c238c816f
+tip=e1581863dec104988a7136b022bbefe6bc4135af
+fetch() {
+    if [[ ! -f $1 ]]; then
+        curl -fsSL --retry 3 "$3" -o "$1.part"
+        mv "$1.part" "$1"
+    fi
+    printf '%s  %s\n' "$2" "$1" | sha256sum -c -
+}
+fetch release.json 6042227a501c55c9afc526b909bb8063663ac63a3a05ca5b85a42a54bf0c83e7 \
+    "https://raw.githubusercontent.com/stew675/llama-cpp-rdna-boosts/$manifest/release.json"
+grep -Fq "\"tip\": \"${tip:0:9}\"" release.json
+fetch source.tar.gz 3dea6ceaafee5adf74d3d155b6c07d305cfc32aed4b3ec4e7220c6d9aefacb2e \
+    "https://codeload.github.com/stew675/llama.cpp/tar.gz/$tip"
+if [[ ! -d src ]]; then
+    stage=$(mktemp -d tmp/src.XXXXXX)
+    tar -xzf source.tar.gz -C "$stage" --strip-components=1
+    mv "$stage" src
+fi
+root=$(realpath "$(rocm-sdk path --root)")
+export ROCM_PATH=$root
+clang=$root/lib/llvm/bin/clang++
+[[ -x $clang ]] || clang=$root/llvm/bin/clang++
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+limited=(nice -n 10 taskset -c 0-3 cmake)
+{
+    "${limited[@]}" -S src -B hip -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DGGML_HIP=ON -DGGML_VULKAN=OFF -DAMDGPU_TARGETS=gfx1201 -DGPU_TARGETS=gfx1201 \
+        -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DCMAKE_HIP_COMPILER="$clang" \
+        -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" -DCMAKE_PREFIX_PATH="$root" -DCMAKE_BUILD_RPATH="$root/lib" \
+        -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode" \
+        -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_BORINGSSL=OFF \
+        -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_UI=OFF
+    "${limited[@]}" --build hip --target llama-server -j 4
+    sha256sum hip/bin/llama-server hip/bin/libggml-hip.so
+} >build.log 2>&1

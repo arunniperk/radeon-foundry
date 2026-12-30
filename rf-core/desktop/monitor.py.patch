@@ -1,0 +1,10 @@
+--- monitor.py
++++ monitor.py
+@@ -70,3 +70,6 @@
+         if ident in f.MODELS:f.change(ident,round(ctx/1024))
+-    if key in f.MODELS:model=f.MODELS[key]
++    if key in f.MODELS:
++        model=f.MODELS[key]
++        variant=getattr(f,'LABELS',{}).get(key,{}).get('rf_backend_name')
++        if variant and not bench:model=(model[0]+' · '+variant,*model[1:])
+     if bench:model=(*model[:2],bench,model[3])

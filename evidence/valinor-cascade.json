@@ -1,0 +1,231 @@
+[
+  {
+    "label": "cascade-small",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "native",
+        "direct": false,
+        "valid": true,
+        "peak": 13260.551,
+        "hot": 81.0,
+        "idle": 285.45703125,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          49.62843679350427,
+          48.958586730710685,
+          48.09967946241955
+        ],
+        "tps": 48.887544724775864
+      },
+      {
+        "model": "cascade",
+        "variant": "val-small",
+        "direct": true,
+        "valid": true,
+        "peak": 15645.496,
+        "hot": 86.0,
+        "idle": 320.95703125,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          150.9576291595246,
+          152.20858676633378,
+          146.4098040470074
+        ],
+        "tps": 149.81684414845137
+      },
+      {
+        "model": "cascade",
+        "variant": "val-small",
+        "direct": true,
+        "valid": true,
+        "peak": 15646.234,
+        "hot": 86.0,
+        "idle": 340.37109375,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          147.32478071937697,
+          101.1230690485713,
+          114.8796683200505
+        ],
+        "tps": 118.19667233040164
+      },
+      {
+        "model": "cascade",
+        "variant": "native",
+        "direct": false,
+        "valid": true,
+        "peak": 13244.914,
+        "hot": 81.0,
+        "idle": 291.45703125,
+        "warm": true,
+        "prompts": [
+          60,
+          60,
+          60
+        ],
+        "rates": [
+          57.112948811891556,
+          57.646540266531005,
+          50.39232369743109
+        ],
+        "tps": 54.84405417541777
+      }
+    ],
+    "first": 51.694781143178965,
+    "second": 132.1414880117552,
+    "paired_pct": [
+      206.45197052108296,
+      115.51410468735885
+    ],
+    "matched": true
+  },
+  {
+    "label": "quality-native",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "native",
+        "quality": {
+          "trace": {
+            "prompt": 52,
+            "exact": true,
+            "finish": "stop"
+          },
+          "code": {
+            "prompt": 83,
+            "exact": true,
+            "finish": "stop"
+          },
+          "order": {
+            "prompt": 54,
+            "exact": true,
+            "finish": "stop"
+          },
+          "number": {
+            "prompt": 49,
+            "exact": true,
+            "finish": "stop"
+          },
+          "ledger": {
+            "prompt": 29172,
+            "exact": true,
+            "finish": "stop"
+          }
+        },
+        "peak": 13288.121,
+        "hot": 84.0,
+        "complete": true,
+        "direct": false
+      }
+    ]
+  },
+  {
+    "label": "quality-val-small",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "val-small",
+        "quality": {
+          "trace": {
+            "prompt": 52,
+            "exact": true,
+            "finish": "stop"
+          },
+          "code": {
+            "prompt": 83,
+            "exact": true,
+            "finish": "stop"
+          },
+          "order": {
+            "prompt": 54,
+            "exact": true,
+            "finish": "stop"
+          },
+          "number": {
+            "prompt": 49,
+            "exact": true,
+            "finish": "stop"
+          },
+          "ledger": {
+            "prompt": 29172,
+            "exact": true,
+            "finish": "stop"
+          }
+        },
+        "peak": 15798.676,
+        "hot": 84.0,
+        "complete": true,
+        "direct": true
+      }
+    ]
+  },
+  {
+    "label": "cascade-soak",
+    "launches": [
+      {
+        "model": "cascade",
+        "variant": "val-small",
+        "direct": true,
+        "valid": true,
+        "peak": 15792.988,
+        "hot": 90.0,
+        "idle": 305.20703125,
+        "warm": false,
+        "prompts": [
+          66,
+          66,
+          66,
+          66,
+          66,
+          66,
+          66,
+          66,
+          66,
+          66,
+          67,
+          67,
+          67,
+          67,
+          67,
+          67
+        ],
+        "rates": [
+          128.30781433470455,
+          160.8715179100478,
+          154.61825689453084,
+          138.06038785656995,
+          113.81180200573554,
+          115.77444331788503,
+          119.33888358299424,
+          120.57975879569227,
+          133.54862991246495,
+          132.75585186627086,
+          151.53232059973027,
+          150.24468735226122,
+          148.3199610975445,
+          158.15436484403168,
+          152.01416540211088,
+          147.55932122712235
+        ],
+        "tps": 137.32336228802467,
+        "seconds": 120.88724615699903
+      }
+    ]
+  }
+]

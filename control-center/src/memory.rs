@@ -26,7 +26,7 @@ impl Studio {
             && script.is_file();
         muted(
             ui,
-            "Profile B    /    KVMem    /    Isolated Gemma 4 test • 32K context",
+            "Profile B    /    RF Memory    /    Isolated Gemma 4 test • 32K context",
         );
         ui.add_space(6.);
         card().show(ui, |ui| {

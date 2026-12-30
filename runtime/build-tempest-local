@@ -1,0 +1,37 @@
+#!/bin/bash
+# Development-only. Build in a separate directory, never replace the desktop runtime.
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+sdk=$PWD/build/rf-release-test/tools
+mkdir -p Profiles/C/tempest
+cd Profiles/C/tempest
+revision=a0bc88f8a2717aba16591ded5afc2e0aad81cdfe
+if [[ ! -f source.tar.gz ]]; then
+    curl -fsSL --retry 3 "https://codeload.github.com/rimuwu1/tempest/tar.gz/$revision" -o source.tar.gz.part
+    mv source.tar.gz.part source.tar.gz
+fi
+echo 'cb7af69c65cdf379c09d5c1ee0e912e3d361050e276094bbc7b2ac9b285ac83b  source.tar.gz' | sha256sum -c -
+if [[ ! -d src ]]; then
+    stage=$(mktemp -d ./src.XXXXXXXX)
+    tar -xzf source.tar.gz --strip-components=1 -C "$stage"
+    mv "$stage" src
+fi
+export PATH="$sdk/python/cmake/data/bin:$sdk/python/bin:$sdk/hip/bin:$PATH" PYTHONPATH="$sdk/python"
+root=$(rocm-sdk path --root)
+libs=("$sdk"/hip/lib/python*/site-packages/_rocm_sdk_libraries_*)
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+export ROCM_PATH="$root"
+cmake -G Ninja -S src -B hip -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release \
+    -DBASALT_BACKEND=HIP '-DBASALT_MODELS=qwen4exp;museglimmer' -DBASALT_HIP_ARCHES=gfx1201 \
+    -DCMAKE_HIP_COMPILER="$root/lib/llvm/bin/clang++" -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" \
+    -DCMAKE_PREFIX_PATH="$root;${libs[0]}" -DCMAKE_BUILD_RPATH="$root/lib;${libs[0]}/lib" \
+    -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode"
+cmake --build hip -j3 --target basalt basalt-bench vram_auto_plan_test kv_disk_formats_test \
+    qsa_union_q4_parity_test core_header_tests conversation_memory_test kv_cow_test checkpoint_transfer_test
+ctest --test-dir hip -R '^(core_header_tests|conversation_memory_test|vram_auto_plan_test)$' --output-on-failure
+# The upstream CMake registration is CUDA-only. This CPU test links the storage tier directly.
+c++ -std=c++20 -O1 -pthread -Isrc/include -DBASALT_BACKEND_HIP=1 -I"$root/include" \
+    src/tests/core/conversation_store_test.cpp hip/libtiers.a hip/libcore.a hip/libmodel_file.a hip/libplatform.a \
+    -ldl -o hip/rf_store_test
+timeout 120 hip/rf_store_test

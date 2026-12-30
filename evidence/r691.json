@@ -1,0 +1,156 @@
+{
+  "source_tip": "e1581863dec104988a7136b022bbefe6bc4135af",
+  "context": 32768,
+  "fit_target_mib": 1536,
+  "launches": [
+    {
+      "model": "compact",
+      "variant": "k384-r691-21-q4",
+      "excluded": "mixed cache unsupported",
+      "completed": 0,
+      "cache": [
+        "q8_0",
+        "q4_0"
+      ]
+    },
+    {
+      "model": "compact",
+      "variant": "k384-r691-21-q8",
+      "excluded": "board guard",
+      "completed": 0,
+      "cache": [
+        "q8_0",
+        "q8_0"
+      ]
+    },
+    {
+      "model": "compact",
+      "variant": "k384-r691-25-q4",
+      "tokens_per_reply": 1024,
+      "replies": 5,
+      "pooled_tps": 27.639363017890332,
+      "seconds": 185.77093051299926,
+      "peak_mib": 13314.94921875,
+      "hot_c": 81.0,
+      "rate_change_pct": -0.020811003455034616,
+      "growth": false,
+      "stable": false,
+      "trend": "inconclusive",
+      "layer_order": "last",
+      "rates": [
+        27.61879124240797,
+        27.64083002899774,
+        27.60510942241719,
+        27.719354729188815,
+        27.613043494808274
+      ],
+      "idle": 507.83203125,
+      "wall_tps": 27.56362222595863
+    },
+    {
+      "model": "compact",
+      "variant": "k384-r691-25-q8",
+      "tokens_per_reply": 1024,
+      "replies": 5,
+      "pooled_tps": 26.997941632593136,
+      "seconds": 190.1863598129985,
+      "peak_mib": 14264.17578125,
+      "hot_c": 79.0,
+      "rate_change_pct": 4.632632042817053,
+      "growth": false,
+      "stable": false,
+      "trend": "cross_request_growth",
+      "layer_order": "last",
+      "rates": [
+        26.42129044630157,
+        26.662153300136044,
+        26.78037041257556,
+        27.524413118571164,
+        27.645291613642698
+      ],
+      "idle": 503.1328125,
+      "wall_tps": 26.923624537647033
+    },
+    {
+      "model": "compact",
+      "variant": "k384-stock-25-q8",
+      "tokens_per_reply": 1024,
+      "replies": 5,
+      "pooled_tps": 30.272537888182192,
+      "seconds": 169.84433936900132,
+      "peak_mib": 12982.3359375,
+      "hot_c": 78.0,
+      "rate_change_pct": 2.1344443272824476,
+      "growth": false,
+      "stable": false,
+      "trend": "cross_request_growth",
+      "layer_order": "first",
+      "rates": [
+        29.860539894907244,
+        30.158208546989602,
+        30.36291429128061,
+        30.492773048847784,
+        30.49789649479
+      ],
+      "idle": 489.375,
+      "wall_tps": 30.148515171524085
+    },
+    {
+      "model": "compact",
+      "variant": "k384-r691first-25-q8",
+      "tokens_per_reply": 1024,
+      "replies": 5,
+      "pooled_tps": 28.210990055292328,
+      "seconds": 182.0778952439996,
+      "peak_mib": 13403.5,
+      "hot_c": 82.0,
+      "rate_change_pct": 0.644101683695042,
+      "growth": false,
+      "stable": true,
+      "trend": "bounded",
+      "layer_order": "first",
+      "rates": [
+        28.062541557181383,
+        28.18553665385772,
+        28.275412914312536,
+        28.289375478437496,
+        28.243292859838807
+      ],
+      "idle": 487.375,
+      "wall_tps": 28.12262083437891
+    },
+    {
+      "model": "qwen38",
+      "variant": "r691-mtp",
+      "excluded": "installed qwen4exp-mtp assistant unsupported",
+      "completed": 0,
+      "cache": [
+        "q8_0",
+        "q8_0"
+      ]
+    },
+    {
+      "model": "qwen38",
+      "variant": "r691-plain",
+      "tokens_per_reply": 1024,
+      "replies": 5,
+      "pooled_tps": 41.732296447990876,
+      "seconds": 126.3218758740004,
+      "peak_mib": 15733.29296875,
+      "hot_c": 82.0,
+      "rate_change_pct": 0.5201328266681626,
+      "growth": false,
+      "stable": true,
+      "trend": "bounded",
+      "rates": [
+        41.50860193753877,
+        41.21047284203655,
+        41.96752107698751,
+        42.266263328901644,
+        41.72450180210693
+      ],
+      "idle": 503.125,
+      "wall_tps": 40.54162523885071
+    }
+  ]
+}

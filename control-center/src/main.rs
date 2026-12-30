@@ -1,7 +1,11 @@
 mod console;
+mod downloads;
+mod history;
 mod memory;
 mod service;
+mod v2;
 mod views;
+mod workspace;
 use eframe::egui::{self as eg, *};
 use serde_json::{json, Value};
 use service::*;
@@ -25,65 +29,80 @@ const NAV: [&str; 9] = [
     "Chat",
     "Performance",
     "Activity",
-    "Local Server",
+    "Connections",
     "Settings",
     "Console",
-    "KV memory",
+    "RF Memory",
 ];
-// Service ID, display name, runtime, local model directory, host admission (GiB).
-const MODELS: [(&str, &str, &str, &str, u32); 7] = [
+// Service ID, display name, runtime, local model directory, host admission (GiB), format details.
+const MODELS: [(&str, &str, &str, &str, u32, &str); 7] = [
     (
         "qwen4-35b",
         "Qwen4 35B A3B",
-        "Caldera   /   STQ · DFlash2",
+        "RF HIP STQ",
         "Qwen4-35B",
         18,
+        "DFlash2",
     ),
     (
         "inkling-2-mini",
         "Inkling 2 Mini",
-        "IQ3   /   DSpark-6",
+        "RF HIP DSpark",
         "Inkling-2-Mini",
         18,
+        "IQ3 · DSpark-6",
     ),
     (
         "gemma4-26b",
         "Gemma 4 26B A4B",
-        "QAT   /   Q8 KV · HIP",
+        "RF HIP Accelerated",
         "Gemma-4-26B",
         18,
+        "QAT · Q8 KV",
     ),
     (
-        "nemotron-bolt-74b",
-        "Nemotron 3.5 Bolt 74B",
-        "REAP50   /   LiLiCorr-4",
-        "Nemotron-3.5-Bolt",
-        18,
+        "nemotron-cascade-3-30b",
+        "Nemotron Labs Cascade-3 30B A3B",
+        "RF HIP Standard",
+        "Nemotron-Cascade-3-30B-A3B",
+        22,
+        "IQ4_XS · Q8 KV",
     ),
     (
         "qwen38-122b",
         "Qwen3.8 Flash Next 122B",
-        "IQ2_XS   /   MTP-3",
+        "RF HIP Hybrid",
         "Qwen3.8-Flash-Next-122B",
         50,
+        "IQ2_XS · MTP",
     ),
     (
         "muse-glimmer-30b",
         "Muse Glimmer 1.5 30B",
-        "EXL3   /   DFlash2-15",
+        "RF HIP Vector",
         "Muse-Glimmer-1.5-30B",
         22,
+        "DFlash2-15",
     ),
     (
         "mistral5-nano-95b",
         "Mistral 5 Nano 95B",
-        "EXL3   /   Q4 KV",
+        "RF HIP Vector",
         "Mistral-5-Nano-95B",
         42,
+        "Q4 KV",
     ),
 ];
 fn muted(ui: &mut Ui, s: impl Into<String>) {
-    ui.label(RichText::new(s).color(MUTED).size(14.));
+    ui.label(
+        RichText::new(s)
+            .color(if ui.visuals().dark_mode {
+                MUTED
+            } else {
+                Color32::from_gray(78)
+            })
+            .size(14.),
+    );
 }
 fn title(ui: &mut Ui, s: &str) {
     ui.label(RichText::new(s).strong().size(19.));
@@ -108,12 +127,21 @@ fn open(p: impl AsRef<std::ffi::OsStr>) {
 }
 #[derive(Default)]
 struct Chat {
+    work: workspace::Pane,
+    session: history::Session,
+    reasoning: std::collections::BTreeMap<usize, String>,
     model: String,
     messages: Vec<Value>,
     thought: String,
     input: String,
 }
 struct Studio {
+    remote_host: Option<String>,
+    relay_error: Option<String>,
+    lab: v2::LayoutState,
+    downloads: Option<downloads::Downloads>,
+    webui_port: u16,
+    show_downloads: bool,
     tab: usize,
     kv_budget: u32,
     experts: Option<(u64, u64)>,
@@ -137,6 +165,7 @@ struct Studio {
     source: usize,
     tokens: u32,
     temp: f32,
+    temp_changed: bool,
     system: String,
     show_source: bool,
     show_engine: bool,
@@ -196,13 +225,33 @@ impl Studio {
             )
         };
         let (tx, rx) = mpsc::channel();
-        observe(tx.clone());
-        let preview = std::env::var("RF_PREVIEW").ok();
+        if !cfg!(test) {
+            observe(tx.clone());
+        }
+        let remote = remote();
+        let preview = if remote {
+            None
+        } else {
+            std::env::var("RF_PREVIEW").ok()
+        };
+        let downloads = (!remote && staged()).then(downloads::Downloads::default);
+        let show_downloads =
+            downloads.is_some() && matches!(preview.as_deref(), None | Some("Models"));
         let page = NAV
             .iter()
-            .position(|n| Some(*n) == preview.as_deref())
-            .unwrap_or(7);
+            .position(|n| {
+                Some(*n) == preview.as_deref()
+                    || (*n == "RF Memory" && preview.as_deref() == Some("KV memory"))
+            })
+            .unwrap_or(if show_downloads { 1 } else { 7 });
         let mut app = Self {
+            remote_host: remote
+                .then(|| std::env::var("RF_REMOTE_HOST").unwrap_or_else(|_| "LAN server".into())),
+            relay_error: None,
+            lab: v2::LayoutState::default(),
+            downloads,
+            webui_port: 3000,
+            show_downloads,
             tab: 0,
             kv_budget: 4096,
             experts: None,
@@ -217,7 +266,12 @@ impl Studio {
             confirm: false,
             busy: false,
             writing: false,
-            status: "Connecting to local service…".into(),
+            status: if remote {
+                "Connecting to LAN server…"
+            } else {
+                "Connecting to local service…"
+            }
+            .into(),
             board: Board::default(),
             data: Value::Null,
             history: VecDeque::new(),
@@ -226,13 +280,18 @@ impl Studio {
             source: 0,
             tokens: 2048,
             temp: 0.2,
+            temp_changed: false,
             system: String::new(),
             show_source: false,
             show_engine: true,
             gpu: tex("gpu", [410, 290], include_bytes!("card.rgba")),
             logo: tex("logo", [80, 76], include_bytes!("mark.rgba")),
             bench: vec![],
-            screens: views::screens(),
+            screens: if remote {
+                Value::Null
+            } else {
+                views::screens()
+            },
             preview,
             frames: 0,
         };
@@ -251,10 +310,32 @@ impl Studio {
                 };
             }
         }
+        if remote || std::env::args().any(|s| s == "--v2") {
+            app.init_lab(ctx);
+        }
         app
     }
     fn active(&self) -> &str {
         self.data["active"].as_str().unwrap_or("")
+    }
+    fn core_line(&self, ui: &mut Ui) {
+        let core = &self.data["core"];
+        if !self.connected || core.is_null() {
+            return;
+        }
+        let mut line = format!(
+            "Engine: {}    /    Policy: {}",
+            core["route"].as_str().unwrap_or("—"),
+            core["policy"].as_str().unwrap_or("—")
+        );
+        if let Some(k) = core["window"].as_u64().filter(|&k| k > 0) {
+            line.push_str(&format!("    /    {k}K context"));
+        }
+        if let Some(reason) = core["reason"].as_str().filter(|r| !r.is_empty()) {
+            line.push_str(&format!("    ·    {reason}"));
+        }
+        ui.add(Label::new(RichText::new(&line).color(MUTED)).truncate())
+            .on_hover_text(line);
     }
     fn name(&self) -> &str {
         MODELS
@@ -293,7 +374,39 @@ impl Studio {
     fn receive(&mut self) {
         while let Ok(ev) = self.rx.try_recv() {
             match ev {
+                Event::Downloads(result) => {
+                    if let Some(downloads) = &mut self.downloads {
+                        let changed = downloads.receive(result);
+                        for (i, model) in MODELS.iter().enumerate() {
+                            if !changed[i] {
+                                continue;
+                            }
+                            if let Some((_, k)) = downloads.saved(model.0) {
+                                self.lab.windows[i] = k;
+                                self.lab.standard[i] = false;
+                                if i == self.selected {
+                                    self.window = k;
+                                }
+                            }
+                        }
+                    }
+                }
                 Event::State(d, b, lan) => {
+                    if self.remote_host.is_some() {
+                        if !self.connected && !self.busy {
+                            self.status = "Connected".into();
+                        }
+                        self.relay_error = None;
+                        self.connected = true;
+                        self.data = d;
+                        if self.chats[self.current].model.is_empty() {
+                            self.chats[self.current].model = self.active().into();
+                        }
+                        continue;
+                    }
+                    if self.lab.enabled {
+                        self.lab_sync(&d);
+                    }
                     if d["pid"] != self.data["pid"] || self.experts.is_none() {
                         self.experts = console::placement(&d);
                     }
@@ -309,6 +422,12 @@ impl Studio {
                     self.board = b;
                     self.data = d;
                 }
+                Event::PanelError(error) => self.status = format!("Failed: {error}"),
+                Event::RelayError(error) => {
+                    self.connected = false;
+                    self.data = Value::Null;
+                    self.relay_error = Some(error);
+                }
                 Event::Offline => {
                     self.connected = false;
                     self.status = "Service or GPU unavailable. Check rf-models in Settings.".into()
@@ -323,7 +442,25 @@ impl Studio {
                         last["content"] = s.into();
                     }
                 }
+                Event::ChatSocket(socket) => self.lab.socket = Some(socket),
                 Event::Done(res) => {
+                    self.lab.socket = None;
+                    let res = if std::mem::take(&mut self.lab.stopped) {
+                        let c = &mut self.chats[self.current];
+                        if c.messages
+                            .last()
+                            .is_some_and(|m| m["content"].as_str().unwrap_or("").trim().is_empty())
+                        {
+                            c.messages.pop();
+                            if let Some(q) = c.messages.pop() {
+                                c.input = q["content"].as_str().unwrap_or("").into();
+                            }
+                            c.thought.clear();
+                        }
+                        Ok("Stopped".into())
+                    } else {
+                        res
+                    };
                     if res.is_err() && self.writing {
                         let c = &mut self.chats[self.current];
                         c.messages.pop();
@@ -357,7 +494,7 @@ impl Studio {
                         ui.vertical(|ui| {
                             ui.spacing_mut().item_spacing.y = 1.;
                             title(ui, "Radeon Foundry");
-                            muted(ui, "Control Center   /   0.4");
+                            muted(ui, "Control Center   /   0.5 dev");
                         });
                     }
                 });
@@ -439,6 +576,10 @@ impl Studio {
                         );
                         muted(ui, format!("{:.1} / {:.1} GiB VRAM", b.used, b.total));
                         ui.strong("Radeon RX 9070 XT");
+                        if staged() {
+                            self.connect_button(ui);
+                            return;
+                        }
                         ui.colored_label(
                             if self.lan { RED } else { GREEN },
                             if self.lan {
@@ -455,95 +596,106 @@ impl Studio {
 impl eframe::App for Studio {
     fn update(&mut self, ctx: &Context, _: &mut eframe::Frame) {
         self.receive();
-        ctx.request_repaint_after(Duration::from_millis(if self.busy { 40 } else { 300 }));
-        if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::N)) {
-            self.new_chat()
+        if let Some(downloads) = &mut self.downloads {
+            downloads.tick(&self.tx);
         }
-        self.nav(ctx);
-        if self.page == 7 {
-            self.console(ctx);
+        ctx.request_repaint_after(Duration::from_millis(if self.busy { 40 } else { 300 }));
+        if self.remote_host.is_some() {
+            self.remote_screen(ctx);
+        } else if self.lab.enabled {
+            self.lab_screen(ctx);
         } else {
-            TopBottomPanel::bottom("status")
-                .frame(Frame::none().fill(BASE).inner_margin(14.))
-                .show(ctx, |ui| {
-                    ui.horizontal(|ui| {
-                        if self.busy {
-                            ui.spinner();
+            if ctx.input(|i| i.modifiers.command && i.key_pressed(Key::N)) {
+                self.new_chat()
+            }
+            self.nav(ctx);
+            if self.page == 7 {
+                self.console(ctx);
+            } else {
+                TopBottomPanel::bottom("status")
+                    .frame(Frame::none().fill(BASE).inner_margin(14.))
+                    .show(ctx, |ui| {
+                        ui.horizontal(|ui| {
+                            if self.busy {
+                                ui.spinner();
+                            }
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if ui.link("Open WebUI ↗").clicked() {
+                                    open("http://127.0.0.1:3000/")
+                                }
+                                if ui.link("Terminal monitor").clicked() {
+                                    let _ = Command::new("x-terminal-emulator")
+                                        .arg("-e")
+                                        .arg(home().join(".local/bin/rf-monitor"))
+                                        .spawn();
+                                }
+                                ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                                    ui.add(
+                                        Label::new(RichText::new(&self.status).color(MUTED))
+                                            .truncate(),
+                                    )
+                                    .on_hover_text(&self.status);
+                                });
+                            });
+                        });
+                    });
+                CentralPanel::default()
+                    .frame(Frame::none().fill(BASE).inner_margin(22.))
+                    .show(ctx, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(NAV[self.page]).size(27.).strong());
+                            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                if ui
+                                    .add_enabled(
+                                        self.connected && !self.busy && !self.active().is_empty(),
+                                        Button::new("Unload"),
+                                    )
+                                    .clicked()
+                                {
+                                    self.job("Unloading…", |_| {
+                                        query("/stop", json!({}))?;
+                                        Ok("Model unloaded".into())
+                                    })
+                                }
+                                let state = if !self.connected {
+                                    "Offline"
+                                } else {
+                                    self.data["current"]["state"].as_str().unwrap_or(
+                                        if self.active().is_empty() {
+                                            "Idle"
+                                        } else {
+                                            "Ready"
+                                        },
+                                    )
+                                };
+                                muted(
+                                    ui,
+                                    format!(
+                                        "{state}    /    {} queued",
+                                        self.data["waiting"].as_u64().unwrap_or(0)
+                                    ),
+                                );
+                            });
+                        });
+                        self.core_line(ui);
+                        ui.add_space(6.);
+                        if self.page == 2 {
+                            self.chat(ui)
+                        } else {
+                            ScrollArea::vertical().id_salt(self.page).show(ui, |ui| {
+                                match self.page {
+                                    0 => self.overview(ui),
+                                    1 => self.models(ui),
+                                    3 => self.performance(ui),
+                                    4 => self.activity(ui),
+                                    5 => self.connections(ui),
+                                    8 => self.kv_memory(ui),
+                                    _ => self.settings(ui),
+                                }
+                            });
                         }
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.link("Open WebUI ↗").clicked() {
-                                open("http://127.0.0.1:3000/")
-                            }
-                            if ui.link("Terminal monitor").clicked() {
-                                let _ = Command::new("x-terminal-emulator")
-                                    .arg("-e")
-                                    .arg(home().join(".local/bin/rf-monitor"))
-                                    .spawn();
-                            }
-                            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                                ui.add(
-                                    Label::new(RichText::new(&self.status).color(MUTED)).truncate(),
-                                )
-                                .on_hover_text(&self.status);
-                            });
-                        });
                     });
-                });
-            CentralPanel::default()
-                .frame(Frame::none().fill(BASE).inner_margin(22.))
-                .show(ctx, |ui| {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(NAV[self.page]).size(27.).strong());
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui
-                                .add_enabled(
-                                    self.connected && !self.busy && !self.active().is_empty(),
-                                    Button::new("Unload"),
-                                )
-                                .clicked()
-                            {
-                                self.job("Unloading…", |_| {
-                                    query("/stop", json!({}))?;
-                                    Ok("Model unloaded".into())
-                                })
-                            }
-                            let state = if !self.connected {
-                                "Offline"
-                            } else {
-                                self.data["current"]["state"].as_str().unwrap_or(
-                                    if self.active().is_empty() {
-                                        "Idle"
-                                    } else {
-                                        "Ready"
-                                    },
-                                )
-                            };
-                            muted(
-                                ui,
-                                format!(
-                                    "{state}    /    {} queued",
-                                    self.data["waiting"].as_u64().unwrap_or(0)
-                                ),
-                            );
-                        });
-                    });
-                    ui.add_space(6.);
-                    if self.page == 2 {
-                        self.chat(ui)
-                    } else {
-                        ScrollArea::vertical()
-                            .id_salt(self.page)
-                            .show(ui, |ui| match self.page {
-                                0 => self.overview(ui),
-                                1 => self.models(ui),
-                                3 => self.performance(ui),
-                                4 => self.activity(ui),
-                                5 => self.connections(ui),
-                                8 => self.kv_memory(ui),
-                                _ => self.settings(ui),
-                            });
-                    }
-                });
+            }
         }
         if self.preview.is_some() {
             self.frames += 1;
@@ -559,7 +711,16 @@ impl eframe::App for Studio {
                         ppm.extend_from_slice(&p.to_array()[..3])
                     }
                     let _ = fs::write(
-                        home().join(format!("RadeonFoundry/build/rust-{}.ppm", NAV[self.page])),
+                        home().join(format!(
+                            "RadeonFoundry/build/rust-{}.ppm",
+                            if self.lab.enabled {
+                                self.lab.preview_name()
+                            } else if self.page == 8 {
+                                "KV memory"
+                            } else {
+                                NAV[self.page]
+                            }
+                        )),
                         ppm,
                     );
                     ctx.send_viewport_cmd(ViewportCommand::Close)
@@ -571,9 +732,10 @@ impl eframe::App for Studio {
 use eg::Event as EventEgui;
 use service::Event;
 fn main() -> eframe::Result {
+    let v2 = remote() || std::env::args().any(|a| a == "--v2");
     let options = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
-            .with_inner_size([1340., 840.])
+            .with_inner_size(if v2 { [1420., 880.] } else { [1340., 840.] })
             .with_min_inner_size([990., 680.])
             .with_icon(IconData {
                 rgba: include_bytes!("mark.rgba").to_vec(),
@@ -583,7 +745,11 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Radeon Foundry Control Center",
+        if v2 {
+            "Radeon Foundry Control Center"
+        } else {
+            "Radeon Foundry Control Center"
+        },
         options,
         Box::new(|cc| Ok(Box::new(Studio::new(&cc.egui_ctx)))),
     )

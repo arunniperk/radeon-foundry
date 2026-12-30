@@ -1,0 +1,126 @@
+{
+  "runtime": [
+    {
+      "model": "qwen4-35b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 15595.42,
+      "hot": 86.0,
+      "seconds": 13.71,
+      "ok": true
+    },
+    {
+      "model": "inkling-2-mini",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 13754.53,
+      "hot": 80.0,
+      "seconds": 21.87,
+      "ok": true
+    },
+    {
+      "model": "gemma4-26b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 15602.53,
+      "hot": 78.0,
+      "seconds": 14.87,
+      "ok": true
+    },
+    {
+      "model": "nemotron-cascade-3-30b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 13643.71,
+      "hot": 76.0,
+      "seconds": 15.14,
+      "ok": true
+    },
+    {
+      "model": "qwen38-122b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 14706.95,
+      "hot": 74.0,
+      "seconds": 22.52,
+      "ok": true
+    },
+    {
+      "model": "muse-glimmer-30b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 14839.15,
+      "hot": 74.0,
+      "seconds": 20.75,
+      "ok": true
+    },
+    {
+      "model": "mistral5-nano-95b",
+      "window": 32,
+      "tokens": 32768,
+      "policy": "safe",
+      "route": "desktop",
+      "runtime_only": true,
+      "peak": 11982.25,
+      "hot": 72.0,
+      "seconds": 29.11,
+      "ok": true
+    }
+  ],
+  "coding": [
+    {
+      "model": "qwen4-35b",
+      "route": "RF HIP Direct",
+      "window": 32,
+      "tokens": 32768,
+      "peak": 15518.41,
+      "hot": 80.0,
+      "seconds": 14.19,
+      "ok": true
+    },
+    {
+      "model": "muse-glimmer-30b",
+      "route": "RF HIP Rapid",
+      "window": 32,
+      "tokens": 32768,
+      "peak": 13973.31,
+      "hot": 82.0,
+      "seconds": 9.69,
+      "ok": true
+    }
+  ],
+  "streams": [
+    {
+      "client": "control-center",
+      "answer": 112,
+      "unloaded": true,
+      "peak_mib": 15534.1640625,
+      "hot_c": 71.0
+    },
+    {
+      "client": "design-lab",
+      "answer": 112,
+      "unloaded": true,
+      "peak_mib": 13987.05859375,
+      "hot_c": 79.0
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "cascade_confirmation": {
+    "model": "cascade",
+    "hardware": "rx9070xt-16gb",
+    "workload": "greedy-speed",
+    "ctx": 32768,
+    "control": "native",
+    "candidate": "val-capped",
+    "recommended": "val-capped",
+    "reasons": [],
+    "gains_pct": [
+      142.83957594196667,
+      163.16060335737942
+    ],
+    "control_drift_pct": 3.3140913561499685,
+    "idle_spread_mib": 45.5546875,
+    "peak_mib": 15010.277,
+    "hot_c": 84.0,
+    "runs_per_launch": 2,
+    "control_tps": 49.26705681311564,
+    "candidate_tps": 124.36325375847818,
+    "growth_window": "post-warmup"
+  },
+  "sustained": [
+    {
+      "model": "qwen4",
+      "variant": "desktop",
+      "tokens_per_reply": 1024,
+      "replies": 15,
+      "pooled_tps": 169.22868337917782,
+      "seconds": 92.9025226560043,
+      "peak_mib": 14603.4140625,
+      "hot_c": 92.0,
+      "rate_change_pct": 4.145367958959589,
+      "growth": false,
+      "stable": true
+    },
+    {
+      "model": "inkling",
+      "variant": "p65",
+      "tokens_per_reply": 1024,
+      "replies": 17,
+      "pooled_tps": 187.24459942525067,
+      "seconds": 93.91181677099667,
+      "peak_mib": 14039.4296875,
+      "hot_c": 91.0,
+      "rate_change_pct": -11.083327547964627,
+      "growth": false,
+      "stable": false
+    },
+    {
+      "model": "qwen38",
+      "variant": "desktop",
+      "tokens_per_reply": 1024,
+      "replies": 7,
+      "pooled_tps": 79.47177568703991,
+      "seconds": 95.60876361600822,
+      "peak_mib": 14517.18359375,
+      "hot_c": 88.0,
+      "rate_change_pct": 0.720720161363464,
+      "growth": true,
+      "stable": false
+    },
+    {
+      "model": "compact",
+      "variant": "desktop",
+      "tokens_per_reply": 1024,
+      "replies": 6,
+      "pooled_tps": 70.86505190311419,
+      "seconds": 90.0834070629935,
+      "peak_mib": 11652.87890625,
+      "hot_c": 87.0,
+      "rate_change_pct": 1.9000703729767698,
+      "growth": false,
+      "stable": true
+    },
+    {
+      "model": "glimmer",
+      "variant": "desktop",
+      "tokens_per_reply": 1024,
+      "replies": 9,
+      "pooled_tps": 97.57543673901536,
+      "seconds": 96.11089039599756,
+      "peak_mib": 14745.515625,
+      "hot_c": 92.0,
+      "rate_change_pct": -8.36845273931367,
+      "growth": false,
+      "stable": false
+    },
+    {
+      "model": "gemma",
+      "variant": "1536",
+      "tokens_per_reply": 1024,
+      "replies": 18,
+      "pooled_tps": 198.6509428271065,
+      "seconds": 94.08002033899538,
+      "peak_mib": 15833.04296875,
+      "hot_c": 91.0,
+      "rate_change_pct": 1.0729262216187196,
+      "growth": false,
+      "stable": true
+    },
+    {
+      "model": "cascade",
+      "variant": "val-capped",
+      "tokens_per_reply": 1024,
+      "replies": 12,
+      "pooled_tps": 129.2212485037872,
+      "seconds": 96.61081853799988,
+      "peak_mib": 15121.18359375,
+      "hot_c": 88.0,
+      "rate_change_pct": -3.7322912903751004,
+      "growth": false,
+      "stable": true
+    }
+  ]
+}

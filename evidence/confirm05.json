@@ -1,0 +1,138 @@
+[
+  {
+    "model": "qwen4",
+    "candidate": "packed115",
+    "baseline_v03_tps": 174.07,
+    "candidate_tps": 174.70648199333127,
+    "vs_v03_pct": 0.36564714961295763,
+    "paired_control_tps": 154.01446658734997,
+    "paired_changes_pct": [
+      19.783001635855115,
+      7.097673922558001
+    ],
+    "matched_idle": true,
+    "identical_settings": false,
+    "control_drift_pct": 11.660470812431045,
+    "growth_warning": false,
+    "meets_v03": true,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 62,
+        "idle": 892.65625,
+        "peak": 14996.348,
+        "hot": 88.0,
+        "rates": [
+          135.5,
+          158.2
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "packed115",
+        "prompt": 62,
+        "idle": 894.65625,
+        "peak": 15776.586,
+        "hot": 88.0,
+        "rates": [
+          163.8,
+          187.5
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "packed115",
+        "prompt": 62,
+        "idle": 894.65625,
+        "peak": 15758.859,
+        "hot": 89.0,
+        "rates": [
+          163.6,
+          187.1
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 62,
+        "idle": 892.65625,
+        "peak": 14991.227,
+        "hot": 88.0,
+        "rates": [
+          169.0,
+          157.4
+        ],
+        "steady_growth": false
+      }
+    ]
+  },
+  {
+    "model": "compact",
+    "candidate": "0-352-stock",
+    "baseline_v03_tps": 82.1,
+    "candidate_tps": 82.64729620661824,
+    "vs_v03_pct": 0.6666214453328267,
+    "paired_control_tps": 67.84826900778533,
+    "paired_changes_pct": [
+      32.05389955083706,
+      11.806940566414049
+    ],
+    "matched_idle": false,
+    "identical_settings": false,
+    "control_drift_pct": 15.3763824473778,
+    "growth_warning": false,
+    "meets_v03": false,
+    "repeatable": false,
+    "launches": [
+      {
+        "variant": "desktop",
+        "prompt": 56,
+        "idle": 494.45703125,
+        "peak": 12232.551,
+        "hot": 88.0,
+        "rates": [
+          64.16040100250626,
+          62.51526251526252
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "0-352-stock",
+        "prompt": 56,
+        "idle": 898.41796875,
+        "peak": 14614.977,
+        "hot": 84.0,
+        "rates": [
+          84.14133114215284,
+          83.11688311688312
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "0-352-stock",
+        "prompt": 56,
+        "idle": 916.15625,
+        "peak": 14633.223,
+        "hot": 84.0,
+        "rates": [
+          84.90878938640132,
+          78.7086856264412
+        ],
+        "steady_growth": false
+      },
+      {
+        "variant": "desktop",
+        "prompt": 56,
+        "idle": 904.40625,
+        "peak": 12049.48,
+        "hot": 84.0,
+        "rates": [
+          73.35243553008596,
+          72.77896233120114
+        ],
+        "steady_growth": false
+      }
+    ]
+  }
+]

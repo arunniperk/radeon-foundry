@@ -1,0 +1,15 @@
+#!/bin/bash
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+build=$(dirname "$(dirname "$here")")
+out=${1:-"$build/rf-mofu-linux/gemma-worker05"}
+[[ $out = /* ]] || out=$PWD/$out
+sdk=$build/rf-release-test/tools/hip/lib/python3.12/site-packages/_rocm_sdk_devel
+lib=$build/rf-release-test/build/nemo-hip/bin
+src=("$build"/rf-release-test/src/llama.cpp-18e*)
+[[ ${#src[@]} == 1 && -f $src/include/llama.h ]] || exit 2
+cd "$build/rf-mofu-linux"
+g++ -O2 -std=c++20 -Iinclude -Ibackends/gemma4moe -I"$src/include" -I"$src/ggml/include" \
+    "$here/gemma_worker05.cpp" backends/gemma4moe/{cpu_q4_0,backend,loader}.cpp \
+    backends/gemma4/gguf.cpp *.hip.o -L"$sdk/lib" -L"$lib" \
+    -Wl,-rpath,"$sdk/lib:$lib" -lllama -lamdhip64 -pthread -o "$out"

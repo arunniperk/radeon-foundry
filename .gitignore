@@ -1,5 +1,7 @@
 /.serena/
 /build/
+/mmcut
+/mmcut-cpu
 /src/
 /tools/
 /logs/
@@ -20,3 +22,12 @@ __pycache__/
 api_tokens.yml
 *.pem
 *.key
+
+/runtime/build/
+/runtime/src/
+/runtime/tools/
+/runtime/logs/
+/runtime/models/
+/runtime/.cache/
+/runtime/mmcut
+/runtime/mmcut-cpu

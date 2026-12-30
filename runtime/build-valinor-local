@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../../.."
+sdk=$PWD/build/rf-release-test/tools
+export PATH="$sdk/python/cmake/data/bin:$sdk/python/bin:$sdk/hip/bin:$PATH" PYTHONPATH="$sdk/python"
+root=$(realpath "$(rocm-sdk path --root)")
+export ROCM_PATH=$root
+clang=$root/lib/llvm/bin/clang++
+[[ -x $clang ]] || clang=$root/llvm/bin/clang++
+bitcode=$root/lib/llvm/amdgcn/bitcode
+[[ -d $bitcode ]] || bitcode=$root/amdgcn/bitcode
+cd Profiles/B/valinor
+cmake -S src -B hip -G Ninja -DCMAKE_BUILD_TYPE=Release -DAMDGPU_TARGETS=gfx1201 -DGGML_HIP=ON -DGGML_OPENMP=OFF -DGPU_TARGETS=gfx1201 -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DCMAKE_HIP_COMPILER="$clang" -DCMAKE_HIP_COMPILER_ROCM_ROOT="$root" -DCMAKE_PREFIX_PATH="$root" -DCMAKE_BUILD_RPATH="$root/lib" -DCMAKE_HIP_FLAGS="-isystem $root/include --rocm-path=$root --rocm-device-lib-path=$bitcode" -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_BORINGSSL=OFF -DLLAMA_BUILD_UI=OFF
+nice -n 10 cmake --build hip -j 6 --target llama-server

@@ -1,0 +1,350 @@
+{
+  "qwen4-35b": {
+    "name": "Qwen4 35B A3B",
+    "format": "STQ 3-bit",
+    "files": [
+      {
+        "url": "https://huggingface.co/florian862-art/Qwen4-35B-A3B-STQ-Basalt/resolve/91bb6f10b43a20f6213676041b0e9dcf84c738d4/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+        "sha256": "14b16ffb561d76d23ea2adb5700294f5392e88f6ac3ac967667fb97207a6457b",
+        "size": 28511192485,
+        "path": "Qwen4-35B/STQ/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt"
+      }
+    ]
+  },
+  "inkling-2-mini": {
+    "name": "Inkling 2 Mini",
+    "format": "IQ3_XXS",
+    "files": [
+      {
+        "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/resolve/412917a4dbf42232b5366e00e5913926e63f2973/mmproj-Inkling-2-Mini-Q8_0.gguf",
+        "sha256": "f0c269cdbffdeb2d8bdabd9d859d1ea0874f58e7783913d7ce75028eb9425d97",
+        "size": 345911008,
+        "path": "Inkling-2-Mini/mmproj-Inkling-2-Mini-Q8_0.gguf"
+      },
+      {
+        "url": "https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/resolve/412917a4dbf42232b5366e00e5913926e63f2973/Inkling-2-Mini-AD-IQ3_XXS.gguf",
+        "sha256": "4c0646204264788895b595704045a413f9ba13537aa8268b006428802bacaa9d",
+        "size": 12576098272,
+        "path": "Inkling-2-Mini/Inkling-2-Mini-AD-IQ3_XXS.gguf"
+      },
+      {
+        "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/resolve/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c/config.json",
+        "sha256": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+        "size": 2722,
+        "path": "Inkling-2-Mini/DSpark/config.json"
+      },
+      {
+        "url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini/resolve/5703cc202c340ac1bfcaa761345d5fd4cfc1d21c/mtp.safetensors",
+        "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2",
+        "size": 635801416,
+        "path": "Inkling-2-Mini/DSpark/mtp.safetensors"
+      }
+    ]
+  },
+  "gemma4-26b": {
+    "name": "Gemma 4 26B A4B",
+    "format": "QAT Q4_0",
+    "files": [
+      {
+        "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B_q4_0-it.gguf",
+        "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+        "size": 14439363584,
+        "path": "Gemma-4-26B/gemma-4-26B_q4_0-it.gguf"
+      },
+      {
+        "url": "https://huggingface.co/RachidAR/gemma-4-26B-A4B-it-qat-assistant-q4_0-gguf/resolve/64fc324e6829824a37518f5a7c8841ac9a559d5b/gemma-4-26b-A4B-it-assistant-Q4_0-q4emb.gguf",
+        "sha256": "6195511a1bf402b1ab3ec3631347f310b4085774a17a0c6e673ea8988cc0a9fc",
+        "size": 251938176,
+        "path": "Gemma-4-26B/gemma-4-26b-A4B-it-assistant-Q4_0-q4emb.gguf"
+      }
+    ]
+  },
+  "nemotron-cascade-3-30b": {
+    "name": "Nemotron Labs Cascade-3 30B A3B",
+    "format": "IQ4_XS",
+    "files": [
+      {
+        "url": "https://huggingface.co/Xylolabs/Nemotron-Labs-Cascade-3-30B-A3B-GGUF/resolve/b96292abb569729142af5504535edee968a87f36/Nemotron-Labs-Cascade-3-30B-A3B-IQ4_XS.gguf",
+        "sha256": "6f205a1a26c19fd2d45e13633cce7a96bbec57f7bca196697caf408e2f3893bf",
+        "size": 17936709312,
+        "path": "Nemotron-Cascade-3-30B-A3B/Nemotron-Labs-Cascade-3-30B-A3B-IQ4_XS.gguf"
+      },
+      {
+        "url": "https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-DFlash2/resolve/1f5c1ff56801b2048ac8dbaecb8d7981dc857400/config.json",
+        "sha256": "1b4840aef864b63ba848f1c5cbbde44f5b3a12072d1e81b2d24b7b914ed1bafd",
+        "size": 1850,
+        "path": "Nemotron-Cascade-3-30B-A3B/DFlash2/config.json"
+      },
+      {
+        "url": "https://huggingface.co/leventct/Nemotron-Labs-Cascade-3-30B-A3B-DFlash2/resolve/1f5c1ff56801b2048ac8dbaecb8d7981dc857400/model.safetensors",
+        "sha256": "79bee6fb7c61b70ca9e0ed567c51ff217325c29df36a0f5e80062f97f6c77590",
+        "size": 1056256072,
+        "path": "Nemotron-Cascade-3-30B-A3B/DFlash2/model.safetensors"
+      }
+    ]
+  },
+  "qwen38-122b": {
+    "name": "Qwen3.8 Flash Next 122B",
+    "format": "IQ2_XS",
+    "files": [
+      {
+        "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/mmproj-Qwen3.8-Flash-Next-BF16.gguf",
+        "sha256": "b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0",
+        "size": 907543008,
+        "path": "Qwen3.8-Flash-Next-122B/mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+      },
+      {
+        "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+        "sha256": "92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7",
+        "size": 39225954592,
+        "path": "Qwen3.8-Flash-Next-122B/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf"
+      },
+      {
+        "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/resolve/ed59f92082b1e93c0e96d60a8b11aab089b52f09/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf",
+        "sha256": "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113",
+        "size": 28800138432,
+        "path": "Qwen3.8-Flash-Next-122B/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf"
+      }
+    ]
+  },
+  "muse-glimmer-30b": {
+    "name": "Muse Glimmer 1.5 30B",
+    "format": "3.0 bpw",
+    "files": [
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/GETTING_STARTED.md",
+        "sha256": "72dd5157704a9face1ceb07de48c77264b283911b7d73aed3705e9391d5cf278",
+        "size": 7707,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/GETTING_STARTED.md"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "size": 11358,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/LICENSE"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/README.md",
+        "sha256": "5a89dc3d77fcaf0827cc8a5d55bd6f7bd383fa19f972532fe16fda734c314d45",
+        "size": 5700,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/README.md"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/USAGE_POLICY.md",
+        "sha256": "d04f6dc1bba1bdef906c089b0e1b773dbdcc2189165f8ee776ba8f54081056af",
+        "size": 5238,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/USAGE_POLICY.md"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/chat_template.jinja",
+        "sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+        "size": 17034,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/chat_template.jinja"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/config.json",
+        "sha256": "4d087fae075f015aaa4fdac3a2244eec59c44c071c2e34bf004ac9c082c93210",
+        "size": 6664,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/config.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/generation_config.json",
+        "sha256": "2d4f50d0d337945659503d0f6398e624cb38b7d43f9efb61272dac9851c6cff9",
+        "size": 178,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/generation_config.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/kl.svg",
+        "sha256": "4279739c5d49c448589824e49991ae5d59edcec7dada57ae2e39d4a1e9306f9d",
+        "size": 12556,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/kl.svg"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/model-00001-of-00002.safetensors",
+        "sha256": "89018312fffe47a523646ff24c2ca480966248b028650124f9b40de23cb545bb",
+        "size": 8499002968,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/model-00001-of-00002.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/model-00002-of-00002.safetensors",
+        "sha256": "f109a889f61825847750a46edd3f7c5cc679720ca87385f7c60cf41fa2c74344",
+        "size": 6103040272,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/model-00002-of-00002.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/model.safetensors.index.json",
+        "sha256": "53673c9b9509bd7d84044e90e3cde4a53456cada3f1d67761e9a7394476d69b2",
+        "size": 343874,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/model.safetensors.index.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/processor_config.json",
+        "sha256": "784f0c92dc2a04ba1656d5b7f76be180d3d53a28eb20be83d1b11f8bee6849f8",
+        "size": 1119,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/processor_config.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/quantization_config.json",
+        "sha256": "d6779d11f607aea4d7daee7f207a05c8437e46c578ca20b99168d1d6eafefc63",
+        "size": 614011,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/quantization_config.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/tokenizer.json",
+        "sha256": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+        "size": 28129897,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/tokenizer.json"
+      },
+      {
+        "url": "https://huggingface.co/Honkware/Muse-Glimmer-1.5-30B-exl3-3.0bpw/resolve/a6235e3d93ee66c47ae8a0aad0be52fef1f46bcc/tokenizer_config.json",
+        "sha256": "69a5398d64dd4b539c8dda2cd66a36397950241d6846acd3e24c75ef3586137f",
+        "size": 79967,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/models/Muse-Glimmer-1.5-30B-EXL3-3.0bpw/tokenizer_config.json"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/LICENSE",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "size": 11358,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/LICENSE"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/README.md",
+        "sha256": "3c8d9fafe1aaed5cdedcaf46145d0f9317f75dc8ada70226a7b26065d7bbc84f",
+        "size": 7775,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/README.md"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/SHA256SUMS.txt",
+        "sha256": "278602c47c6cb479c5706e8bd0dba2269a86c7eaca7c2c5a21d17ab8971b704a",
+        "size": 566,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/SHA256SUMS.txt"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/USAGE_POLICY.md",
+        "sha256": "d04f6dc1bba1bdef906c089b0e1b773dbdcc2189165f8ee776ba8f54081056af",
+        "size": 5238,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/USAGE_POLICY.md"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/config.json",
+        "sha256": "29db5fb50147f539510ea25d5fcbf7b3d8e2c998bb0e27f7259ee3667c637ae6",
+        "size": 1623,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/config.json"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/model.safetensors",
+        "sha256": "0ece8452e2bff63dd58ea6f1761b2f38d57b633b4d512dabd4ed9b9d6b84bc5d",
+        "size": 1707469880,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/model.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/resolve/8412b274ab5db8d7e8ef2603a87ad240fed26adb/quantization_config.json",
+        "sha256": "86f1577cdaf528cafaf6258619974760d65e7c417a1ba3f2ef93296800641b1d",
+        "size": 53210,
+        "path": "Muse-Glimmer-1.5-30B/EXL3/drafts/Muse-Glimmer-1.5-30B-assistant-EXL3-4.0bpw-mixed/quantization_config.json"
+      }
+    ]
+  },
+  "mistral5-nano-95b": {
+    "name": "Mistral 5 Nano 95B",
+    "format": "2.60 bpw",
+    "files": [
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/LICENSE.md",
+        "sha256": "6fe2ba6703c7530629e338d7e6cbb5e31a3bce8140872798fd75f21f2f70d38b",
+        "size": 3010,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/LICENSE.md"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/README.md",
+        "sha256": "06a833984207af40edfcdfc7f01b2b0e04931063b80c636c187666deb58a611e",
+        "size": 3908,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/README.md"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/chat_template.jinja",
+        "sha256": "e4e23e1b23855c04f60e1b70371cf91e6d1f925e7e720b816a5df4ec5bcbf093",
+        "size": 3117,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/chat_template.jinja"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/config.json",
+        "sha256": "167984eed56023980d570b792838f371d47d040544b10cf064119c372230043c",
+        "size": 4471,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/config.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/generation_config.json",
+        "sha256": "cb53cc295b30798eca63e152db641fd89ef51bc06908fb1d99327d1a90998906",
+        "size": 168,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/generation_config.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model-00001-of-00005.safetensors",
+        "sha256": "2112ee97acde9913d73b8f2f59c780acc4ed39d6e3617f5f19c8de6d44076079",
+        "size": 8457334418,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00001-of-00005.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model-00002-of-00005.safetensors",
+        "sha256": "3c50c59ea86b2867f527849fe8dfc595f6b677788d18560c0e21be36178a5ae8",
+        "size": 7584178845,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00002-of-00005.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model-00003-of-00005.safetensors",
+        "sha256": "79f6efc36dd501749cc11d63b959a0ddba68a2a0021715fbe8f5ad9ddeafbd23",
+        "size": 7630993862,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00003-of-00005.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model-00004-of-00005.safetensors",
+        "sha256": "ce6e9a6a1c982ea4eb7f3564f828d8b999e8db342727568e65b76c8495b71ce0",
+        "size": 8212918303,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00004-of-00005.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model-00005-of-00005.safetensors",
+        "sha256": "cb7ae84209d2f2e82e0c2f99308f167d9b65f8649cd8d5eb29c086b3d1f292c5",
+        "size": 2136559351,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model-00005-of-00005.safetensors"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/model.safetensors.index.json",
+        "sha256": "7441f861d8ad0cae595af021e4ac7b36bbccff7e244fabc5789a96b9ef976ad4",
+        "size": 12310148,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/model.safetensors.index.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/preprocessor_config.json",
+        "sha256": "68d5667bc45bbb31d39b02bd73f6a566e16876c082246c10c9dda89b66da125e",
+        "size": 424,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/preprocessor_config.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/quantization_config.json",
+        "sha256": "423969d0120f4d2a16f2106192475a7ece1d649110de54bf5779352250265eb2",
+        "size": 37057291,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/quantization_config.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/tekken.json",
+        "sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+        "size": 33528416,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/tekken.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/tokenizer.json",
+        "sha256": "d1a79d6979bfe8037c6ef5cb42812ce9e0740261cdcdcd3e42e6e0d7d81547e3",
+        "size": 22176222,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/tokenizer.json"
+      },
+      {
+        "url": "https://huggingface.co/turboderp/NemoChonk-Nano-95B-A7B-Preview-exl3/resolve/e92fe3db7ecb052d952d619c8f533dbe530f6a40/tokenizer_config.json",
+        "sha256": "2d171e0b4de9e8064a80bd6a4e3b50e419d32dff0bc2b1a84581bfda941e9347",
+        "size": 237,
+        "path": "Mistral-5-Nano-95B/EXL3/models/NemoChonk-Nano-95B-A7B-EXL3-SC2.60bpw/tokenizer_config.json"
+      }
+    ]
+  }
+}

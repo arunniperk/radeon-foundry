@@ -1,0 +1,132 @@
+{
+  "caldera": {
+    "name": "Caldera",
+    "source": "build/rf-release-test/src/caldera-f2e975e75c55c5888cceed6604e79fa7086ad757",
+    "artifacts": [
+      "build/rf-release-test/src/caldera-f2e975e75c55c5888cceed6604e79fa7086ad757/bin/basalt"
+    ],
+    "role": "Qwen4 inference with Basalt",
+    "label": "RF HIP STQ",
+    "id": "rf-hip-stq"
+  },
+  "saloqt": {
+    "name": "SaloQT rdna4-amd-infer",
+    "source": "build/rf-release-test/build/rdna4-amd-infer-48cd5b2c4e0cc53e7346201190dbc90d6caebe8d",
+    "artifacts": [
+      "build/rf-release-test/build/rdna4-amd-infer-48cd5b2c4e0cc53e7346201190dbc90d6caebe8d/engine/build/ie-serve"
+    ],
+    "role": "Inkling inference server",
+    "label": "RF HIP DSpark",
+    "id": "rf-hip-dspark"
+  },
+  "mofu": {
+    "name": "Mofu",
+    "source": "build/rf-mofu-linux",
+    "artifacts": [
+      "build/rf-mofu-linux/bench-rank"
+    ],
+    "role": "Gemma MoE ranked expert placement benchmark",
+    "label": "RF HIP MoE",
+    "id": "rf-hip-moe"
+  },
+  "strata": {
+    "name": "Strata",
+    "source": "build/rf-release-test/src/Strata-1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2",
+    "artifacts": [
+      "build/rf-release-test/build/qwen38-engine/strata"
+    ],
+    "role": "Qwen3.8 HIP inference",
+    "label": "RF HIP Hybrid",
+    "id": "rf-hip-hybrid"
+  },
+  "ncx": {
+    "name": "Strata NCX",
+    "source": "build/rf-release-test/src/Strata-1503ce9f3b2b175c7b1feb74c1f2dd5cf58656e2/engine/src/nemochonk",
+    "artifacts": [
+      "build/rf-release-test/build/ncx/strata-nemochonk"
+    ],
+    "role": "Compact NemoChonk inference with expert caching",
+    "label": "RF HIP Streaming",
+    "id": "rf-hip-streaming"
+  },
+  "exl3": {
+    "name": "ExLlamaV3",
+    "source": "build/rf-release-test/src/exllamav3-603c31c4bc6c209b9893dbdfcbaebba8753c3807",
+    "artifacts": [
+      "build/rf-release-test/src/exllamav3-603c31c4bc6c209b9893dbdfcbaebba8753c3807/exllamav3_ext.cpython-312-x86_64-linux-gnu.so"
+    ],
+    "role": "Native EXL3 inference extension for Glimmer",
+    "label": "RF HIP Vector",
+    "id": "rf-hip-vector"
+  },
+  "tabby": {
+    "name": "TabbyAPI",
+    "source": "build/rf-release-test/src/tabbyAPI-d6c644d4db3b53fee10506fa2912d9f2629e9b77",
+    "artifacts": [
+      "build/rf-release-test/src/tabbyAPI-d6c644d4db3b53fee10506fa2912d9f2629e9b77/main.py"
+    ],
+    "role": "API server for Glimmer via ExLlamaV3",
+    "label": "RF Serving",
+    "id": "rf-serving"
+  },
+  "llama": {
+    "name": "llama.cpp",
+    "source": "build/rf-release-test/src/llama.cpp-18e1bd7e513971330432b4d0f5b217cf5237dbc1",
+    "artifacts": [
+      "build/rf-release-test/build/nemo-hip/bin/llama-server"
+    ],
+    "role": "GGUF inference server with HIP acceleration",
+    "label": "RF HIP Standard",
+    "id": "rf-hip-standard"
+  },
+  "boosts": {
+    "name": "RDNA Boosts",
+    "source": "build/rf-release-test/src/llama.cpp-6447e29982630499502115dcbd9c6bc3d7ad1b9c",
+    "artifacts": [
+      "build/rf-release-test/build/boost-hip/bin/llama-server"
+    ],
+    "role": "Gemma inference with RDNA optimizations",
+    "label": "RF HIP Accelerated",
+    "id": "rf-hip-accelerated"
+  },
+  "octa": {
+    "name": "Octa Strata Q4 Lite",
+    "source": "Profiles/B/octa/src",
+    "artifacts": [
+      "Profiles/B/octa/hip/strata-q4-lite"
+    ],
+    "role": "Qwen4 quantization experiments",
+    "label": "RF HIP Lattice",
+    "id": "rf-hip-lattice"
+  },
+  "kvmem": {
+    "name": "llama.cpp KVMem",
+    "source": "Profiles/B/kvmem/src",
+    "artifacts": [
+      "Profiles/B/kvmem/hip/bin/llama-kvmem-server"
+    ],
+    "role": "KV cache and session persistence server",
+    "label": "RF Memory",
+    "id": "rf-memory"
+  },
+  "poly": {
+    "name": "PolyStrata",
+    "source": "Profiles/B/kvmem/poly",
+    "artifacts": [
+      "Profiles/B/kvmem/poly-hip/strata-poly"
+    ],
+    "role": "Hybrid KV memory experiments",
+    "label": "RF HIP Unified",
+    "id": "rf-hip-unified"
+  },
+  "valinor": {
+    "name": "Valinor",
+    "source": "Profiles/B/valinor/src",
+    "artifacts": [
+      "Profiles/B/valinor/hip/bin/llama-server"
+    ],
+    "role": "GGUF inference and multi-token prediction trials",
+    "label": "RF HIP Adaptive",
+    "id": "rf-hip-adaptive"
+  }
+}
