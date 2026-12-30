@@ -108,27 +108,122 @@ const original = {
   glimmer: 7.48,
   bolt: 60.14,
 };
+const current05 = [
+  [
+    "qwen4",
+    "Qwen4 35B-A3B",
+    175.02,
+    "166.16",
+    "26.55",
+    "STQ 3-bit",
+    "Service recheck below the v0.3 reference. Use Standard for reasoning.",
+  ],
+  [
+    "inkling",
+    "Inkling 2 Mini",
+    184.35,
+    "181.28",
+    "12.63",
+    "IQ3_XXS",
+    "Passed the stability recheck after an earlier slowdown.",
+  ],
+  [
+    "gemma",
+    "Gemma 4 26B A4B",
+    227.09,
+    "226.32",
+    "13.68",
+    "QAT Q4_0",
+    "Standalone trial. Sustained rate uses an optional text worker.",
+  ],
+  [
+    "qwen38",
+    "Qwen3.8 Flash Next 122B",
+    87.47,
+    "81.13 / 77.87",
+    "64.20",
+    "IQ2_XS",
+    "Memory growth warnings in the service rechecks.",
+  ],
+  [
+    "compact",
+    "Mistral 5 Nano 95B",
+    82.65,
+    "83.57",
+    "31.78",
+    "2.60 bpw",
+    "Variable control runs. Interpret small changes with caution.",
+  ],
+  [
+    "glimmer",
+    "Muse Glimmer 1.5 30B",
+    101.16,
+    "96.66",
+    "15.22",
+    "3.0 bpw",
+    "Service rate fell 6.18% over the test.",
+  ],
+  [
+    "cascade",
+    "Nemotron Cascade-3 30B A3B",
+    124.36,
+    "129.22",
+    "17.69",
+    "IQ4_XS",
+    "Optional draft profile. Cascade replaces Bolt and has no v0.3 result.",
+  ],
+];
+const comparisons = [4, 3, 0, 1, 2];
 let active = 0;
 function compare(mode) {
   active = mode;
-  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String((index + 3) % 4 === mode)));
-  const labels = mode === 3 ? ["v0.3", "v0.4"] : mode === 0 ? ["Desktop", "Experiment"] : [mode === 2 ? "v0.1" : "Default", "v0.2 tuned"];
+  for (const o of el("sort").options) if (["memory", "power"].includes(o.value)) o.disabled = mode === 4;
+  if (el("sort").selectedOptions[0].disabled) el("sort").value = "index";
+  tabs.forEach((button, index) => button.setAttribute("aria-pressed", String(comparisons[index] === mode)));
+  const labels =
+    mode === 4
+      ? ["v0.3", "v0.5"]
+      : mode === 3
+        ? ["v0.3", "v0.4"]
+        : mode === 0
+          ? ["Desktop", "Experiment"]
+          : [mode === 2 ? "v0.1" : "Default", "v0.2 tuned"];
   document.querySelectorAll(".legend span").forEach((item, i) => (item.textContent = labels[i]));
   const query = el("filter").value.trim().toLowerCase();
   const scores = rows.map((row, i) => {
-    const [id, name, engine, , , tunedRate, previous] = models[i];
-    const [base, experiment, variant] = profileA[id];
-    const value = mode === 3 ? experiment : mode === 0 ? base : mode === 2 ? previous : original[id];
-    const target = mode === 3 ? profileB[id][0] : mode === 0 ? experiment : tunedRate;
+    const [oldId, oldName, oldEngine, , , tunedRate, previous] = models[i];
+    const [id, name, engine] =
+      mode === 4 ? [current05[i][0], current05[i][1], current05[i][5]] : [oldId, oldName, oldEngine];
+    row.querySelector("strong").textContent = name;
+    const [base, experiment, variant] = profileA[id] || [null, null, engine];
+    const value =
+      mode === 4
+        ? experiment
+        : mode === 3
+          ? experiment
+          : mode === 0
+            ? base
+            : mode === 2
+              ? previous
+              : original[id];
+    const target =
+      mode === 4 ? current05[i][2] : mode === 3 ? profileB[id][0] : mode === 0 ? experiment : tunedRate;
     row.querySelector(".bars i:last-child").style.width = `${target / 2.35}%`;
     const detail = row.querySelector("p");
     if (!detail.dataset.history) detail.dataset.history = detail.innerHTML;
-    detail.innerHTML = mode === 3 ? `${engine} · ${profileB[id][1]} <a href="#models/${id}">View profile →</a>` : mode
-      ? detail.dataset.history
-      : `${variant} · ${id === "gemma" ? "Standalone prototype, separate from the HTTP server." : id === "bolt" ? "One experimental launch; the repeat was slower." : "Serving defaults retained."} <a href="#models/${id}">View profile →</a>`;
+    detail.innerHTML =
+      mode === 4
+        ? `Sustained service: ${current05[i][3]} tok/s. ${current05[i][6]} <a href="#models/${id}">Model details →</a>`
+        : mode === 3
+          ? `${engine} · ${profileB[id][1]} <a href="#models/${id}">View profile →</a>`
+          : mode
+            ? detail.dataset.history
+            : `${variant} · ${id === "gemma" ? "Standalone prototype, separate from the HTTP server." : id === "bolt" ? "One experimental launch; the repeat was slower." : "Serving defaults retained."} <a href="#models/${id}">View profile →</a>`;
     const gain = value === null ? null : (target / value - 1) * 100;
     const delta = gain === null ? "New" : (gain > 0 ? "+" : "") + gain.toFixed(1) + "%";
-    row.hidden = !`${name} ${engine} ${id} ${mode === 3 ? profileB[id][1] : mode ? "" : variant}`.toLowerCase().includes(query);
+    row.hidden = !`${name} ${engine} ${id} ${mode === 3 ? profileB[id][1] : mode ? "" : variant}`
+      .toLowerCase()
+      .includes(query);
     const first = value === null ? "—" : value.toFixed(2);
     row.querySelector(".bars i").style.width = `${(value || 0) / 2.35}%`;
     row.querySelector(".rates span").textContent = first;
@@ -143,20 +238,24 @@ function compare(mode) {
         "aria-label",
         `${name}, ${labels[0]} ${value === null ? "unavailable" : first}, ${labels[1]} ${target.toFixed(2)} tokens per second, ${delta}`,
       );
-    const [memory, power] = desktopStats[id];
+    const [memory, power] = desktopStats[id] || [Infinity, Infinity];
     return { row, index: i, rate: -target, gain: gain === null ? Infinity : -gain, memory, power };
   });
   const key = el("sort").value;
   el("rows").replaceChildren(...scores.sort((a, b) => a[key] - b[key]).map((x) => x.row));
   el("empty").hidden = rows.some((row) => !row.hidden);
   el("note").textContent =
-    mode === 3 ? "Separate 32K experiments. Gemma ran standalone. Mistral’s gain is unconfirmed because idle VRAM varied. Only Inkling cleared the paired improvement rule in the final recheck." : mode === 0
-      ? "Separate 32K runs. Gemma used a standalone prototype. Muse and Mistral moved from 32,512 to 32,768 usable tokens. The desktop defaults are unchanged."
-      : (mode === 2
-          ? "Bolt debuted in v0.2. Glimmer’s v0.1 result remains faster on this prompt."
-          : "Default uses the original measurements, including Bolt’s three-run median without drafting. ") +
-        " Hardware load, engines, context and quantization varied. These rates include reasoning and do not measure code quality.";
+    mode === 4
+      ? "Short trials include optional optimizations. Expand a row for sustained service rates. Gemma ran standalone. Cascade has no matching v0.3 baseline."
+      : mode === 3
+        ? "Separate 32K experiments. Gemma ran standalone. Mistral’s gain is unconfirmed because idle VRAM varied. Only Inkling cleared the paired improvement rule in the final recheck."
+        : mode === 0
+          ? "Separate 32K runs. Gemma used a standalone prototype. Muse and Mistral moved from 32,512 to 32,768 usable tokens. The desktop defaults are unchanged."
+          : (mode === 2
+              ? "Bolt debuted in v0.2. Glimmer’s v0.1 result remains faster on this prompt."
+              : "Default uses the original measurements, including Bolt’s three-run median without drafting. ") +
+            " Hardware load, engines, context and quantization varied. These rates include reasoning and do not measure code quality.";
 }
-tabs.forEach((button, index) => (button.onclick = () => compare((index + 3) % 4)));
+tabs.forEach((button, index) => (button.onclick = () => compare(comparisons[index])));
 el("filter").oninput = el("sort").onchange = () => compare(active);
-compare(3);
+compare(4);

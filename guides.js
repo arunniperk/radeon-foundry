@@ -132,6 +132,19 @@ const terminal = (text) =>
   `<div class="panel snippet"><div class="terminal">Bash<button data-copy>Copy commands</button></div><pre><code>${text}</code></pre></div>`;
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
+const release05 = `${repo}/releases/download/v0.5-rc1/`;
+const guide05 = `${repo}/blob/v0.5-rc1/docs/`;
+const packages05 = [
+  ["deb", "Debian, Ubuntu & Mint"],
+  ["rpm", "Fedora & openSUSE"],
+  ["pkg.tar.zst", "Arch & Manjaro"],
+  ["AppImage", "AppImage"],
+  ["run", "Per-user installer"],
+  ["tar.gz", "Portable archive"],
+];
+function installers05() {
+  return `<p>v0.5 RC1 · Linux x86-64. Choose one. All six include the same desktop application and RF Core. Models download separately.</p><div class="catalog">${packages05.map(([ext, title]) => `<a href="${release05}radeon-foundry-0.5.0-rc1-x86_64.${ext}"><b>${title}</b><span>Download .${ext} ↓</span></a>`).join("")}</div><p><a href="${release05}SHA256SUMS">SHA-256 checksums</a> · <a href="${guide05}LINUX-INSTALLERS.md">Install and remove</a> · <a href="${repo}/releases/tag/v0.5-rc1">All release files</a></p><p>Unsigned preview tested on Linux Mint. Requires glibc 2.35+ and GTK 3. Local inference targets the RX 9070 XT reference setup at PCI 0d:00.0. Other GPU placements are unverified.</p>`;
+}
 function content(page, id) {
   if (page === "leaderboard") return `<div id="board"></div>`;
   if (page === "gpu-testing") {
@@ -168,20 +181,37 @@ function content(page, id) {
     );
   if (page === "downloads")
     return (
-      `<p>Choose a model, engine archive or individual file, smallest first. The AMD hardware check runs offline.</p>` +
+      installers05() +
       section(
-        "Choose a download",
+        "First launch",
+        `<p>Choose Local to download a <a href="#models">tested model</a> and its matching engine. Choose Remote Client to pair a laptop without installing inference engines. Change modes in Settings. <a href="${guide05}RF-CONNECT.md">Pair two computers ↗</a></p>`,
+      ) +
+      section(
+        "Legacy v0.4 · individual files",
         `<label for="category">Category</label><select id="category"><option>Models</option><option>Engines</option><option>Files</option><option>Hardware</option></select><label for="package">Size and selection</label><select id="package"></select><div id="selection" aria-live="polite"></div>`,
       ) +
       section(
         "First time here?",
-        `<p>Use the v0.4 archive or clone the repository. Use Python 3.11+ and curl on Linux.</p>${terminal(clone)}<p>Run your selected command inside radeon-foundry. Review the source and terms before confirming. The menu verifies SHA-256 and reuses valid files.</p><a href="${repo}/blob/main/README.md#choose-downloads-by-size">Read the download guide ↗</a>`,
+        `<p>Use the v0.4 archive or clone the repository. Use Python 3.11+ and curl on Linux.</p>${terminal(clone)}<p>Run your selected command inside radeon-foundry. Review the source and terms before confirming. The menu verifies SHA-256 and reuses valid files.</p><a href="${repo}/blob/v0.4/README.md#choose-downloads-by-size">Read the download guide ↗</a>`,
       ) +
       section(
         "Storage and setup",
         `<p>Decimal sizes exclude dependencies, Qwen3.8 MTP and converted copies. Bolt requires local files. For a runnable profile, follow the installation steps after downloading.</p><a href="#setup">Installation →</a>`,
       )
     );
+  if (page === "models" && id !== "bolt") {
+    const list = current05.filter((row) => !id || row[0] === id);
+    if (!id)
+      return `<p>v0.5 RC1 · 32K trial rates. Open a model for sustained results and source storage. Allow extra space for engines and preparation.</p><div class="catalog">${list.map(([k, n, t, , g, f]) => `<a href="#models/${k}"><b>${n}</b><span>${g} GiB · ${f}</span><span>${t.toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
+    const [k, n, t, r, g, f, remark] = list[0];
+    return (
+      `<p>${f} · ${g} GiB of source files. Trial: ${t.toFixed(2)} tok/s. Sustained service: ${r} tok/s. ${remark}</p><img style="width:100%;height:auto" src="performance/${{ compact: "mistral", glimmer: "muse" }[k] || k}.svg" alt="${n} selected test and reference"><p>The card shows a selected run. Service rechecks above can differ.</p>` +
+      section(
+        "Install this model",
+        `<p>Open the <a href="#downloads">Linux app</a> in Local mode. Select ${n} in Downloads. Standard, Maximum Speed and Maximum Quality start at 32K. Long Context requests 256K when memory permits. <a href="${guide05}DOWNLOADS-05.md">Files and prerequisites ↗</a></p>`,
+      )
+    );
+  }
   if (page === "models") {
     if (!profiles[id])
       return `<p>Choose a profile for memory measurements, launch settings and capabilities. The catalog shows historical v0.2 tuned rates and context sizes. Open a model for both 32K experiments.</p><div class="catalog">${models.map(([key, name, engine, , , ,]) => `<a href="#models/${key}"><b>${name}</b><span>${engine}</span><span>${profiles[key][1]} · ${profiles[key][2]}</span><span>${models.find((m) => m[0] === key)[5].toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
@@ -216,7 +246,8 @@ function content(page, id) {
   }
   if (page === "optimizations")
     return (
-      `<p>Each comparison below measures one workload. Drafting predicts tokens for the main model to verify. Expert placement determines which weights stay close to the GPU.</p><a href="${doc}OPTIMIZATIONS.md">Full test checklist ↗</a> · <a href="${doc}SOURCES.md">Sources and credits ↗</a>` +
+      section("v0.5 · Specialized workloads",`<p>These experiments use different prompts and optional local workers. Use the <a href="#benchmarks">32K comparison</a> for the seven-model overview.</p><div class="catalog">${[['qwen4-direct','Qwen4 · direct coding'],['muse-lru','Muse · LRU cache exercise'],['muse-coding','Muse · varied coding'],['mistral-packed','Mistral · CPU packing'],['gemma-standalone','Gemma · standalone']].map(([id,name])=>`<a href="performance/${id}.svg"><b>${name}</b><span>Open measurements ↗</span></a>`).join('')}</div>`) +
+      `<h3>Earlier experiments</h3><p>Each comparison below measures one workload. Drafting predicts tokens for the main model to verify. Expert placement determines which weights stay close to the GPU.</p><a href="${doc}OPTIMIZATIONS.md">Full test checklist ↗</a> · <a href="${doc}SOURCES.md">Sources and credits ↗</a>` +
       models
         .map(([key, name]) =>
           section(
@@ -238,10 +269,14 @@ function content(page, id) {
         "Compatibility",
         `<p><b>Verified:</b> RX 9070 XT, gfx1201, Linux x86-64 with AMDGPU and HIP. Seven profiles passed in separate launches.</p><p><b>Community reports:</b> <a href="#leaderboard/coverage">Check current GPU coverage</a>. Include GPU, driver, operating system, RAM, model, settings and results. Remove personal paths and generated text.</p><p><b>Untested:</b> Other GPUs, multi-GPU setups and Windows. The installer checks device identity.</p><a href="${repo}/issues/new?title=Hardware%20report%3A%20">Submit a hardware report ↗</a>`,
       ) +
-      `<h3>Desktop stability checks</h3><p>Separate single runs under desktop load. Peak VRAM and mean board power cover the whole trial. The tuned performance chart uses different launches.</p><div class="table"><table><thead><tr><th>Profile</th><th>Decode<br>tok/s</th><th>Peak<br>MiB</th><th>Mean<br>W</th></tr></thead><tbody>${models.map(([key, name, , , rate]) => `<tr><td><a href="#models/${key}">${name}</a></td><td>${rate.toFixed(2)}</td><td>${desktopStats[key][0]}</td><td>${desktopStats[key][1].toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p>Guard: 15,850 MiB. The desktop Bolt run left only 35 MiB below it. <a href="${doc}PLAN.md">Regression settings ↗</a></p>`
+      `<h3>Historical v0.2 desktop stability checks</h3><p>Separate single runs under desktop load. Peak VRAM and mean board power cover the whole trial. The tuned performance chart uses different launches.</p><div class="table"><table><thead><tr><th>Profile</th><th>Decode<br>tok/s</th><th>Peak<br>MiB</th><th>Mean<br>W</th></tr></thead><tbody>${models.map(([key, name, , , rate]) => `<tr><td><a href="#models/${key}">${name}</a></td><td>${rate.toFixed(2)}</td><td>${desktopStats[key][0]}</td><td>${desktopStats[key][1].toFixed(2)}</td></tr>`).join("")}</tbody></table></div><p>Guard: 15,850 MiB. The desktop Bolt run left only 35 MiB below it. <a href="${doc}PLAN.md">Regression settings ↗</a></p>`
     );
   if (page === "releases")
     return (
+      section(
+        "v0.5 RC1 · One desktop, two modes",
+        `<p>Run seven models locally or pair a laptop. RF Core manages downloads, GPU access and four profiles per model. Cascade-3 replaces Bolt.</p><a href="#downloads">Six Linux installers →</a> · <a href="${guide05}RELEASE-NOTES-0.5.md">Release notes ↗</a> · <a href="${release05}RadeonFoundry-0.5-source.zip">Source ZIP</a> · <a href="${release05}RadeonFoundry-0.5-source.zip.sha256">SHA-256</a>`,
+      ) +
       section(
         "v0.4 · Profile B and 32K validation",
         `<p>Inkling reached 182.05 tok/s with greedy DSpark-6. Compare all seven profiles and explore the separate Qwen4 and Gemma experiments.</p><a href="#benchmarks">Compare results →</a> · <a href="${doc}FINAL-04.md">Validation ↗</a> · <a href="${doc}CHANGELOG.md">Changelog ↗</a><p>The source ZIP includes Rust and Electron client prototypes. They require a separate workstation service. Weights, compiled engines and private builds are excluded.</p><a href="${repo}/releases/tag/v0.4">Release notes ↗</a> · <a href="${repo}/releases/download/v0.4/RadeonFoundry-0.4-source.zip">Download ZIP</a> · <a href="${repo}/releases/download/v0.4/RadeonFoundry-0.4-source.zip.sha256">SHA-256</a>${terminal("sha256sum -c RadeonFoundry-0.4-source.zip.sha256")}`,
@@ -339,11 +374,14 @@ function route() {
   closeMenus();
   const [slug, key] = location.hash.slice(1).split("/");
   const page = Object.hasOwn(pages, slug) ? slug : "home",
-    id = models.some((m) => m[0] === key) ? key : undefined;
+    id = models.some((m) => m[0] === key) || (page === "models" && key === "cascade") ? key : undefined;
   const home = ["home", "setup", "benchmarks"].includes(page);
   el("landing").hidden = !home;
   el("guide").hidden = home;
-  const title = page === "models" && id ? models.find((m) => m[0] === id)[1] : pages[page];
+  const title =
+    page === "models" && id
+      ? (current05.find((m) => m[0] === id) || models.find((m) => m[0] === id))[1]
+      : pages[page];
   document.title = page === "home" ? "Radeon Foundry · Local AI on AMD Radeon" : title + " · Radeon Foundry";
   if (page === "setup") {
     if (id) picker.value = id;
@@ -432,7 +470,8 @@ function route() {
 const entries = [
   ["articles.html", "Technical articles", "blog Qwen4 Qwen3.8 engineering"],
   ...Object.entries(pages),
-  ...models.map(([id, name, engine]) => ["models/" + id, name, engine + " " + profiles[id].join(" ")]),
+  ...current05.map(([id,name,,,size,format]) => ["models/" + id, name, format + " " + size]),
+  ["downloads", "Linux desktop installers", "RC1 0.5 DEB RPM Arch AppImage tar.gz run LAN RF Connect"],
   ...faq.map(([q, a], i) => ["troubleshooting/" + i, q, a]),
 ];
 function find() {
