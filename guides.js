@@ -132,8 +132,8 @@ const terminal = (text) =>
   `<div class="panel snippet"><div class="terminal">Bash<button data-copy>Copy commands</button></div><pre><code>${text}</code></pre></div>`;
 const section = (heading, body) => `<article><h3>${heading}</h3><div>${body}</div></article>`;
 const source = (id) => `<a href="https://github.com/${profiles[id][6]}">${profiles[id][6]} ↗</a>`;
-const release05 = `${repo}/releases/download/v0.5-rc1/`;
-const guide05 = `${repo}/blob/v0.5-rc1/docs/`;
+const release05 = `${repo}/releases/download/v0.5-rc2/`;
+const guide05 = `${repo}/blob/v0.5-rc2/docs/`;
 const packages05 = [
   ["deb", "Debian, Ubuntu & Mint"],
   ["rpm", "Fedora & openSUSE"],
@@ -143,7 +143,7 @@ const packages05 = [
   ["tar.gz", "Portable archive"],
 ];
 function installers05() {
-  return `<p>v0.5 RC1 · Linux x86-64. Choose one. All six include the same desktop application and RF Core. Models download separately.</p><div class="catalog">${packages05.map(([ext, title]) => `<a href="${release05}radeon-foundry-0.5.0-rc1-x86_64.${ext}"><b>${title}</b><span>Download .${ext} ↓</span></a>`).join("")}</div><p><a href="${release05}SHA256SUMS">SHA-256 checksums</a> · <a href="${guide05}LINUX-INSTALLERS.md">Install and remove</a> · <a href="${repo}/releases/tag/v0.5-rc1">All release files</a></p><p>Unsigned preview tested on Linux Mint. Requires glibc 2.35+ and GTK 3. Local inference targets the RX 9070 XT reference setup at PCI 0d:00.0. Other GPU placements are unverified.</p>`;
+  return `<p>v0.5 RC2 · Linux x86-64. Choose one. All six include the same desktop application and RF Core. Models download separately.</p><div class="catalog">${packages05.map(([ext, title]) => `<a href="${release05}radeon-foundry-0.5.0-rc2-x86_64.${ext}"><b>${title}</b><span>Download .${ext} ↓</span></a>`).join("")}</div><p><a href="${release05}SHA256SUMS">SHA-256 checksums</a> · <a href="${guide05}LINUX-INSTALLERS.md">Install and remove</a> · <a href="${repo}/releases/tag/v0.5-rc2">All release files</a></p><p>Unsigned preview tested on Linux Mint. Requires glibc 2.35+ and GTK 3. Local inference targets the RX 9070 XT reference setup at PCI 0d:00.0. Other GPU placements are unverified.</p>`;
 }
 function content(page, id) {
   if (page === "leaderboard") return `<div id="board"></div>`;
@@ -202,7 +202,7 @@ function content(page, id) {
   if (page === "models" && id !== "bolt") {
     const list = current05.filter((row) => !id || row[0] === id);
     if (!id)
-      return `<p>v0.5 RC1 · 32K trial rates. Open a model for sustained results and source storage. Allow extra space for engines and preparation.</p><div class="catalog">${list.map(([k, n, t, , g, f]) => `<a href="#models/${k}"><b>${n}</b><span>${g} GiB · ${f}</span><span>${t.toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
+      return `<p>v0.5 RC2 · 32K trial rates. Open a model for sustained results and source storage. Allow extra space for engines and preparation.</p><div class="catalog">${list.map(([k, n, t, , g, f]) => `<a href="#models/${k}"><b>${n}</b><span>${g} GiB · ${f}</span><span>${t.toFixed(2)} tok/s ↗</span></a>`).join("")}</div>`;
     const [k, n, t, r, g, f, remark] = list[0];
     return (
       `<p>${f} · ${g} GiB of source files. Trial: ${t.toFixed(2)} tok/s. Sustained service: ${r} tok/s. ${remark}</p><img style="width:100%;height:auto" src="performance/${{ compact: "mistral", glimmer: "muse" }[k] || k}.svg" alt="${n} selected test and reference"><p>The card shows a selected run. Service rechecks above can differ.</p>` +
@@ -274,8 +274,8 @@ function content(page, id) {
   if (page === "releases")
     return (
       section(
-        "v0.5 RC1 · One desktop, two modes",
-        `<p>Run seven models locally or pair a laptop. RF Core manages downloads, GPU access and four profiles per model. Cascade-3 replaces Bolt.</p><a href="#downloads">Six Linux installers →</a> · <a href="${guide05}RELEASE-NOTES-0.5.md">Release notes ↗</a> · <a href="${release05}RadeonFoundry-0.5-source.zip">Source ZIP</a> · <a href="${release05}RadeonFoundry-0.5-source.zip.sha256">SHA-256</a>`,
+        "v0.5 RC2 · Console returns to Control Center",
+        `<p>Choose Console below Chat in the Local sidebar to watch decode, prefill, memory and live requests. Return to Chat without losing your draft. RC2 also improves long prompts and RF Connect errors. RF Core manages downloads, GPU access and four profiles per model. Cascade-3 replaces Bolt.</p><a href="#downloads">Six Linux installers →</a> · <a href="${guide05}RELEASE-NOTES-0.5.md">Release notes ↗</a> · <a href="${release05}RadeonFoundry-0.5-source.zip">Source ZIP</a> · <a href="${release05}RadeonFoundry-0.5-source.zip.sha256">SHA-256</a>`,
       ) +
       section(
         "v0.4 · Profile B and 32K validation",
@@ -471,7 +471,7 @@ const entries = [
   ["articles.html", "Technical articles", "blog Qwen4 Qwen3.8 engineering"],
   ...Object.entries(pages),
   ...current05.map(([id,name,,,size,format]) => ["models/" + id, name, format + " " + size]),
-  ["downloads", "Linux desktop installers", "RC1 0.5 DEB RPM Arch AppImage tar.gz run LAN RF Connect"],
+  ["downloads", "Linux desktop installers", "RC2 0.5 DEB RPM Arch AppImage tar.gz run LAN RF Connect"],
   ...faq.map(([q, a], i) => ["troubleshooting/" + i, q, a]),
 ];
 function find() {
