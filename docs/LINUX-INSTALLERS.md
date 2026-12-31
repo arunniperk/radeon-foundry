@@ -1,4 +1,4 @@
-# Radeon Foundry 0.5 RC1 · Linux desktop installers
+# Radeon Foundry 0.5 RC2 · Linux desktop installers
 
 Choose **one** format for an x86-64 desktop. The six downloads contain the same optimized Rust binaries for Control Center, Control Center v2 and the RF Core CLI, Design Lab with its Electron runtime, and the Python service. These release candidates are unsigned. Use a trusted copy of `SHA256SUMS` to check your file before installing:
 
@@ -26,10 +26,10 @@ Run the applicable command from the download folder. Use the system package mana
 
 | Distribution family | Install | Remove |
 |---|---|---|
-| Debian 12+, Ubuntu 22.04+, Linux Mint 21+ | `sudo apt install ./radeon-foundry-0.5.0-rc1-x86_64.deb` | `sudo apt remove radeon-foundry` |
-| Fedora and compatible RPM desktops | `sudo dnf install ./radeon-foundry-0.5.0-rc1-x86_64.rpm` | `sudo dnf remove radeon-foundry` |
-| openSUSE Tumbleweed | `sudo zypper install ./radeon-foundry-0.5.0-rc1-x86_64.rpm` | `sudo zypper remove radeon-foundry` |
-| Arch Linux, EndeavourOS, Manjaro | `sudo pacman -U ./radeon-foundry-0.5.0-rc1-x86_64.pkg.tar.zst` | `sudo pacman -R radeon-foundry` |
+| Debian 12+, Ubuntu 22.04+, Linux Mint 21+ | `sudo apt install ./radeon-foundry-0.5.0-rc2-x86_64.deb` | `sudo apt remove radeon-foundry` |
+| Fedora and compatible RPM desktops | `sudo dnf install ./radeon-foundry-0.5.0-rc2-x86_64.rpm` | `sudo dnf remove radeon-foundry` |
+| openSUSE Tumbleweed | `sudo zypper install ./radeon-foundry-0.5.0-rc2-x86_64.rpm` | `sudo zypper remove radeon-foundry` |
+| Arch Linux, EndeavourOS, Manjaro | `sudo pacman -U ./radeon-foundry-0.5.0-rc2-x86_64.pkg.tar.zst` | `sudo pacman -R radeon-foundry` |
 
 These are target families, not certifications. Native packages install under `/opt/radeon-foundry` with a command in `/usr/bin` and one Radeon Foundry menu entry. If distribution policy requires signed packages, use an approved installation method.
 
@@ -38,8 +38,8 @@ These are target families, not certifications. Native packages install under `/o
 **AppImage** — no installation. First launch opens the mode chooser. Append `lab` for Design Lab or `rust` for classic Control Center.
 
 ```sh
-chmod +x radeon-foundry-0.5.0-rc1-x86_64.AppImage
-./radeon-foundry-0.5.0-rc1-x86_64.AppImage
+chmod +x radeon-foundry-0.5.0-rc2-x86_64.AppImage
+./radeon-foundry-0.5.0-rc2-x86_64.AppImage
 ```
 
 On systems without FUSE, add `--appimage-extract-and-run` before the application arguments. A private copy of the service files stays under `~/.local/share/rf-core/images` so background tasks can finish after the window closes. Quit the service before deleting that cache and the AppImage.
@@ -47,14 +47,14 @@ On systems without FUSE, add `--appimage-extract-and-run` before the application
 **Self-installing `.run`** — no sudo. Verify the checksum first, then run:
 
 ```sh
-bash radeon-foundry-0.5.0-rc1-x86_64.run --install
+bash radeon-foundry-0.5.0-rc2-x86_64.run --install
 ```
 
 **Portable `.tar.gz`** — extract to an empty directory. Run `./usr/bin/radeon-foundry` inside that directory, or install to your account:
 
 ```sh
 mkdir rf-0.5
-tar -xzf radeon-foundry-0.5.0-rc1-x86_64.tar.gz -C rf-0.5
+tar -xzf radeon-foundry-0.5.0-rc2-x86_64.tar.gz -C rf-0.5
 bash rf-0.5/install.sh
 ```
 

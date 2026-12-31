@@ -2,7 +2,7 @@
 
 Build from the checkout root on Linux x86-64. Use a normal user, a clean Git tree, Rust with Cargo, Node/npm, desktop-file-utils, GCC, binutils, git, dpkg-deb, tar, gzip, zstd and squashfs-tools. The package script copies only tracked service/runtime files and the two release clients. Only `build/linux` is used for packaging output. Keep tools outside the checkout.
 
-Reference inputs for 0.5 RC1 (match SHA-256 before use):
+Reference inputs for 0.5 RC2 (match SHA-256 before use):
 
 | Input | SHA-256 |
 |---|---|

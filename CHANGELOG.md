@@ -1,6 +1,13 @@
 # Radeon Foundry changelog
 
-## Unreleased · RF Connect long prompts
+## v0.5 · Release candidate 2
+
+### Control Center
+
+- Restored Console in the Local sidebar and Ctrl+K search. Open Requests, Slots, Hardware or Logs while chat continues. The existing Dashboard and Chat pages remain available.
+- Added a navigation test for switching during a reply with an unsent draft, plus installer checks for both the Console and Chat windows.
+
+### RF Connect long prompts
 
 - Qwen4 uses smaller prompt chunks at 64K and above. Gemma Standard uses explicit memory placement for long contexts on the RX 9070 XT.
 - RF Connect distinguishes oversized prompts from inactive models and reports available token counts when supplied by the engine. The model catalogue marks the loaded model.

@@ -1,6 +1,8 @@
 # Radeon Foundry v0.5
 
-**Run local language models on AMD Radeon.** Linux · RX 9070 XT · 16 GB VRAM · Release candidate 1
+**New in RC2:** In Local mode, choose **Console** directly below **Chat** in the left sidebar for live decode and prefill graphs, memory usage, requests, slots, hardware and logs. Chat remains the default. Switch between the two without losing your draft or interrupting a response. Press Ctrl+B if the sidebar is hidden.
+
+**Run local language models on AMD Radeon.** Linux · RX 9070 XT · 16 GB VRAM · Release candidate 2
 
 Start with the [RF Core setup guide](rf-core/README.md) for Linux on the RX 9070 XT. Control Center, Control Center v2 and Design Lab share one local service. Choose a [tested model](docs/DOWNLOADS-05.md) to install its matching engine, weights and preparation tools. The current seven include Cascade-3 in place of Bolt. See the [release checks and v0.3 comparisons](docs/RELEASE-05.md) for measured performance and experimental profiles.
 
@@ -10,7 +12,7 @@ Start with the [RF Core setup guide](rf-core/README.md) for Linux on the RX 9070
 
 ## Start on Linux
 
-**[Download v0.5 RC1 for Linux](https://github.com/arunniperk/radeon-foundry/releases/tag/v0.5-rc1)** · [Choose DEB, RPM, Arch, AppImage, a per-user installer or a portable archive](docs/LINUX-INSTALLERS.md). These are separate downloads. The instructions below are for the source ZIP.
+**[Download v0.5 RC2 for Linux](https://github.com/arunniperk/radeon-foundry/releases/tag/v0.5-rc2)** · [Choose DEB, RPM, Arch, AppImage, a per-user installer or a portable archive](docs/LINUX-INSTALLERS.md). These are separate downloads. The instructions below are for the source ZIP.
 
 1. [Build the desktop clients](rf-core/README.md) from a permanent directory without spaces. This package contains source code. Model weights and compiled apps are separate.
 2. Run `bash core05.sh` and choose **Local** or **Remote Client**. See [RF Connect](docs/RF-CONNECT.md) for LAN sharing.

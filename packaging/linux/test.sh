@@ -20,6 +20,10 @@ if [[ ${1:-} == --gui ]]; then
   test -s "$HOME/remote.png"
   test ! -e "$HOME/.local/share/rf-core/service/key"
   test ! -e "$HOME/RadeonFoundry/build"
+  for page in Chat Console; do
+    RF_PREVIEW=$page RF_TEST_WORKSPACE=rust2 timeout 35 "$cmd"
+    test -s "$HOME/RadeonFoundry/build/rust-V2-$page.ppm"
+  done
   RF_PREVIEW=Downloads RF_TEST_WORKSPACE=rust2 timeout 35 "$cmd"
   test -s "$HOME/RadeonFoundry/build/rust-V2-Downloads.ppm"
   "$cmd" cli core-status > "$HOME/status.json"

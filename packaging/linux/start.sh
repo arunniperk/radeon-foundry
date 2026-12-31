@@ -2,7 +2,7 @@
 set -euo pipefail
 base=$(dirname -- "$(readlink -f -- "$0")")
 case ${1:-home} in
-  --version) echo 'Radeon Foundry 0.5.0-rc1 (x86_64)'; exit ;;
+  --version) echo 'Radeon Foundry 0.5.0-rc2 (x86_64)'; exit ;;
   --help) echo 'radeon-foundry [connect|rust2|rust|lab|webui [PORT]|cli COMMAND|serve|--version]'; exit ;;
   home|connect|rust2|rust|lab|webui|cli|serve) ;;
   *) echo 'Unknown command. Use --help.' >&2; exit 2 ;;

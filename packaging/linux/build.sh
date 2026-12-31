@@ -7,7 +7,7 @@ b=$PWD/build/linux
 out=$b/packages
 tree=$b/root
 app=$tree/opt/radeon-foundry
-name=radeon-foundry-0.5.0-rc1-x86_64
+name=radeon-foundry-0.5.0-rc2-x86_64
 echo "617aa77314d57c8b8e4fae9c3f0b35af7b30d5529cb69e98f64f92510ed98a46  $tools/runtime" | sha256sum -c -
 rm -rf "$tree" "$out" "$b/AppDir"
 mkdir -p "$out" "$app/bin" "$tree/usr/bin" "$tree/usr/share/applications" "$tree/usr/share/icons/hicolor/scalable/apps"
@@ -21,7 +21,7 @@ cp -a design-lab/node_modules/electron/dist "$app/electron"
 lab=$app/electron/resources/app
 mkdir -p "$lab"
 cp design-lab/{main.cjs,preload.cjs,dist/app.js,dist/index.html} "$lab/"
-echo '{"name":"rf-core-design-lab","version":"0.5.0-rc1","productName":"Radeon Foundry Design Lab","main":"main.cjs"}' > "$lab/package.json"
+echo '{"name":"rf-core-design-lab","version":"0.5.0-rc2","productName":"Radeon Foundry Design Lab","main":"main.cjs"}' > "$lab/package.json"
 for module in react react-dom scheduler lucide-react; do cp "design-lab/node_modules/$module/LICENSE" "$lab/$module.LICENSE"; done
 cp studio/mark.svg "$app/"
 cp studio/mark.svg "$tree/usr/share/icons/hicolor/scalable/apps/radeon-foundry.svg"
@@ -50,8 +50,8 @@ name: radeon-foundry
 arch: amd64
 platform: linux
 version: 0.5.0
-release: 4
-prerelease: rc1
+release: 5
+prerelease: rc2
 maintainer: Radeon Foundry contributors
 description: Radeon Foundry desktop clients and local RF Core service for AMD Radeon inference
 homepage: https://github.com/arunniperk/radeon-foundry
@@ -76,7 +76,7 @@ overrides:
 EOF
 for pair in deb:deb rpm:rpm archlinux:pkg.tar.zst; do
   if [[ $pair == archlinux:* ]]; then
-    sed -i -e 's/^version: 0.5.0$/version: 0.5.0rc1\nversion_schema: none/' -e '/^prerelease:/d' "$b/nfpm.yaml"
+    sed -i -e 's/^version: 0.5.0$/version: 0.5.0rc2\nversion_schema: none/' -e '/^prerelease:/d' "$b/nfpm.yaml"
   fi
   "$tools/nfpm" package -f "$b/nfpm.yaml" -p "${pair%:*}" -t "$out/$name.${pair#*:}"
 done

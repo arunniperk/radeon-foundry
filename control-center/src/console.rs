@@ -201,6 +201,7 @@ impl Studio {
         TopBottomPanel::top("console-top")
             .frame(frame(10.))
             .show(ctx, |ui| {
+                ui.visuals_mut().override_text_color = Some(WHITE);
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Console").strong().size(20.));
                     ui.separator();
@@ -256,7 +257,7 @@ impl Studio {
                                     RichText::new(if self.lan {
                                         "Local Server · On"
                                     } else {
-                                        "Connections"
+                                        "Local Server"
                                     })
                                     .color(RED),
                                 )
@@ -287,20 +288,22 @@ impl Studio {
                     });
                 });
             });
-        TopBottomPanel::bottom("console-foot")
-            .frame(frame(7.))
-            .show(ctx, |ui| {
-                self.core_line(ui);
-                let s = if self.busy || !self.connected || self.status.starts_with("Failed") {
-                    &self.status
-                } else {
-                    self.data["events"][0].as_str().unwrap_or(&self.status)
-                };
-                ui.horizontal(|ui| {
-                    ui.colored_label(if self.connected { GREEN } else { RED }, "●");
-                    ui.add(Label::new(RichText::new(s).monospace().color(MUTED)).truncate());
+        if !self.lab.enabled {
+            TopBottomPanel::bottom("console-foot")
+                .frame(frame(7.))
+                .show(ctx, |ui| {
+                    self.core_line(ui);
+                    let s = if self.busy || !self.connected || self.status.starts_with("Failed") {
+                        &self.status
+                    } else {
+                        self.data["events"][0].as_str().unwrap_or(&self.status)
+                    };
+                    ui.horizontal(|ui| {
+                        ui.colored_label(if self.connected { GREEN } else { RED }, "●");
+                        ui.add(Label::new(RichText::new(s).monospace().color(MUTED)).truncate());
+                    });
                 });
-            });
+        }
         CentralPanel::default()
             .frame(
                 Frame::none()
@@ -308,6 +311,7 @@ impl Studio {
                     .inner_margin(Margin::symmetric(30., 19.)),
             )
             .show(ctx, |ui| {
+                ui.visuals_mut().override_text_color = Some(WHITE);
                 let rows = self.data["rows"]
                     .as_array()
                     .map(Vec::as_slice)

@@ -1,4 +1,6 @@
-# Radeon Foundry v0.5 · Release candidate 1
+# Radeon Foundry v0.5 · Release candidate 2
+
+**New in RC2:** In Local mode, choose **Console** directly below **Chat** in the left sidebar for live decode and prefill graphs, memory usage, requests, slots, hardware and logs. Chat remains the default. Switch between the two without losing your draft or interrupting a response. Press Ctrl+B if the sidebar is hidden.
 
 Install a model once, then choose how to run it. Radeon Foundry v0.5 gives each of seven models four launch profiles that share verified files. RF Core manages downloads, engine setup and GPU access across Control Center, Control Center v2, Design Lab and the CLI. **Nemotron Cascade-3 replaces Bolt** in the current catalog.
 

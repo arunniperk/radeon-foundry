@@ -9,7 +9,8 @@ const SIDE: Color32 = Color32::from_rgb(27, 28, 32);
 const LINE: Color32 = Color32::from_rgb(46, 48, 54);
 const DIM: Color32 = Color32::from_rgb(151, 165, 186);
 const RUBY: Color32 = Color32::from_rgb(220, 28, 53);
-const TABS: [&str; 9] = [
+const CONSOLE: usize = 9;
+const TABS: [&str; 10] = [
     "Chat",
     "Activity",
     "Downloads",
@@ -19,6 +20,7 @@ const TABS: [&str; 9] = [
     "Performance",
     "KV Memory",
     "Local Server",
+    "Console",
 ];
 #[derive(Clone, Copy)]
 enum Jump {
@@ -66,6 +68,7 @@ impl LayoutState {
             "V2-Performance",
             "V2-Memory",
             "V2-Server",
+            "V2-Console",
         ][self.tab]
     }
     fn panel(&self) -> Color32 {
@@ -1156,7 +1159,7 @@ impl Studio {
                         self.lab_new_chat();
                     }
                     ui.add_space(7.);
-                    for i in [4, 0, 5, 2, 6, 7, 8, 1, 3] {
+                    for i in [4, 0, CONSOLE, 5, 2, 6, 7, 8, 1, 3] {
                         let selected = self.lab.tab == i
                             && !self.lab.sessions.open
                             && self.lab.finder.is_none();
@@ -1248,6 +1251,23 @@ impl Studio {
                         }
                     });
                 });
+        }
+        if self.lab.tab == CONSOLE && !self.lab.sessions.open && self.lab.finder.is_none() {
+            // Console owns its central panel. Keep the workspace sidebar, draft and stream alive.
+            self.page = 7;
+            self.console(ctx);
+            self.lab.tab = match self.page {
+                0 => 4,
+                1 => 5,
+                2 => 0,
+                3 => 6,
+                4 => 1,
+                5 => 8,
+                6 => 3,
+                8 => 7,
+                _ => CONSOLE,
+            };
+            return;
         }
         if !self.lab.hide_right
             && self.lab.tab == 0
@@ -1401,6 +1421,11 @@ fn nav_symbol(p: &Painter, center: Pos2, index: usize, color: Color32) {
         6 => {
             line(&[(-7, -7), (-7, 7), (7, 7)]);
             line(&[(-5, 2), (0, -3), (3, 0), (8, -6)]);
+        }
+        CONSOLE => {
+            rect(0., 0., 16., 13.);
+            line(&[(-5, -3), (-2, 0), (-5, 3)]);
+            line(&[(0, 3), (5, 3)]);
         }
         7 => {
             rect(0., 0., 16., 10.);
@@ -1558,11 +1583,22 @@ mod tests {
                 );
             }
         };
-        click(&mut studio, 100., 470.);
-        assert_eq!(studio.lab.tab, 3);
-        click(&mut studio, 100., 255.);
-        assert_eq!(studio.lab.tab, 2);
+        assert_eq!(studio.lab.tab, 0);
+        studio.busy = true;
         click(&mut studio, 100., 211.);
+        assert_eq!(studio.lab.tab, CONSOLE);
+        assert_eq!(studio.lab.preview_name(), "V2-Console");
+        frame(&mut studio, vec![]);
+        click(&mut studio, 100., 168.);
+        assert_eq!(studio.lab.tab, 0);
+        assert!(studio.busy);
+        assert_eq!(studio.chats[0].input, "draft");
+        studio.busy = false;
+        click(&mut studio, 100., 513.);
+        assert_eq!(studio.lab.tab, 3);
+        click(&mut studio, 100., 298.);
+        assert_eq!(studio.lab.tab, 2);
+        click(&mut studio, 100., 254.);
         assert_eq!(studio.lab.tab, 5);
         frame(&mut studio, vec![]);
         click(&mut studio, 320., 216.);
