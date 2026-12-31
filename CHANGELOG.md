@@ -1,5 +1,11 @@
 # Radeon Foundry changelog
 
+## Unreleased · RF Connect long prompts
+
+- Qwen4 uses smaller prompt chunks at 64K and above. Gemma Standard uses explicit memory placement for long contexts on the RX 9070 XT.
+- RF Connect distinguishes oversized prompts from inactive models and reports available token counts when supplied by the engine. The model catalogue marks the loaded model.
+- The [OpenCode laptop launcher](docs/RF-CONNECT.md#opencode-on-a-linux-laptop) refreshes context limits at startup using a private agent export. The guide includes long-input checks for all seven models.
+
 ## v0.5 · Release candidate 1
 
 RF Core brings model installation, launch settings and GPU management into one local service for the desktop and CLI. The seven-model catalog now includes **Nemotron Cascade-3 in place of Bolt**. [Read the v0.5 release notes](docs/RELEASE-NOTES-0.5.md) for setup, profile choices and performance limits.

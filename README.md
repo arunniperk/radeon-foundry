@@ -14,6 +14,7 @@ Start with the [RF Core setup guide](rf-core/README.md) for Linux on the RX 9070
 
 1. [Build the desktop clients](rf-core/README.md) from a permanent directory without spaces. This package contains source code. Model weights and compiled apps are separate.
 2. Run `bash core05.sh` and choose **Local** or **Remote Client**. See [RF Connect](docs/RF-CONNECT.md) for LAN sharing.
+   For coding from a laptop, see [OpenCode setup and long-prompt checks](docs/RF-CONNECT.md#opencode-on-a-linux-laptop).
 3. Open **Downloads**, select a model and start with **Standard**. RF Core verifies the matching engine and weights, reusing existing files. Choose **Maximum Speed**, **Maximum Quality** or **Long Context** per model. Upstream update checks are advisory.
 
 ## 32K decode on one RX 9070 XT

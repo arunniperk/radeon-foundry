@@ -34,6 +34,17 @@ If a short request succeeds but the next turn fails, check for HTTP 400 (input l
 
 Select **Export agent credentials** on the desktop and choose a private folder. Transfer the generated subfolder securely. Use `base-url.txt` for the OpenAI-compatible API base URL, `agent.key` as the bearer key, and `desktop.crt` as the trusted certificate. Keep TLS verification enabled. Use `/v1/models` and text chat completions with the active model ID. Revoke that agent separately in Server settings. Never share the desktop’s local service key.
 
+### OpenCode on a Linux laptop
+
+Load the model on the desktop first. For long coding sessions, start with Gemma Standard at 128K. Keep the exported folder private and outside your checkout. With OpenCode v2 and Python 3 installed, run these commands from the repository root, substituting your export directory.
+
+```sh
+python3 scripts/rf_lean.py --check ~/rf-agent-example
+python3 scripts/rf_lean.py ~/rf-agent-example
+```
+
+The first command checks TLS and the catalogue without generating text. The second starts a standalone session with a separate user configuration. It references the exported key by path, reserves 8,192 tokens of input headroom and sets a 4,096-token output limit. Keep the export in place. Restart the launcher after changing context. Older servers without `loaded` default to Gemma if available. Match `/models` to the active desktop model and start a new chat if the previous one was oversized.
+
 ### Long-input checks on the RX 9070 XT
 
 The workstation sent synthetic text through its own TLS LAN endpoint. These are successful retrieval examples with a tool definition present, temperature zero, and a 128K window. Each returned the exact reference and finished streaming. The reference was embedded halfway through the input. No tool was invoked. This covers the desktop server, not a physical laptop connection.
